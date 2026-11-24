@@ -400,7 +400,7 @@ def run():
     print('PREFLIGHT PASS; starting live sessions', flush=True)
     try:
         for case in json.loads(STAGES.read_text()):
-            history = []
+            history = list(case.get('seed_history', []))
             for index, stage in enumerate(case['stages'], 1):
                 label = f"{case['id']}-{index}"
                 folder = OUT / label

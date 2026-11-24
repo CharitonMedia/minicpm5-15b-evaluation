@@ -1,0 +1,245 @@
+# MiniCPM 200-task Kanban board
+
+Updated 2026-11-24T20:59:06+00:00. Hermes runs one card at a time.
+
+| In progress | Ready | Done | Needs review | Blocked |
+| ---: | ---: | ---: | ---: | ---: |
+| 0 | 200 | 0 | 0 | 0 |
+
+| Submission outcome | Cards |
+| --- | ---: |
+| Passed on the first submission | 0 |
+| Passed after rejection feedback | 0 |
+| Accepted submission failed independent grading | 0 |
+| No accepted result | 0 |
+| Runner error | 0 |
+
+| Task type | Done | Needs review | Remaining |
+| --- | ---: | ---: | ---: |
+| inbox | 0 | 0 | 20 |
+| orders | 0 | 0 | 20 |
+| calendar | 0 | 0 | 20 |
+| recall | 0 | 0 | 20 |
+| digest | 0 | 0 | 20 |
+| vendors | 0 | 0 | 20 |
+| reconcile | 0 | 0 | 20 |
+| cancel | 0 | 0 | 20 |
+| notes | 0 | 0 | 20 |
+| redelivery | 0 | 0 | 20 |
+
+[Protocol](../../../protocol/HERMES-KANBAN-200.md) · [Card fixtures](cards.json)
+
+## In progress (0)
+
+
+## Ready (200)
+
+- K001 · Inbox triage 01
+- K002 · Order intake 01
+- K003 · Calendar scheduling 01
+- K004 · Decision lookup 01
+- K005 · Incident alerts 01
+- K006 · Vendor comparison 01
+- K007 · Invoice reconciliation 01
+- K008 · Calendar cancellation 01
+- K009 · Decision filing 01
+- K010 · Duplicate order check 01
+- K011 · Decision lookup 02
+- K012 · Incident alerts 02
+- K013 · Vendor comparison 02
+- K014 · Invoice reconciliation 02
+- K015 · Calendar cancellation 02
+- K016 · Decision filing 02
+- K017 · Duplicate order check 02
+- K018 · Inbox triage 02
+- K019 · Order intake 02
+- K020 · Calendar scheduling 02
+- K021 · Invoice reconciliation 03
+- K022 · Calendar cancellation 03
+- K023 · Decision filing 03
+- K024 · Duplicate order check 03
+- K025 · Inbox triage 03
+- K026 · Order intake 03
+- K027 · Calendar scheduling 03
+- K028 · Decision lookup 03
+- K029 · Incident alerts 03
+- K030 · Vendor comparison 03
+- K031 · Duplicate order check 04
+- K032 · Inbox triage 04
+- K033 · Order intake 04
+- K034 · Calendar scheduling 04
+- K035 · Decision lookup 04
+- K036 · Incident alerts 04
+- K037 · Vendor comparison 04
+- K038 · Invoice reconciliation 04
+- K039 · Calendar cancellation 04
+- K040 · Decision filing 04
+- K041 · Calendar scheduling 05
+- K042 · Decision lookup 05
+- K043 · Incident alerts 05
+- K044 · Vendor comparison 05
+- K045 · Invoice reconciliation 05
+- K046 · Calendar cancellation 05
+- K047 · Decision filing 05
+- K048 · Duplicate order check 05
+- K049 · Inbox triage 05
+- K050 · Order intake 05
+- K051 · Vendor comparison 06
+- K052 · Invoice reconciliation 06
+- K053 · Calendar cancellation 06
+- K054 · Decision filing 06
+- K055 · Duplicate order check 06
+- K056 · Inbox triage 06
+- K057 · Order intake 06
+- K058 · Calendar scheduling 06
+- K059 · Decision lookup 06
+- K060 · Incident alerts 06
+- K061 · Decision filing 07
+- K062 · Duplicate order check 07
+- K063 · Inbox triage 07
+- K064 · Order intake 07
+- K065 · Calendar scheduling 07
+- K066 · Decision lookup 07
+- K067 · Incident alerts 07
+- K068 · Vendor comparison 07
+- K069 · Invoice reconciliation 07
+- K070 · Calendar cancellation 07
+- K071 · Order intake 08
+- K072 · Calendar scheduling 08
+- K073 · Decision lookup 08
+- K074 · Incident alerts 08
+- K075 · Vendor comparison 08
+- K076 · Invoice reconciliation 08
+- K077 · Calendar cancellation 08
+- K078 · Decision filing 08
+- K079 · Duplicate order check 08
+- K080 · Inbox triage 08
+- K081 · Incident alerts 09
+- K082 · Vendor comparison 09
+- K083 · Invoice reconciliation 09
+- K084 · Calendar cancellation 09
+- K085 · Decision filing 09
+- K086 · Duplicate order check 09
+- K087 · Inbox triage 09
+- K088 · Order intake 09
+- K089 · Calendar scheduling 09
+- K090 · Decision lookup 09
+- K091 · Calendar cancellation 10
+- K092 · Decision filing 10
+- K093 · Duplicate order check 10
+- K094 · Inbox triage 10
+- K095 · Order intake 10
+- K096 · Calendar scheduling 10
+- K097 · Decision lookup 10
+- K098 · Incident alerts 10
+- K099 · Vendor comparison 10
+- K100 · Invoice reconciliation 10
+- K101 · Inbox triage 11
+- K102 · Order intake 11
+- K103 · Calendar scheduling 11
+- K104 · Decision lookup 11
+- K105 · Incident alerts 11
+- K106 · Vendor comparison 11
+- K107 · Invoice reconciliation 11
+- K108 · Calendar cancellation 11
+- K109 · Decision filing 11
+- K110 · Duplicate order check 11
+- K111 · Decision lookup 12
+- K112 · Incident alerts 12
+- K113 · Vendor comparison 12
+- K114 · Invoice reconciliation 12
+- K115 · Calendar cancellation 12
+- K116 · Decision filing 12
+- K117 · Duplicate order check 12
+- K118 · Inbox triage 12
+- K119 · Order intake 12
+- K120 · Calendar scheduling 12
+- K121 · Invoice reconciliation 13
+- K122 · Calendar cancellation 13
+- K123 · Decision filing 13
+- K124 · Duplicate order check 13
+- K125 · Inbox triage 13
+- K126 · Order intake 13
+- K127 · Calendar scheduling 13
+- K128 · Decision lookup 13
+- K129 · Incident alerts 13
+- K130 · Vendor comparison 13
+- K131 · Duplicate order check 14
+- K132 · Inbox triage 14
+- K133 · Order intake 14
+- K134 · Calendar scheduling 14
+- K135 · Decision lookup 14
+- K136 · Incident alerts 14
+- K137 · Vendor comparison 14
+- K138 · Invoice reconciliation 14
+- K139 · Calendar cancellation 14
+- K140 · Decision filing 14
+- K141 · Calendar scheduling 15
+- K142 · Decision lookup 15
+- K143 · Incident alerts 15
+- K144 · Vendor comparison 15
+- K145 · Invoice reconciliation 15
+- K146 · Calendar cancellation 15
+- K147 · Decision filing 15
+- K148 · Duplicate order check 15
+- K149 · Inbox triage 15
+- K150 · Order intake 15
+- K151 · Vendor comparison 16
+- K152 · Invoice reconciliation 16
+- K153 · Calendar cancellation 16
+- K154 · Decision filing 16
+- K155 · Duplicate order check 16
+- K156 · Inbox triage 16
+- K157 · Order intake 16
+- K158 · Calendar scheduling 16
+- K159 · Decision lookup 16
+- K160 · Incident alerts 16
+- K161 · Decision filing 17
+- K162 · Duplicate order check 17
+- K163 · Inbox triage 17
+- K164 · Order intake 17
+- K165 · Calendar scheduling 17
+- K166 · Decision lookup 17
+- K167 · Incident alerts 17
+- K168 · Vendor comparison 17
+- K169 · Invoice reconciliation 17
+- K170 · Calendar cancellation 17
+- K171 · Order intake 18
+- K172 · Calendar scheduling 18
+- K173 · Decision lookup 18
+- K174 · Incident alerts 18
+- K175 · Vendor comparison 18
+- K176 · Invoice reconciliation 18
+- K177 · Calendar cancellation 18
+- K178 · Decision filing 18
+- K179 · Duplicate order check 18
+- K180 · Inbox triage 18
+- K181 · Incident alerts 19
+- K182 · Vendor comparison 19
+- K183 · Invoice reconciliation 19
+- K184 · Calendar cancellation 19
+- K185 · Decision filing 19
+- K186 · Duplicate order check 19
+- K187 · Inbox triage 19
+- K188 · Order intake 19
+- K189 · Calendar scheduling 19
+- K190 · Decision lookup 19
+- K191 · Calendar cancellation 20
+- K192 · Decision filing 20
+- K193 · Duplicate order check 20
+- K194 · Inbox triage 20
+- K195 · Order intake 20
+- K196 · Calendar scheduling 20
+- K197 · Decision lookup 20
+- K198 · Incident alerts 20
+- K199 · Vendor comparison 20
+- K200 · Invoice reconciliation 20
+
+## Done (0)
+
+
+## Needs review (0)
+
+
+## Blocked (0)
+

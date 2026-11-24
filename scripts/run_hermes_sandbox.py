@@ -108,9 +108,9 @@ def isolated_command(out, socket_dir, preflight=False):
     return command
 
 
-def run(fixture):
+def run(fixture, out=None, publish=True):
     stamp = iso().replace('-', '').replace(':', '').split('.')[0] + 'Z'
-    out = ROOT / 'runs/sandbox-workflows' / stamp
+    out = out or ROOT / 'runs/sandbox-workflows' / stamp
     out.mkdir(parents=True)
     shutil.copy2(fixture, out / 'cases.json')
     shutil.copy2(SKILL, out / 'skill.md')
@@ -132,14 +132,17 @@ def run(fixture):
             finally:
                 bridge.shutdown()
                 dump(out / 'bridge-summary.json', {'forwarded_requests': bridge.calls, 'finished_utc': iso()})
-    subprocess.run(['bash', str(ROOT / 'scripts/push-private.sh')], cwd=ROOT, timeout=60, check=True)
-    print('Evidence pushed to private repository.', flush=True)
+    if publish:
+        subprocess.run(['bash', str(ROOT / 'scripts/push-private.sh')], cwd=ROOT, timeout=60, check=True)
+        print('Evidence pushed to private repository.', flush=True)
 
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--fixture', type=Path, default=FIXTURE)
+    parser.add_argument('--output', type=Path)
+    parser.add_argument('--no-push', action='store_true')
     args = parser.parse_args()
     with (ROOT / 'runtime/adaptive-campaign.lock').open('a') as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        run(args.fixture)
+        run(args.fixture, args.output, publish=not args.no_push)

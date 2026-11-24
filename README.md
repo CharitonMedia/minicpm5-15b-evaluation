@@ -1,0 +1,15 @@
+# MiniCPM5-15B-A2.5B evaluation
+
+**PRIVATE / EMBARGOED. Do not make public until Patrick explicitly authorizes publication after the model release.**
+
+Evaluation run on LawLab using the installed Hermes Agent core and ModelBest early-access API. Original protocol in `protocol/PROTOCOL-v0.1.md`; executable prompts and synthetic fixtures are additions documented separately.
+
+- `metadata/`: runtime version, redacted configuration and skill hashes.
+- `briefs/`, `fixtures/`: exact tasks and controlled inputs.
+- `runs/`: exact prompts, raw API transcripts, model/tool history, outputs and screening checks.
+- `RESULTS.md`, `results-index.json`: incremental results. Automated screening is distinct from editorial and source verification.
+- `scripts/`: reproducible Hermes driver, request recorder, preparation and private-only evidence upload.
+
+Credentials, unrelated memories, runtime databases, and private infrastructure material are excluded. No stronger-model fallback. No output-token cap added. The model is instructed to inspect and use applicable skills; traces establish whether it did. Installed SOUL is preserved; authoritative Reel persona parity has not been established.
+
+Protocol plan: one transport smoke; four family pilots; then 24 cases × 3 target-model repetitions. No baseline scores are inferred. Source and editorial audits remain separate from mechanical checks. A5 restores recorded conversation plus disk checkpoint after restarting the agent, not a UI resume test.

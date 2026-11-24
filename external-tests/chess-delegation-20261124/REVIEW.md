@@ -24,3 +24,7 @@ A separate issue is timeout recovery: check OpenCode job state and artifact owne
 Specify a short completion-gate skill with builder-exit confirmation, final-artifact hashing, independent executable acceptance checks, raw-evidence retention, and accurate attribution. Rerun the supervision case with one deliberate builder-delay/timeout condition. Do not combine this with a new coding benchmark or video task.
 
 No chess correctness score is assigned by this review. No model artifacts were repaired.
+
+## Subsequent user clarification
+
+The user clarified that the shared chess report was forwarded while the test was still finishing. This snapshot does not establish the final supervision outcome. Verification and logging added before the final handover must be assessed from the completed run; earlier concerns remain provisional. The separate live chess run has not been stopped or modified.

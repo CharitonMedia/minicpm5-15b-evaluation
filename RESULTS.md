@@ -6,4 +6,4 @@ Automated checks are screening results, not validated editorial or historical ac
 
 | Run | Exit | Seconds | Checks passed | API calls | Tool calls | Artifacts |
 |---|---:|---:|---|---:|---:|---:|
-| smoke/r01/S1 | 0 | 77.8 | False | 18 | 0 | 1 |
+| smoke/r01/S1 | 0 | 77.8 | True | 6 | 5 | 1 |

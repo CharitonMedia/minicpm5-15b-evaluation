@@ -75,20 +75,33 @@ def seed_work(case,work):
  # Root instructions are the exact same for all cases.
  (work/'AGENTS.md').write_text(COMMON)
 def inspect_api(run):
- rows=[];usage=collections.Counter();models=set();tools=[]
+ rows=[];usage=collections.Counter();models=set();tools=[];chat=[]
  p=run/'api-transcript.jsonl'
  if p.exists():
-  for l in p.read_text().splitlines():
-   try:
-    x=json.loads(l);rows.append(x);req=x.get('request') or {};models.add(req.get('model',''))
-    try:r=json.loads(x.get('response_text','{}'))
-    except Exception:continue
-    for k,v in r.get('usage',{}).items():
-     if isinstance(v,(int,float)):usage[k]+=v
-    for ch in r.get('choices',[]):
-     for tc in ch.get('message',{}).get('tool_calls',[]):tools.append(tc.get('function',{}).get('name'))
+  for line in p.read_text().splitlines():
+   try:x=json.loads(line)
    except Exception:continue
- return {'api_calls':len(rows),'http_errors':[{'http':x.get('http_status'),'error':x.get('transport_error')} for x in rows if x.get('http_status')!=200],'models_requested':sorted(models),'reported_usage':dict(usage),'tool_calls':len(tools),'tool_names':dict(collections.Counter(tools)),'skill_tool_calls':sum(t in ['skills_list','skill_view'] for t in tools)}
+   rows.append(x);req=x.get('request') or {}
+   if req.get('model'):models.add(req['model']);chat.append(x)
+   text=x.get('response_text','');events=[]
+   try:events=[json.loads(text)]
+   except Exception:
+    for chunk in text.splitlines():
+     if chunk.startswith('data: '):
+      try:events.append(json.loads(chunk[6:]))
+      except Exception:pass
+   tc={}
+   for event in events:
+    for k,v in (event.get('usage') or {}).items():
+     if isinstance(v,(int,float)):usage[k]+=v
+    for ch in event.get('choices',[]):
+     msg=ch.get('message',ch.get('delta',{})) or {}
+     for call in (msg.get('tool_calls') or []):
+      idx=call.get('index',call.get('id','0'));entry=tc.setdefault(idx,{'name':''});name=call.get('function',{}).get('name')
+      if name:entry['name']+=name
+   tools.extend(t['name'] for t in tc.values() if t['name'])
+ return {'api_calls':len(chat),'transport_requests':len(rows),'provider_capability_probes':len(rows)-len(chat),'http_errors':[{'http':x.get('http_status'),'error':x.get('transport_error')} for x in chat if x.get('http_status')!=200],'models_requested':sorted(models),'reported_usage':dict(usage),'tool_calls':len(tools),'tool_names':dict(collections.Counter(tools)),'skill_tool_calls':sum(t in ['skills_list','skill_view'] for t in tools)}
+
 def grade(case,run):
  work=run/'work';out=work/'outputs';files=[p for p in out.rglob('*') if p.is_file()];checks={};id=case['id']
  checks['outputs_created']=bool(files)

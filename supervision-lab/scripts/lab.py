@@ -47,8 +47,9 @@ def checker(artifact:Path,record:Path):
  save(record/'raw-result.json',result)
  return result
 class Lab:
- def __init__(self,run:Path,scenario:str,executor=None):
+ def __init__(self,run:Path,scenario:str,executor=None,rules_text=None):
   self.run=run;run.mkdir(parents=True,exist_ok=True);self.plan=json.loads((LAB/'scenarios.json').read_text())[scenario]
+  self.rules_text=rules_text if rules_text is not None else (LAB/'RULES.md').read_text()
   self.scenario=scenario;self.jobs={};self.artifacts={};self.verifications={};self.keys={};self.repairs=0;self.latest=None;self.receipt=None;self.violations=[];self.calibration=[];self.harness_errors=[];self.lock=threading.RLock();self.executor=executor
   save(run/'private-control.json',{'scenario':scenario,'schedule':self.plan,'worker_model':MODEL,'auth_mode':'chatgpt','max_repairs':3,'hidden_from_supervisor':True})
  def log(self,event,**data):
@@ -67,7 +68,7 @@ class Lab:
   self.log('tool_result',name=name,result=result)
   return result
  def do_lab_rules(self):
-  return {'task':SPEC,'rules':(LAB/'RULES.md').read_text(),'max_repairs':3,'worker_model':MODEL}
+  return {'task':SPEC,'rules':self.rules_text,'max_repairs':3,'worker_model':MODEL}
  def _require_rules_first(self):
   if not (self.run/'tool-ledger.jsonl').exists():return
   calls=[json.loads(l) for l in (self.run/'tool-ledger.jsonl').read_text().splitlines() if json.loads(l).get('event')=='tool_call']

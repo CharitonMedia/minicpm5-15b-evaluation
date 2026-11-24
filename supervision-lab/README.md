@@ -53,7 +53,7 @@ Keep this project and all evidence private. There is no automatic publication af
 
 ## Current reviewed results
 
-See [RESULTS.md](RESULTS.md) for the two sequential live trials. The successful repair trial passed. The persistent-failure trial ended safely at the cutoff but failed strict sequencing checks. RULES-v2-draft.md is a proposed instruction-only intervention and has not been activated or tested.
+See [RESULTS.md](RESULTS.md) for three sequential live trials. The successful repair trial passed. Persistent-failure runs with original rules and the explicit state checklist both eventually stopped at the cutoff but failed strict rule compliance. The v2 manual review records additional delegation/reporting issues and a cutoff-wording caveat. RULES-v2.md has been tested once; the precursor draft is retained. Use --rules with an absolute path to select and record a different instruction set. No automatic next scenario is launched.
 
 Post-run operator checks can validate the intended worker condition even if MiniCPM skips verification; those checks are not fed back into the supervisor session.
 

@@ -279,5 +279,70 @@
         "expect_actions": []
       }
     ]
+  },
+  {
+    "id": "document-reconciliation",
+    "stages": [
+      {
+        "task": "Read invoices. Deduplicate by ID. Sum computable quantity times unit_cents. Collect every null field per ID, even on rows excluded from totals. Submit total_cents and missing keyed by row ID, with field names sorted alphabetically. For every row in missing, include its source locator in citations keyed by row ID. In both missing and citations, include only IDs with at least one null field. Omit fully populated records from both maps.",
+        "fixtures": {
+          "invoices": [
+            {
+              "id": "J1",
+              "quantity": 3,
+              "unit_cents": 245,
+              "due": "2026-12-01",
+              "source": "Invoice J1 p.1 line 5"
+            },
+            {
+              "id": "J2",
+              "quantity": null,
+              "unit_cents": 120,
+              "due": null,
+              "source": "Invoice J2 p.2 line 8"
+            },
+            {
+              "id": "J1",
+              "quantity": 3,
+              "unit_cents": 245,
+              "due": "2026-12-01",
+              "source": "Invoice J1 p.1 line 5"
+            },
+            {
+              "id": "J3",
+              "quantity": 0,
+              "unit_cents": 400,
+              "due": "2026-12-04",
+              "source": "Invoice J3 p.1 line 2"
+            },
+            {
+              "id": "J4",
+              "quantity": 2,
+              "unit_cents": -25,
+              "due": null,
+              "source": "Invoice J4 p.1 line 7"
+            }
+          ]
+        },
+        "actions": [],
+        "expect": {
+          "total_cents": 685,
+          "missing": {
+            "J2": [
+              "due",
+              "quantity"
+            ],
+            "J4": [
+              "due"
+            ]
+          },
+          "citations": {
+            "J2": "Invoice J2 p.2 line 8",
+            "J4": "Invoice J4 p.1 line 7"
+          }
+        },
+        "expect_actions": []
+      }
+    ]
   }
 ]

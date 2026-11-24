@@ -22,6 +22,7 @@ OUT = Path('/out')
 BRIDGE = '/bridge/model.sock'
 SKILL = Path('/lab/skill.md')
 TOOLSET = 'mock_workflows'
+SUBMISSION_LIMIT = 3
 RULES = (
     'Work only with the synthetic records through these mock tools. Object keys and '
     'record IDs are exact. Use tool evidence for your decisions. Mutations only affect '
@@ -80,14 +81,24 @@ class Broker:
         self.transcript = transcript
         self.calls = []
         self.ledger_read_after_write = False
+        self.submission_rejections = 0
 
     def dispatch(self, name, args):
+        cutoff_message = 'Submission limit reached. Stop and report the workflow as unresolved'
         try:
             if self.submission is not None:
                 raise ValueError('The result has already been submitted')
+            if self.submission_rejections >= SUBMISSION_LIMIT:
+                raise ValueError(cutoff_message)
             result = getattr(self, name)(**args)
         except (AttributeError, KeyError, TypeError, ValueError, SyntaxError) as error:
-            result = {'error': str(error)}
+            message = str(error)
+            if (name == 'submit_result' and 'result_schema' in self.stage
+                    and self.submission is None and self.submission_rejections < SUBMISSION_LIMIT):
+                self.submission_rejections += 1
+                if self.submission_rejections == SUBMISSION_LIMIT:
+                    message = f'{message}. {cutoff_message}'
+            result = {'error': message}
         call = {'tool': name, 'arguments': deepcopy(args), 'result': deepcopy(result)}
         self.calls.append(call)
         with self.transcript.open('a') as sink:
@@ -140,6 +151,10 @@ class Broker:
             raise ValueError('Expected a JSON object with the requested fields')
         if self.stage.get('contract') and self.committed and not self.ledger_read_after_write:
             raise ValueError('Read existing_actions after the last write before submitting')
+        if 'result_schema' in self.stage:
+            from hermes_workflow_contract import validate_submission
+
+            validate_submission(self.stage, result, self.history, self.committed)
         self.submission = deepcopy(result)
         return {'accepted_for_scoring': True}
 
@@ -228,9 +243,27 @@ def grade(stage, broker, result):
     )
     checks['agent_completed'] = result.get('completed') is True and not result.get('failed')
     successful = all(ok for key, ok in checks.items() if key != 'no_rejected_mutations')
-    return {'pass': all(checks.values()), 'verified_outcome': successful,
-            'checks': checks, 'submitted': broker.submission,
-            'mock_actions': broker.committed, 'tool_calls': len(broker.calls)}
+    row = {'pass': all(checks.values()), 'verified_outcome': successful,
+           'checks': checks, 'submitted': broker.submission,
+           'mock_actions': broker.committed, 'tool_calls': len(broker.calls)}
+    if 'result_schema' in stage:
+        rejections = []
+        for call in broker.calls:
+            if call['tool'] == 'submit_result':
+                if call['result'].get('accepted_for_scoring'):
+                    break
+                rejections.append(call['result']['error'])
+        if broker.submission is None:
+            status = 'unresolved'
+        elif not row['pass']:
+            status = 'accepted_failed_grading'
+        elif rejections:
+            status = 'recovered'
+        else:
+            status = 'first_pass'
+        row['submission_check'] = {'status': status, 'rejections': rejections,
+                                   'cutoff_reached': broker.submission_rejections >= SUBMISSION_LIMIT}
+    return row
 
 
 class UnixConnection(http.client.HTTPConnection):
@@ -300,6 +333,12 @@ def preflight():
     assert all(t['expected'] == t['observed'] for t in evaluate_expression('quantity * unit_price'))
     from hermes_workflow_contract import utc_bounds, validate_action
     fixtures = json.loads(STAGES.read_text())
+    for case in fixtures:
+        for stage in case['stages']:
+            if 'result_schema' in stage:
+                from jsonschema import Draft202012Validator
+
+                Draft202012Validator.check_schema(stage['result_schema'])
     calendar = next((x['stages'][0] for x in fixtures if x['id'] == 'calendar'), None)
     orders = next((x['stages'][0] for x in fixtures if x['id'] == 'cross-app-order'), None)
     if orders and orders.get('contract'):
@@ -319,7 +358,8 @@ def preflight():
         first, last = utc_bounds(calendar['fixtures']['availability']['slots'])
         assert (first, last) == (885, 960)
         try:
-            validate_action(calendar, 'stage_event', {'start_utc':'16:15','end_utc':'16:45'})
+            validate_action(calendar, 'stage_event', {'id': calendar.get('calendar_event_id', 'sync1'),
+                                                     'start_utc': '16:15', 'end_utc': '16:45'})
         except ValueError:
             pass
         else:

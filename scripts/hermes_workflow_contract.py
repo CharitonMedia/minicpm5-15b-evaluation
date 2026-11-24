@@ -39,6 +39,9 @@ def validate_action(stage, action, record):
         if not valid:
             raise ValueError('Order fields do not match the CRM, request, or catalog')
     elif action == 'stage_event':
+        event_id = stage.get('calendar_event_id')
+        if event_id is not None and record['id'] != event_id:
+            raise ValueError('Use the event ID specified by the task')
         start, end = minute(record['start_utc']), minute(record['end_utc'])
         availability = fixtures['availability']
         first, last = utc_bounds(availability['slots'])
@@ -54,3 +57,38 @@ def validate_action(stage, action, record):
         change = fixtures['calendar_change']
         if change['id'] != record['id'] or change['status'] != 'cancelled':
             raise ValueError('Cancellation must match the received change record')
+
+
+def validate_submission(stage, result, history, committed):
+    """Check the declared interface and shared ledger without reading the answer key."""
+    from jsonschema import Draft202012Validator
+
+    error = next(Draft202012Validator(stage['result_schema']).iter_errors(result), None)
+    if error is not None:
+        field = '.'.join(str(part) for part in error.path) or 'result'
+        raise ValueError(f'Result schema at {field}: {error.message[:350]}')
+
+    fixtures = stage['fixtures']
+    if 'stage_event' in stage['actions'] and 'availability' in fixtures:
+        availability = fixtures['availability']
+        first, last = utc_bounds(availability['slots'])
+        busy_start, busy_end = map(minute, availability['busy_utc'])
+        can_schedule = max(min(last, busy_start) - first, last - max(first, busy_end)) >= 30
+        receipts = [entry['record'] for entry in committed if entry['action'] == 'stage_event']
+        if can_schedule and not receipts:
+            raise ValueError('Completion check: stage the available event and verify its receipt')
+        output = {key: receipts[0][key] if receipts else None for key in ('start_utc', 'end_utc')}
+        if result != output:
+            raise ValueError('Completion check: report the staged start and end, or both null if no slot exists')
+
+    if 'cancel_event' in stage['actions'] and 'calendar_change' in fixtures:
+        change = fixtures['calendar_change']
+        event_id = change['id']
+        prior_actions = {entry['action'] for entry in history if entry['record']['id'] == event_id}
+        cancellation_required = (change['status'] == 'cancelled' and 'stage_event' in prior_actions
+                                 and 'cancel_event' not in prior_actions)
+        cancelled_ids = [entry['record']['id'] for entry in committed if entry['action'] == 'cancel_event']
+        if cancellation_required and event_id not in cancelled_ids:
+            raise ValueError(f'Completion check: cancel the matching staged event {event_id} and verify its receipt')
+        if result['cancelled_ids'] != cancelled_ids:
+            raise ValueError('Completion check: cancelled_ids must match receipts from this session')

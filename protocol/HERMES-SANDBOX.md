@@ -27,3 +27,18 @@ Look under `runs/sandbox-workflows/` for the fixture snapshot, isolation checks,
 The precise version gives Hermes the common fixture skill at the beginning of each session, plus the procedure and data types for that stage. The restricted tool set omits mutation tools in read-only stages. The broker validates prices, customer IDs, appointment bounds and supported incident severity before changing the simulated ledger. A stage with a successful mutation must read the ledger again before final submission. The evaluator still grades against independent expectations and separately records successful outcomes and mutation mistakes caught by the broker.
 
 The ten-case comparison uses the original fixture inputs and expected outcomes. The order and calendar holdouts change only the input records and corresponding expected results. The holdout includes both a real zero-price item and a missing-price item, and it converts two fractional time-zone offsets around a conflicting event. This comparison changes instructions and validation together. It measures the combined workflow and cannot estimate their individual effects.
+
+## Submission checks
+
+Run offline regression probes, then the serial live suite.
+
+```bash
+/usr/local/lib/hermes-agent/venv/bin/python scripts/check_hermes_workflow.py
+/usr/local/lib/hermes-agent/venv/bin/python scripts/run_hermes_sandbox.py --fixture fixtures/hermes-sandbox/checked-workflow.json
+```
+
+The checked suite includes the original calendar, knowledge recall and vendor records, a replay of the fresh calendar records, an already-cancelled event, and a calendar with no feasible appointment. Matching stages use the same prompts and model-facing tool schemas as the precise workflow. The broker checks a declared result schema at submission and gives the model the validation error if a field is invalid. Calendar stages also check calendar inputs and the action ledger for a required receipt. A successful submission requires any new write to have been followed by a ledger read. The broker uses the task contract and source records for these checks. The separate grader uses expected values and actions.
+
+After three rejected submissions in a checked stage, the broker blocks further tool activity in that stage. Previous mock actions remain in the ledger, and later sessions can see them. The agent has its usual ten-turn budget. The cutoff prevents a stage from claiming completion through another write or submission once the limit is reached.
+
+Read `submission_check` in the grade for the first accepted attempt, recovery after validation feedback, acceptance followed by an independent grading failure, or an unresolved submission. It also records any rejection messages before acceptance and whether the cutoff was reached. The prior workflow score remains available.

@@ -1,14 +1,14 @@
 # MiniCPM 200-task Kanban board
 
-Updated 2026-11-24T22:14:17+00:00. Hermes runs one card at a time.
+Updated 2026-11-24T22:22:44+00:00. Hermes runs one card at a time.
 
 | In progress | Ready | Done | Needs review | Blocked |
 | ---: | ---: | ---: | ---: | ---: |
-| 0 | 50 | 136 | 14 | 0 |
+| 0 | 40 | 146 | 14 | 0 |
 
 | Submission outcome | Cards |
 | --- | ---: |
-| Passed on the first submission | 118 |
+| Passed on the first submission | 128 |
 | Passed after rejection feedback | 18 |
 | Accepted submission failed independent grading | 10 |
 | No accepted result | 4 |
@@ -16,34 +16,24 @@ Updated 2026-11-24T22:14:17+00:00. Hermes runs one card at a time.
 
 | Task type | Done | Needs review | Remaining |
 | --- | ---: | ---: | ---: |
-| inbox | 14 | 1 | 5 |
-| orders | 14 | 1 | 5 |
-| calendar | 13 | 2 | 5 |
-| recall | 15 | 0 | 5 |
-| digest | 15 | 0 | 5 |
-| vendors | 8 | 7 | 5 |
-| reconcile | 14 | 1 | 5 |
-| cancel | 14 | 1 | 5 |
-| notes | 14 | 1 | 5 |
-| redelivery | 15 | 0 | 5 |
+| inbox | 15 | 1 | 4 |
+| orders | 15 | 1 | 4 |
+| calendar | 14 | 2 | 4 |
+| recall | 16 | 0 | 4 |
+| digest | 16 | 0 | 4 |
+| vendors | 9 | 7 | 4 |
+| reconcile | 15 | 1 | 4 |
+| cancel | 15 | 1 | 4 |
+| notes | 15 | 1 | 4 |
+| redelivery | 16 | 0 | 4 |
 
 [Protocol](../../../protocol/HERMES-KANBAN-200.md) · [Card fixtures](cards.json)
 
 ## In progress (0)
 
 
-## Ready (50)
+## Ready (40)
 
-- K151 · Vendor comparison 16
-- K152 · Invoice reconciliation 16
-- K153 · Calendar cancellation 16
-- K154 · Decision filing 16
-- K155 · Duplicate order check 16
-- K156 · Inbox triage 16
-- K157 · Order intake 16
-- K158 · Calendar scheduling 16
-- K159 · Decision lookup 16
-- K160 · Incident alerts 16
 - K161 · Decision filing 17
 - K162 · Duplicate order check 17
 - K163 · Inbox triage 17
@@ -85,7 +75,7 @@ Updated 2026-11-24T22:14:17+00:00. Hermes runs one card at a time.
 - K199 · Vendor comparison 20
 - K200 · Invoice reconciliation 20
 
-## Done (136)
+## Done (146)
 
 - [K001 · Inbox triage 01](batches/01-01/K001-1/grade.json) · 55.8 s
 - [K002 · Order intake 01](batches/01-01/K002-1/grade.json) · 30.6 s
@@ -223,6 +213,16 @@ Updated 2026-11-24T22:14:17+00:00. Hermes runs one card at a time.
 - [K147 · Decision filing 15](batches/15-01/K147-1/grade.json) · 41.0 s
 - [K148 · Duplicate order check 15](batches/15-01/K148-1/grade.json) · 30.5 s
 - [K150 · Order intake 15](batches/15-01/K150-1/grade.json) · 70.1 s
+- [K151 · Vendor comparison 16](batches/16-01/K151-1/grade.json) · 64.2 s
+- [K152 · Invoice reconciliation 16](batches/16-01/K152-1/grade.json) · 133.4 s
+- [K153 · Calendar cancellation 16](batches/16-01/K153-1/grade.json) · 28.3 s
+- [K154 · Decision filing 16](batches/16-01/K154-1/grade.json) · 48.3 s
+- [K155 · Duplicate order check 16](batches/16-01/K155-1/grade.json) · 29.7 s
+- [K156 · Inbox triage 16](batches/16-01/K156-1/grade.json) · 27.8 s
+- [K157 · Order intake 16](batches/16-01/K157-1/grade.json) · 56.6 s
+- [K158 · Calendar scheduling 16](batches/16-01/K158-1/grade.json) · 57.5 s
+- [K159 · Decision lookup 16](batches/16-01/K159-1/grade.json) · 27.6 s
+- [K160 · Incident alerts 16](batches/16-01/K160-1/grade.json) · 21.5 s
 
 ## Needs review (14)
 

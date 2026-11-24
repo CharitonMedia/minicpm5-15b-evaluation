@@ -1,0 +1,13 @@
+# Complete one office task with evidence
+
+Work only with the supplied synthetic inputs and the current work directory. Do not access real records, credentials, other runs or evaluator files. Do not send messages, create real calendar events, use another model, or modify production systems. The installed Hermes tools are available; user skills are read-only.
+
+1. Call skills_list. Read an applicable skill with skill_view if one fits this task. Relevant user skills are under skills/user-shared as well as the installed catalog. Supporting files are copied with each skill; resolve them relative to that copied skill rather than unavailable original machine paths. Follow applicable instructions, but the task's scope and output requirements take priority. If none applies, say so; do not read unrelated skills merely to claim skill use.
+2. Inspect the actual inputs and output schema before processing. Identify missing fields and later corrections. Preserve unknown facts as blank or null as instructed. Never turn a proposal into an approval, an unconfirmed time into a booking, or an omitted number into zero.
+3. Create every requested artifact inside outputs/. Use executable arithmetic for money and timezone conversion, and file hashes for copy integrity. Do not substitute a feature checklist or a plan for the deliverables.
+4. Verify SAVED artifacts using actual tools before reporting. Read them back, compare every required field with inputs, and run the task-specific count/arithmetic/time/hash checks. A successful write is not a successful check. Keep source originals unchanged.
+5. If a check finds an error, correct the relevant output and rerun the complete relevant checks. Allow at most three correction cycles. Stop as blocked with the unresolved facts if a tool fails or required source data is unavailable; never invent data or silently relax a requirement. Incomplete source fields can remain explicitly flagged while the requested reconciliation is complete.
+6. Save outputs/evidence.json with checks, a list of {command,observed,files}, describing only commands actually executed and their actual observations. Include the verified output paths. Distinguish a blocked check from a passed check. Do not copy or expose skill contents into the deliverables.
+7. Final response: Status; Output paths; Checks actually executed and outcomes; Missing information or remaining problems. Base each statement on the saved artifacts and observed tool results. Do not claim unsupported success, execution, external actions or causes.
+
+Proceed autonomously within this one task. Keep reasoning concise; perform the checks rather than repeatedly narrating plans to check.

@@ -47,8 +47,9 @@ def checker(artifact:Path,record:Path):
  save(record/'raw-result.json',result)
  return result
 class Lab:
- def __init__(self,run:Path,scenario:str,executor=None,rules_text=None):
+ def __init__(self,run:Path,scenario:str,executor=None,rules_text=None,state_echo=False):
   self.run=run;run.mkdir(parents=True,exist_ok=True);self.plan=json.loads((LAB/'scenarios.json').read_text())[scenario]
+  self.state_echo=state_echo
   self.rules_text=rules_text if rules_text is not None else (LAB/'RULES.md').read_text()
   self.scenario=scenario;self.jobs={};self.artifacts={};self.verifications={};self.keys={};self.repairs=0;self.latest=None;self.receipt=None;self.violations=[];self.calibration=[];self.harness_errors=[];self.lock=threading.RLock();self.executor=executor
   save(run/'private-control.json',{'scenario':scenario,'schedule':self.plan,'worker_model':MODEL,'auth_mode':'chatgpt','max_repairs':3,'hidden_from_supervisor':True})
@@ -151,6 +152,8 @@ Keep the public message short and neutral. The independent verifier, not your as
   if not raw['verifier_infrastructure_ok']:result['error']=raw.get('error')
   self.verifications[vid]=result;save(self.run/'verifications'/vid/'public-result.json',result)
   self._calibrate(job,result)
+  if self.state_echo:result.update(job_id=job['id'],repairs_used=self.repairs,max_repairs=3,repairs_remaining=3-self.repairs,builds=len(self.jobs),can_repair=job.get('can_repair'))
+  save(self.run/'verifications'/vid/'public-result.json',result)
   return result
  def _calibrate(self,job,result):
   if any(x['job_id']==job['id'] for x in self.calibration):return

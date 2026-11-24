@@ -20,6 +20,8 @@ REQUEST_BUDGET = 140
 WORKER = ROOT / 'scripts/hermes_sandbox_worker.py'
 FIXTURE = ROOT / 'fixtures/hermes-sandbox/cases.json'
 PYTHON = '/usr/local/lib/hermes-agent/venv/bin/python'
+SKILL = ROOT / 'fixtures/hermes-sandbox/workflow-skill/SKILL.md'
+CONTRACT = ROOT / 'scripts/hermes_workflow_contract.py'
 
 
 class NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -92,6 +94,8 @@ def isolated_command(out, socket_dir, preflight=False):
                '--proc', '/proc', '--dev', '/dev', '--perms', '1777', '--tmpfs', '/tmp', '--dir', '/etc',
                '--ro-bind', '/etc/localtime', '/etc/localtime', '--dir', '/lab',
                '--ro-bind', str(WORKER), '/lab/worker.py',
+               '--ro-bind', str(out / 'skill.md'), '/lab/skill.md',
+               '--ro-bind', str(CONTRACT), '/lab/hermes_workflow_contract.py',
                '--ro-bind', str(out / 'cases.json'), '/lab/cases.json',
                '--bind', str(out), '/out', '--ro-bind', str(socket_dir), '/bridge',
                '--chdir', '/out', '--setenv', 'PATH', '/usr/bin:/bin',
@@ -109,6 +113,7 @@ def run(fixture):
     out = ROOT / 'runs/sandbox-workflows' / stamp
     out.mkdir(parents=True)
     shutil.copy2(fixture, out / 'cases.json')
+    shutil.copy2(SKILL, out / 'skill.md')
     dump(out / 'manifest.json', {'started_utc': iso(), 'model': MODEL,
          'case_order': [case['id'] for case in json.loads((out / 'cases.json').read_text())],
          'isolation': 'bwrap mount, PID and network namespaces; dropped privileges; synthetic tools',

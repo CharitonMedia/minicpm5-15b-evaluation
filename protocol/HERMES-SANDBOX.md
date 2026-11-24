@@ -14,3 +14,16 @@ cd /home/patrick/benchmarks/minicpm5-15b-evaluation
 The worker uses isolated mount, PID and network namespaces and drops host privileges. It can write experiment output, and its temporary Hermes home is discarded. Its toolset accepts named fixture IDs, checked mock actions, restricted arithmetic, and a structured final result. It has no production connector. The isolated worker reaches the preview model through a dedicated socket. The host-side bridge attaches the existing preview credential and only forwards chat completion requests for the fixed model to ModelBest. Its total request and wall-time budgets are recorded per run.
 
 Look under `runs/sandbox-workflows/` for the fixture snapshot, isolation checks, per-stage tool ledgers, responses, and scores. A phase must read the required sources, submit the expected structured fields, and perform the expected mock actions. Rejected mutation attempts remain in the logs. Content and email wording still benefit from manual review. Versioned evidence is uploaded through the existing privacy-checked repository sync.
+
+## Precise workflow comparison
+
+[Read the original common prompt and all 14 stage prompts.](HERMES-BASELINE-PROMPTS.md)
+
+```bash
+/usr/local/lib/hermes-agent/venv/bin/python scripts/run_hermes_sandbox.py --fixture fixtures/hermes-sandbox/precise-workflow.json
+/usr/local/lib/hermes-agent/venv/bin/python scripts/run_hermes_sandbox.py --fixture fixtures/hermes-sandbox/precise-workflow-holdout.json
+```
+
+The precise version gives Hermes the common fixture skill at the beginning of each session, plus the procedure and data types for that stage. The restricted tool set omits mutation tools in read-only stages. The broker validates prices, customer IDs, appointment bounds and supported incident severity before changing the simulated ledger. A stage with a successful mutation must read the ledger again before final submission. The evaluator still grades against independent expectations and separately records successful outcomes and mutation mistakes caught by the broker.
+
+The ten-case comparison uses the original fixture inputs and expected outcomes. The order and calendar holdouts change only the input records and corresponding expected results. The holdout includes both a real zero-price item and a missing-price item, and it converts two fractional time-zone offsets around a conflicting event. This comparison changes instructions and validation together. It measures the combined workflow and cannot estimate their individual effects.

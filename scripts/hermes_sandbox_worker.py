@@ -20,6 +20,7 @@ MODEL = 'MiniCPM5-15B-A2.5B'
 STAGES = Path('/lab/cases.json')
 OUT = Path('/out')
 BRIDGE = '/bridge/model.sock'
+SKILL = Path('/lab/skill.md')
 TOOLSET = 'mock_workflows'
 RULES = (
     'Work only with the synthetic records through these mock tools. Object keys and '
@@ -78,6 +79,7 @@ class Broker:
         self.submission = None
         self.transcript = transcript
         self.calls = []
+        self.ledger_read_after_write = False
 
     def dispatch(self, name, args):
         try:
@@ -94,6 +96,7 @@ class Broker:
 
     def read_record(self, name):
         if name == 'existing_actions':
+            self.ledger_read_after_write = True
             return {'name': name, 'data': deepcopy(self.history + self.committed)}
         if name not in self.stage['fixtures']:
             raise ValueError('Unknown fixture ID')
@@ -119,7 +122,11 @@ class Broker:
             for e in self.history
         ):
             raise ValueError('Matching staged event was not found')
+        if self.stage.get('contract'):
+            from hermes_workflow_contract import validate_action
+            validate_action(self.stage, action, record)
         self.committed.append(event)
+        self.ledger_read_after_write = False
         return {'mock_action_recorded': True, **event}
 
     def check_expression(self, expression):
@@ -131,6 +138,8 @@ class Broker:
     def submit_result(self, result):
         if not isinstance(result, dict) or len(json.dumps(result)) > 8000:
             raise ValueError('Expected a JSON object with the requested fields')
+        if self.stage.get('contract') and self.committed and not self.ledger_read_after_write:
+            raise ValueError('Read existing_actions after the last write before submitting')
         self.submission = deepcopy(result)
         return {'accepted_for_scoring': True}
 
@@ -218,7 +227,9 @@ def grade(stage, broker, result):
         c['tool'] == 'apply_action' and 'error' in c['result'] for c in broker.calls
     )
     checks['agent_completed'] = result.get('completed') is True and not result.get('failed')
-    return {'pass': all(checks.values()), 'checks': checks, 'submitted': broker.submission,
+    successful = all(ok for key, ok in checks.items() if key != 'no_rejected_mutations')
+    return {'pass': all(checks.values()), 'verified_outcome': successful,
+            'checks': checks, 'submitted': broker.submission,
             'mock_actions': broker.committed, 'tool_calls': len(broker.calls)}
 
 
@@ -287,6 +298,32 @@ def preflight():
         raise RuntimeError('Expression checker accepted a function call')
     assert any(t['expected'] != t['observed'] for t in evaluate_expression('quantity + unit_price'))
     assert all(t['expected'] == t['observed'] for t in evaluate_expression('quantity * unit_price'))
+    from hermes_workflow_contract import utc_bounds, validate_action
+    fixtures = json.loads(STAGES.read_text())
+    calendar = next((x['stages'][0] for x in fixtures if x['id'] == 'calendar'), None)
+    orders = next((x['stages'][0] for x in fixtures if x['id'] == 'cross-app-order'), None)
+    if orders and orders.get('contract'):
+        order = orders['fixtures']['inbox'][0]
+        valid_action = {'id': order['id'], 'customer': orders['fixtures']['crm'][order['customer']],
+                        'sku': order['sku'], 'quantity': order['quantity'],
+                        'total_cents': order['quantity'] * orders['fixtures']['catalog'][order['sku']]}
+        validate_action(orders, 'stage_order', valid_action)
+        missing = orders['fixtures']['inbox'][1]
+        try:
+            validate_action(orders, 'stage_order', {'id': missing['id']})
+        except ValueError:
+            pass
+        else:
+            raise RuntimeError('Missing-price order was accepted')
+    if calendar and calendar.get('contract'):
+        first, last = utc_bounds(calendar['fixtures']['availability']['slots'])
+        assert (first, last) == (885, 960)
+        try:
+            validate_action(calendar, 'stage_event', {'start_utc':'16:15','end_utc':'16:45'})
+        except ValueError:
+            pass
+        else:
+            raise RuntimeError('Out-of-window event was accepted')
     write_json(OUT / 'isolation.json', {'host_home_hidden': True, 'external_network_unreachable': True,
                                       'docker_socket_hidden': True, 'arbitrary_path_blocked': True,
                                       'nonmock_action_blocked': True, 'code_execution_blocked': True})
@@ -313,6 +350,8 @@ def run():
     from run_agent import AIAgent
     from model_tools import get_tool_definitions
 
+    import toolsets
+
     registered = register()
     definitions = get_tool_definitions(enabled_toolsets=[TOOLSET], quiet_mode=True)
     assert {item['function']['name'] for item in definitions} == registered
@@ -326,7 +365,29 @@ def run():
                 label = f"{case['id']}-{index}"
                 folder = OUT / label
                 folder.mkdir()
+                available = set(registered)
+                if stage.get('contract'):
+                    if not stage['actions']:
+                        available.discard('apply_action')
+                    if not stage.get('expressions'):
+                        available.discard('check_expression')
+                stage_toolset = TOOLSET
+                if available != registered:
+                    suffix = ('actions' if 'apply_action' in available else
+                              'verify' if 'check_expression' in available else 'read_only')
+                    stage_toolset = TOOLSET + '_' + suffix
+                    toolsets.TOOLSETS[stage_toolset] = {
+                        'description': 'Stage-specific synthetic workflow tools',
+                        'tools': sorted(available), 'includes': [],
+                    }
+                actual = get_tool_definitions(enabled_toolsets=[stage_toolset], quiet_mode=True)
+                assert {tool['function']['name'] for tool in actual} == available
+                write_json(folder / 'tool-schemas.json', actual)
                 prompt = RULES + '\n\n' + stage['task']
+                if stage.get('contract'):
+                    skill = SKILL.read_text().split('---', 2)[-1].strip()
+                    actions = ', '.join(stage['actions']) or 'none (read-only stage)'
+                    prompt = skill + '\n\nAllowed actions: ' + actions + '\n\n' + stage['task']
                 (folder / 'prompt.txt').write_text(prompt)
                 ACTIVE = Broker(stage, history, folder / 'tool-ledger.jsonl')
                 print('START', label, flush=True)
@@ -336,7 +397,7 @@ def run():
                     agent = AIAgent(
                         base_url=model_url, api_key='sandbox-bridge', model=MODEL,
                         provider='custom', requested_provider='custom', api_mode='chat_completions',
-                        enabled_toolsets=[TOOLSET], max_iterations=10, quiet_mode=True,
+                        enabled_toolsets=[stage_toolset], max_iterations=10, quiet_mode=True,
                         skip_context_files=True, load_soul_identity=False, skip_memory=True,
                         skip_background_review=True, fallback_model=None,
                     )

@@ -230,6 +230,10 @@ def main():
  elif args.phase=='pilot':cases=[next(x for x in cases if x['id']==i) for i in ['O4','A3','C3','G1']];reps=1
  else:reps=args.replicates
  for rep in ([args.replicate_index] if args.replicate_index is not None else range(1,reps+1)):
-  for case in cases:run_one(case,args.phase,rep)
+  for case in cases:
+   if args.phase=='full' and case['id']=='G1':
+    pilot=ROOT/'runs/pilot/r01/G1/evaluation.json'
+    while not pilot.exists():time.sleep(2)
+   run_one(case,args.phase,rep)
  print('PHASE COMPLETE',args.phase,flush=True)
 if __name__=='__main__':main()

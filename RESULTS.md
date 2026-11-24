@@ -6,4 +6,5 @@ Automated checks are screening results, not validated editorial or historical ac
 
 | Run | Exit | Seconds | Checks passed | API calls | Tool calls | Artifacts |
 |---|---:|---:|---|---:|---:|---:|
+| pilot/r01/O4 | 0 | 97.8 | False | 4 | 4 | 2 |
 | smoke/r01/S1 | 0 | 77.8 | True | 6 | 5 | 1 |

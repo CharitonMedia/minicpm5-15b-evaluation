@@ -7,3 +7,7 @@ Authoritative Reel persona was not located on LawLab. Installed SOUL is retained
 No output-token cap is added. Per-case wall-time and tool-iteration ceilings implement the proposal.
 Task outcomes are scored from files and traces, not the model's assertions.
 Private storage does not imply permission to publish. No automatic visibility change is configured.
+
+The actual exposed tool schemas are preserved in metadata/tool-schemas.json. Optional web/search tools may be gated by missing third-party credentials; terminal HTTP retrieval remains available. No paid retrieval credentials were enabled.
+A5 is an agent restart with explicit recorded conversation restoration, not a desktop UI resume. G6 here is the autonomous ordinary case; a separate combined fault-and-resume capstone variant remains outside this initial implementation.
+The local recorder currently buffers provider SSE before forwarding it. Provider stream bytes are preserved, but time-to-first-token is unavailable and these timings must not be presented as interactive streaming latency.

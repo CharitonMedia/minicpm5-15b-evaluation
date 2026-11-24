@@ -14,3 +14,5 @@ The local recorder currently buffers provider SSE before forwarding it. Provider
 
 Full repetitions use separate HOME directories as well as HERMES_HOME. This keeps tilde-based accesses away from the operator’s real credential home; this is environment isolation, not an OS filesystem sandbox. The earlier calibration pilot retains its original HOME behavior and is reported separately.
 The driver enforces API-iteration and wall-time ceilings and reports actual tool-call counts; API iterations and tool-call counts are not assumed identical.
+
+Wire inspection confirms the installed Hermes default sends max_tokens=65536. The harness adds no smaller output cap; this is not an unlimited-output claim.

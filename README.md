@@ -1,5 +1,7 @@
 # MiniCPM5-15B-A2.5B evaluation
 
+**CURRENT MODE: one diagnostic case at a time. Bulk scheduler retired; see protocol/SEQUENTIAL-PLAN.md.**
+
 **PRIVATE / EMBARGOED. Do not make public until Patrick explicitly authorizes publication after the model release.**
 
 Evaluation run on LawLab using the installed Hermes Agent core and ModelBest early-access API. Original protocol in `protocol/PROTOCOL-v0.1.md`; executable prompts and synthetic fixtures are additions documented separately.

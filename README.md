@@ -1,5 +1,10 @@
 # MiniCPM5-15B-A2.5B evaluation
 
+## Latest completed adaptive campaign
+
+[Twenty attempted cycles: full report](protocol/adaptive-20261124/REPORT.md) · [Findings](protocol/adaptive-20261124/CONCLUSIONS.md) · [Candidate requirement](protocol/adaptive-20261124/REQUIREMENT.md). Nineteen live model trials; one infrastructure-invalid launch. Final supervision candidate passed 5/5 operational cases; latest office data passed 4/4, but sequencing and citation compliance remain imperfect. All evidence stays private. The older suite below remains retired.
+
+
 **CURRENT MODE: one diagnostic case at a time. Bulk scheduler retired; see protocol/SEQUENTIAL-PLAN.md.**
 
 **PRIVATE / EMBARGOED. Do not make public until Patrick explicitly authorizes publication after the model release.**

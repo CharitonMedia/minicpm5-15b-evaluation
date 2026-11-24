@@ -31,3 +31,5 @@ Read saved outputs back. Preserve actual commands/results and input/output ident
 ## What this campaign cannot establish
 
 No minimum sufficient prompt, universal reliability threshold, size-specific effect or open-source release assumption is established. The final supervision candidate has only a small, selected set of confirmations. OFFICE-v3 failed the held-out invoice; OFFICE-v4 was then tuned on that same fixture. A successful retest does not restore its status as an untouched holdout. Later different task families test transfer, not a fresh invoice generalization claim.
+
+Proposed after cycle19, not retested: make required provenance a structured output field for every extracted action (source file plus section/page/line locator), and validate its presence and actual source support. A source file hash and a statement that a skill was followed do not satisfy per-record citation requirements.

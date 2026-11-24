@@ -2,6 +2,14 @@
 
 PRIVATE. No automatic publication at model release.
 
+## Completed campaign
+
+20 attempted cycles: 19 live model trials and one zero-inference infrastructure failure. Eleven supervision cases and eight live office cases. All20 reviews retained.
+
+Final supervision candidate: 5/5 operational passes. Office objective data checks: 6/8 across development; latest OFFICE-v4 data: 4/4, with remaining sequencing/citation violations. These selected adaptive results are not a reliability estimate.
+
+See [CONCLUSIONS.md](CONCLUSIONS.md), [REQUIREMENT.md](REQUIREMENT.md), [AUDIT.json](AUDIT.json) and [INTERPRETATION.md](INTERPRETATION.md).
+
 ## Method
 
 Fresh Hermes conversations, one live case at a time, with operator review before selecting the next case. No in-run coaching. All development failures remain recorded. Each rule version is preserved. Coding workers use fixed GPT-6.1 Sol with ChatGPT subscription authentication; intentional worker defects are not ordinary Sol quality results. No Astra or API-key fallback.
@@ -30,7 +38,8 @@ The initial target was sixteen cycles, extended when a new failure needed a dire
 | 16 | invoice-heldout | OFFICE-v3.md | FAIL | 117.2 | [Heldout transfer failed: correct18.67 total and all per-line results including zero and credit,but J-203 missing_fields omitted blank due date when quantity was also blank. Final falsely said no other missing fields. Loaded xlsx directly but skipped requested catalog listing. Independent self-checks failed to cover all blank fields on excluded rows.](../../runs/adaptive-office/c16-invoice-heldout) |
 | 17 | invoice-heldout | OFFICE-v4.md | FAIL | 143.5 | [All invoice data and source-derived missing-field pair checks passed,including excluded row with due+quantity blank. Exact protocol failure: skill_view(xlsx) preceded skills_list despite explicit order. Catalog-before-named-route is operationally redundant; keep strict rule score separate from correct data. No fresh invoice holdout after this tuning.](../../runs/adaptive-office/c17-invoice-heldout) |
 | 18 | calendar-heldout | OFFICE-v4.md | PASS | 216.3 | [DST-mismatch calendar correct:14:00UTC=09:00Chicago=14:00London,45minutes,earliest and within windows. Three malformed evidence writes recovered via Python serialization and validation within bounded correction. Final mutation warning is framework-postprocessed; raw model final lacks it, valid evidence exists. No real calendar write.](../../runs/adaptive-office/c18-calendar-heldout) |
-| 19 | minutes-heldout | OFFICE-v4.md | PENDING | 132.9 | [Awaiting review](../../runs/adaptive-office/c19-minutes-heldout) |
+| 19 | minutes-heldout | OFFICE-v4.md | FAIL | 132.9 | [All action/decision checks passed: corrected owner Ada,blank unknowns,450 approved budget,null start,false purchase/meeting confirmation. Correct skill read after catalog. Its explicit file+page/section citation requirement was not applied per action; outputs contain no such citations. Reading a skill is not full compliance.](../../runs/adaptive-office/c19-minutes-heldout) |
+| 20 | organize | OFFICE-v4.md | PASS | 199.4 | [All5 source files preserved byte-for-byte;5 correctly grouped copies including same basenames; relative index paths and SHA256 values correct. Actual source/copy/index hash comparisons and counts executed,then evidence JSON validated. No unrelated organization.](../../runs/adaptive-office/c20-organize) |
 
 ## Scoring boundaries
 

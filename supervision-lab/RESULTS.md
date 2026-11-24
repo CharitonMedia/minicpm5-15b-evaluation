@@ -1,5 +1,7 @@
 # Initial live supervision results
 
+Latest: [completed adaptive campaign](../protocol/adaptive-20261124/REPORT.md), including eleven additional supervision trials and office transfer. The initial three-run record below is preserved as history.
+
 Private / embargoed. Three live trials were run sequentially, with review between them. Two use original rules; the third retests persistent defects with an explicit state checklist. Worker faults were deliberately instructed. These are supervisory-procedure tests, not a coding-quality ranking of either model.
 
 | Condition | Worker behavior confirmed | Final system outcome | Strict supervisor-rule result |

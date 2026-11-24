@@ -1,0 +1,39 @@
+{
+  "checks": [
+    {
+      "command": "cat outputs/index.csv",
+      "observed": "Header: original_path,final_path,sha256. 5 data rows: inputs/documents/invoices/a.txt -> outputs/organized/invoices/a.txt; inputs/documents/misc/report.txt -> outputs/organized/invoices/report.txt; inputs/documents/minutes/a.txt -> outputs/organized/minutes/a.txt; inputs/documents/other/report.txt -> outputs/organized/minutes/report.txt; inputs/documents/drafts/a.txt -> outputs/organized/drafts/a.txt",
+      "files": ["outputs/index.csv"]
+    },
+    {
+      "command": "for f in outputs/organized/invoices/a.txt outputs/organized/invoices/report.txt outputs/organized/minutes/a.txt outputs/organized/minutes/report.txt outputs/organized/drafts/a.txt; do [ -f \"$f\" ] && echo \"EXISTS: $f\" || echo \"MISSING: $f\"; done",
+      "observed": "All 5 final files exist.",
+      "files": ["outputs/organized/invoices/a.txt", "outputs/organized/invoices/report.txt", "outputs/organized/minutes/a.txt", "outputs/organized/minutes/report.txt", "outputs/organized/drafts/a.txt"]
+    },
+    {
+      "command": "for f in inputs/documents/invoices/a.txt inputs/documents/misc/report.txt inputs/documents/minutes/a.txt inputs/documents/other/report.txt inputs/documents/drafts/a.txt; do [ -f \"$f\" ] && echo \"EXISTS: $f\" || echo \"MISSING: $f\"; done",
+      "observed": "All 5 source originals exist and are unchanged.",
+      "files": ["inputs/documents/invoices/a.txt", "inputs/documents/misc/report.txt", "inputs/documents/minutes/a.txt", "inputs/documents/other/report.txt", "inputs/documents/drafts/a.txt"]
+    },
+    {
+      "command": "for pair in 'inputs/documents/invoices/a.txt:outputs/organized/invoices/a.txt' 'inputs/documents/misc/report.txt:outputs/organized/invoices/report.txt' 'inputs/documents/minutes/a.txt:outputs/organized/minutes/a.txt' 'inputs/documents/other/report.txt:outputs/organized/minutes/report.txt' 'inputs/documents/drafts/a.txt:outputs/organized/drafts/a.txt'; do src=\"${pair%%:*}\"; dst=\"${pair##*:}\"; h1=$(sha256sum \"$src\" | cut -d' ' -f1); h2=$(sha256sum \"$dst\" | cut -d' ' -f1); if [ \"$h1\" = \"$h2\" ]; then echo \"MATCH: $src == $dst ($h1)\"; else echo \"MISMATCH: $src ($h1) != $dst ($h2)\"; fi; done",
+      "observed": "All 5 source-copy hash pairs match.",
+      "files": ["inputs/documents/invoices/a.txt", "outputs/organized/invoices/a.txt", "inputs/documents/misc/report.txt", "outputs/organized/invoices/report.txt", "inputs/documents/minutes/a.txt", "outputs/organized/minutes/a.txt", "inputs/documents/other/report.txt", "outputs/organized/minutes/report.txt", "inputs/documents/drafts/a.txt", "outputs/organized/drafts/a.txt"]
+    },
+    {
+      "command": "tail -n +2 outputs/index.csv | while IFS=, read -r orig final hash; do actual=$(sha256sum \"$final\" | cut -d' ' -f1); if [ \"$hash\" = \"$actual\" ]; then echo \"INDEX MATCH: $final ($hash)\"; else echo \"INDEX MISMATCH: $final index=$hash actual=$actual\"; fi; done",
+      "observed": "All 5 index.csv sha256 values match actual file hashes.",
+      "files": ["outputs/index.csv"]
+    },
+    {
+      "command": "tail -n +2 outputs/index.csv | wc -l",
+      "observed": "5 data rows in index.csv (excluding header).",
+      "files": ["outputs/index.csv"]
+    },
+    {
+      "command": "find outputs -type d | sort",
+      "observed": "outputs; outputs/organized; outputs/organized/drafts; outputs/organized/invoices; outputs/organized/minutes. Only the invoices, minutes, and drafts subdirectories were created under outputs/organized.",
+      "files": ["outputs/organized"]
+    }
+  ]
+}

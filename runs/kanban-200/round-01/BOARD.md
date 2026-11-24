@@ -1,10 +1,12 @@
 # MiniCPM 200-task Kanban board
 
-Updated 2026-11-24T22:54:38+00:00. Hermes runs one card at a time.
+Updated 2026-11-24T22:54:51+00:00. Hermes runs one card at a time.
 
 | In progress | Ready | Done | Needs review | Blocked |
 | ---: | ---: | ---: | ---: | ---: |
 | 0 | 0 | 182 | 18 | 0 |
+
+All 200 cards have recorded outcomes.
 
 | Submission outcome | Cards |
 | --- | ---: |

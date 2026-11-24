@@ -94,6 +94,8 @@ def inspect_api(run):
    for event in events:
     for k,v in (event.get('usage') or {}).items():
      if isinstance(v,(int,float)):usage[k]+=v
+    details=(event.get('usage') or {}).get('prompt_tokens_details') or {}
+    if isinstance(details.get('cached_tokens'),(int,float)):usage['cached_input_tokens']+=details['cached_tokens']
     for ch in event.get('choices',[]):
      msg=ch.get('message',ch.get('delta',{})) or {}
      for call in (msg.get('tool_calls') or []):
@@ -159,7 +161,7 @@ def run_one(case,phase,rep):
  dump(run/'prompts.json',prompts)
  server=Server(('127.0.0.1',0),Recorder);server.run_dir=run;server.record_lock=threading.Lock();threading.Thread(target=server.serve_forever,daemon=True).start()
  env={k:v for k,v in os.environ.items() if not any(t in k for t in ['API_KEY','TOKEN','SECRET','OPENROUTER','ANTHROPIC','OPENAI'])}
- env.update(HERMES_HOME=str(home),HERMES_YOLO_MODE='1',HERMES_ACCEPT_HOOKS='1',PYTHONUNBUFFERED='1',BENCH_ROOT=str(ROOT),BENCH_RUN=str(run),BENCH_CASE=case['id'],BENCH_PROXY=f'http://127.0.0.1:{server.server_port}/v1',BENCH_MAX_TURNS=str(turns))
+ env.update(HOME=str(home),HERMES_HOME=str(home),HERMES_YOLO_MODE='1',HERMES_ACCEPT_HOOKS='1',PYTHONUNBUFFERED='1',BENCH_ROOT=str(ROOT),BENCH_RUN=str(run),BENCH_CASE=case['id'],BENCH_PROXY=f'http://127.0.0.1:{server.server_port}/v1',BENCH_MAX_TURNS=str(turns))
  # All inherited custom provider entries are removed to prevent credential/model fallbacks.
  hc=yaml.safe_load((home/'config.yaml').read_text());hc['model']['base_url']=env['BENCH_PROXY'];hc.pop('custom_providers',None);hc.pop('providers',None);(home/'config.yaml').write_text(yaml.safe_dump(hc,sort_keys=False))
  meta={'case':case['id'],'phase':phase,'replicate':rep,'started_utc':iso(),'model':MODEL,'max_turns':turns,'wall_budget_minutes':minutes,'output_token_cap_added':False,'driver':'installed Hermes AIAgent via Python, not a replacement agent loop','skill_roots':[str(home/'skills'),str(home/'skills/user-shared')]}
@@ -187,14 +189,14 @@ def run_one(case,phase,rep):
  rc=sync();print('SYNC',rc,flush=True)
  if evaluation['api']['models_requested'] and evaluation['api']['models_requested']!=[MODEL]:raise RuntimeError('Unexpected model route; halt')
 def main():
- p=argparse.ArgumentParser();p.add_argument('--phase',choices=['smoke','pilot','full'],required=True);p.add_argument('--replicates',type=int,default=3);args=p.parse_args()
+ p=argparse.ArgumentParser();p.add_argument('--phase',choices=['smoke','pilot','full'],required=True);p.add_argument('--replicates',type=int,default=3);p.add_argument('--replicate-index',type=int);args=p.parse_args()
  cases=json.loads((ROOT/'protocol/cases.json').read_text())
  if args.phase=='smoke':
   cases=[{'id':'S1','brief':'Use skills_list and inspect one relevant file or research skill. Create outputs/smoke.json containing status=ok and the name of the skill actually read. Read the saved file back and report its exact contents. Do not merely describe the intended tool calls.','fixtures':[]}]
   reps=1
  elif args.phase=='pilot':cases=[next(x for x in cases if x['id']==i) for i in ['O4','A3','C3','G1']];reps=1
  else:reps=args.replicates
- for rep in range(1,reps+1):
+ for rep in ([args.replicate_index] if args.replicate_index is not None else range(1,reps+1)):
   for case in cases:run_one(case,args.phase,rep)
  print('PHASE COMPLETE',args.phase,flush=True)
 if __name__=='__main__':main()

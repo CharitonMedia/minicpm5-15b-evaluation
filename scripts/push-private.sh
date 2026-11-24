@@ -1,5 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
+exec 9>/home/patrick/benchmarks/minicpm5-15b-evaluation/runtime/github-push.lock
+flock 9
 cd /home/patrick/benchmarks/minicpm5-15b-evaluation
 python3 - <<'PY'
 from pathlib import Path

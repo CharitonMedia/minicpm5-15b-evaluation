@@ -16,3 +16,5 @@ Full repetitions use separate HOME directories as well as HERMES_HOME. This keep
 The driver enforces API-iteration and wall-time ceilings and reports actual tool-call counts; API iterations and tool-call counts are not assumed identical.
 
 Wire inspection confirms the installed Hermes default sends max_tokens=65536. The harness adds no smaller output cap; this is not an unlimited-output claim.
+
+The scored full batch runs in a read-only-host filesystem namespace with only its own task/profile/temp mounts writable. Shared skills remain available in the copied profile. Live Hermes/SSH/config folders and the operator provider configuration are hidden. Temporary files are retained under each run; this avoids cross-repetition /tmp collisions. The calibration pilot was not run inside this namespace and remains separate.

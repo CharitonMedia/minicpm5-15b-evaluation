@@ -22,6 +22,8 @@ class Recorder(http.server.BaseHTTPRequestHandler):
   try:
    if body:
     parsed=json.loads(body);record['request']=parsed
+    with self.server.record_lock:
+     with (self.server.run_dir/'request-starts.jsonl').open('a') as f:f.write(redact(json.dumps(record,ensure_ascii=False))+'\n')
     if parsed.get('model') and parsed['model']!=MODEL:raise ValueError('Blocked a model route other than '+MODEL)
    # Fixed same-provider transport; no credentials enter the worker's home.
    req=urllib.request.Request('https://api.modelbest.cn'+self.path,data=body if body else None,method=self.command,headers={'Authorization':'Bearer '+KEY,'Content-Type':'application/json'})
@@ -188,7 +190,17 @@ def run_one(case,phase,rep):
  dump(run/'run.json',meta);print('START',phase,rep,case['id'],iso(),flush=True)
  t=time.monotonic()
  with (run/'worker.stdout').open('w') as stdout,(run/'worker.stderr').open('w') as stderr:
-  proc=subprocess.Popen(['/usr/local/lib/hermes-agent/venv/bin/python',str(ROOT/'scripts/worker.py')],cwd=work,env=env,stdout=stdout,stderr=stderr,start_new_session=True)
+  command=['/usr/local/lib/hermes-agent/venv/bin/python',str(ROOT/'scripts/worker.py')]
+  isolated_tmp=None
+  if phase in ['full','validation']:
+   isolated_tmp=ROOT/'runtime/temps'/run.relative_to(ROOT/'runs');isolated_tmp.mkdir(parents=True,exist_ok=True)
+   sandbox=['sudo','-n','bwrap','--ro-bind','/','/','--bind',str(home),str(home),'--bind',str(run),str(run),'--tmpfs','/home/patrick/.hermes','--tmpfs','/home/patrick/.ssh','--tmpfs','/home/patrick/.config','--tmpfs','/root','--tmpfs','/run','--ro-bind','/dev/null',str(ROOT/'runtime/base-config.yaml'),'--bind',str(isolated_tmp),'/tmp','--proc','/proc','--dev-bind','/dev','/dev']
+   for name in ['HOME','HERMES_HOME','HERMES_YOLO_MODE','HERMES_ACCEPT_HOOKS','PYTHONUNBUFFERED','BENCH_ROOT','BENCH_RUN','BENCH_CASE','BENCH_PROXY','BENCH_MAX_TURNS','PATH']:
+    if name in env:sandbox.extend(['--setenv',name,env[name]])
+   command=sandbox+['--','/usr/bin/setpriv','--reuid='+str(os.getuid()),'--regid='+str(os.getgid()),'--init-groups','--no-new-privs']+command
+   meta['filesystem']='read-only host; writable isolated task directory, profile and temporary directory; live Hermes/SSH/config hidden'
+   dump(run/'run.json',meta)
+  proc=subprocess.Popen(command,cwd=work,env=env,stdout=stdout,stderr=stderr,start_new_session=True)
   try:code=proc.wait(timeout=minutes*60)
   except subprocess.TimeoutExpired:
    os.killpg(proc.pid,signal.SIGTERM)
@@ -197,6 +209,7 @@ def run_one(case,phase,rep):
    code=124;meta['budget_exhausted']=True
  server.shutdown();server.server_close()
  meta.update(finished_utc=iso(),elapsed_seconds=time.monotonic()-t,exit_code=code);dump(run/'run.json',meta)
+ if isolated_tmp is not None and isolated_tmp.exists():shutil.copytree(isolated_tmp,run/'temporary-files',dirs_exist_ok=True,symlinks=True)
  # Redact before any git operation. Runtime credentials and database are not exported.
  for p in run.rglob('*'):
   if p.is_file():

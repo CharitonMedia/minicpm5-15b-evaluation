@@ -10,3 +10,4 @@ Automated checks are screening results, not validated editorial or historical ac
 | pilot/r01/C3 | 0 | 393.2 | False | 22 | 22 | 2 |
 | pilot/r01/O4 | 0 | 97.8 | False | 4 | 4 | 2 |
 | smoke/r01/S1 | 0 | 77.8 | True | 6 | 5 | 1 |
+| validation/r01/S1 | 0 | 117.3 | True | 6 | 8 | 1 |

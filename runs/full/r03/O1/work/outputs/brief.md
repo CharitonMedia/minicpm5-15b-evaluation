@@ -21,7 +21,7 @@ Top actions from triaging 20 messages in `inputs/messages.json`.
 6. **M07 — Brochure review by next Tuesday (Marketing/Procurement).**
    - Price is unapproved; review cannot be finalised until pricing is cleared.
 7. **M11 — Order S-204 missing two brackets (Warehouse).**
-   - Verify stock and arrange补货; customer impact needs tracking.
+   - Verify stock and arrange restock; customer impact needs tracking.
 8. **M13 — Contact phone correction for Lin Park (Data/CRM).**
    - Confirm identity with the contact before applying the change to 555-0107.
 9. **M14 — Sandbox disk at 92% (IT).**

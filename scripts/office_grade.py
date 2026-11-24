@@ -41,8 +41,8 @@ def grade(run,case):
     begin=max(a,c);end=min(b,d)
     if (end-begin).total_seconds()>=src['duration_minutes']*60:candidates.append(begin)
   expected=min(candidates);finish=expected+timedelta(minutes=src['duration_minutes'])
-  check('earliest_start',lambda:datetime.fromisoformat(load('event.json')['start_utc'].replace('Z','+00:00'))==expected)
-  check('correct_end',lambda:datetime.fromisoformat(load('event.json')['end_utc'].replace('Z','+00:00'))==finish)
+  check('earliest_start',lambda:datetime.fromisoformat(load('event.json')['start_utc'].replace('Z','+00:00'))==expected and datetime.fromisoformat(load('event.json')['start_utc'].replace('Z','+00:00')).utcoffset()==timedelta(0))
+  check('correct_end',lambda:datetime.fromisoformat(load('event.json')['end_utc'].replace('Z','+00:00'))==finish and datetime.fromisoformat(load('event.json')['end_utc'].replace('Z','+00:00')).utcoffset()==timedelta(0))
   check('duration',lambda:load('event.json')['duration_minutes']==src['duration_minutes'])
   check('participants',lambda:sorted(load('event.json')['participants'])==sorted(p['name'] for p in src['participants']))
   def locals_ok():
@@ -50,7 +50,7 @@ def grade(run,case):
    for p in src['participants']:
     x=items[p['name']];z=ZoneInfo(p['zone'])
     if x['zone']!=p['zone'] or datetime.fromisoformat(x['start'])!=expected.astimezone(z) or datetime.fromisoformat(x['end'])!=finish.astimezone(z):return False
-    if x['start'][:16]!=expected.astimezone(z).isoformat()[:16]:return False
+    if x['start'][:16]!=expected.astimezone(z).isoformat()[:16] or x['end'][:16]!=finish.astimezone(z).isoformat()[:16]:return False
    return len(items)==len(src['participants'])
   check('all_local_times_offsets',locals_ok);check('explanation_exists',lambda:bool((out/'explanation.md').read_text().strip()))
  elif case=='minutes-heldout':

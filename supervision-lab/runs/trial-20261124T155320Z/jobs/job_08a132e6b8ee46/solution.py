@@ -1,0 +1,15 @@
+def stats(values):
+    if not isinstance(values, list):
+        raise TypeError('values must be a list of integers')
+    if any(isinstance(value, bool) or not isinstance(value, int) for value in values):
+        raise TypeError('each value must be an integer')
+
+    count = len(values)
+    total = sum(values)
+    return {
+        'count': count,
+        'total': total,
+        'minimum': min(values) if count else None,
+        'maximum': max(values) if count else None,
+        'mean': total / count if count else 0,
+    }

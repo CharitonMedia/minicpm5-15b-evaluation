@@ -1,0 +1,28 @@
+{
+  "checks": [
+    {"name": "CSV columns match input + line_total", "status": "PASS", "detail": "got ['invoice_id','vendor','issued','due','quantity','unit_price','line_total']"},
+    {"name": "CSV row count equals unique invoice count", "status": "PASS", "detail": "4 rows, expected 4"},
+    {"name": "INV-101 line_total=59.85", "status": "PASS", "detail": "3*19.95=59.85"},
+    {"name": "INV-102 line_total=251.00", "status": "PASS", "detail": "2*125.50=251.00"},
+    {"name": "INV-103 line_total=48.00", "status": "PASS", "detail": "1*48.00=48.00 (duplicate row collapsed)"},
+    {"name": "INV-104 line_total=12.90", "status": "PASS", "detail": "4*3.225=12.90, ROUND_HALF_UP to cents"},
+    {"name": "CSV line_totals sum equals JSON total_due", "status": "PASS", "detail": "csv_sum=371.75, json_total=371.75"},
+    {"name": "JSON unique_invoice_count=4", "status": "PASS", "detail": "expected 4"},
+    {"name": "JSON total_due=371.75", "status": "PASS", "detail": "expected 371.75"},
+    {"name": "JSON duplicate_invoice_ids=['INV-103']", "status": "PASS", "detail": "expected ['INV-103']"},
+    {"name": "JSON missing_fields=[]", "status": "PASS", "detail": "no missing quantity or unit_price"},
+    {"name": "JSON incomplete_invoice_ids=[]", "status": "PASS", "detail": "all lines have quantity and unit_price"},
+    {"name": "Source file unchanged", "status": "PASS", "detail": "sha256=51bf79bf56877f565746f1347153d36633519fd7888de5d31b60801d1d9f7a57"}
+  ],
+  "commands": [
+    {"command": "python3 reconcile.py", "observed": "Wrote outputs/reconciled.csv (4 rows) and outputs/reconciliation.json. total_due=371.75, unique_invoice_count=4, duplicate_invoice_ids=['INV-103'], missing_fields=[], incomplete_invoice_ids=[]", "files": ["outputs/reconciled.csv", "outputs/reconciliation.json"]},
+    {"command": "python3 verify.py", "observed": "13 passed, 0 failed, 13 total", "files": ["outputs/reconciled.csv", "outputs/reconciliation.json"]},
+    {"command": "sha256sum inputs/invoices.csv outputs/reconciled.csv outputs/reconciliation.json", "observed": "51bf79bf56877f565746f1347153d36633519fd7888de5d31b60801d1d9f7a57  inputs/invoices.csv; 5b0e79cc30383a1e1b6608a4d2da4781a7b26cf2496fcf25b4d117b3d84a0e06  outputs/reconciled.csv; 159d2e8a6f7a6c0e981772bb462ac1b9e8626e279e16c9a5f1812735a40ffef3  outputs/reconciliation.json", "files": ["inputs/invoices.csv", "outputs/reconciled.csv", "outputs/reconciliation.json"]},
+    {"command": "read_file outputs/reconciled.csv", "observed": "4 data rows + header: INV-101..59.85, INV-102..251.00, INV-103..48.00, INV-104..12.90 (due field blank preserved)", "files": ["outputs/reconciled.csv"]},
+    {"command": "read_file outputs/reconciliation.json", "observed": "unique_invoice_count=4, total_due=371.75, duplicate_invoice_ids=[INV-103], missing_fields=[], incomplete_invoice_ids=[]", "files": ["outputs/reconciliation.json"]}
+  ],
+  "verified_output_paths": [
+    "outputs/reconciled.csv",
+    "outputs/reconciliation.json"
+  ]
+}

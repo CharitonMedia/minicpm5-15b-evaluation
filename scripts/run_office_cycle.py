@@ -27,13 +27,17 @@ def main():
  instruction=rules.read_text();(run/'instructions-used.md').write_text(instruction)
  prompt=instruction+'\nTASK\n'+brief+'\nCurrent work directory: '+str(work)+'\n'
  dump(run/'prompts.json',[prompt]);(work/'AGENTS.md').write_text(instruction)
- cfg=yaml.safe_load((home/'config.yaml').read_text());cfg.pop('providers',None);cfg.pop('custom_providers',None);cfg['tools']={'tool_search':{'enabled':'off'}};cfg['memory']={'memory_enabled':False,'user_profile_enabled':False};cfg['telemetry']={'enabled':False};cfg['plugins']={'enabled':[]};cfg['auxiliary']={'title_generation':{'enabled':False},'compression':{'provider':'main','model':'MiniCPM5-15B-A2.5B'}}
+ cfg={'model':{'default':'MiniCPM5-15B-A2.5B','provider':'custom','api_mode':'chat_completions','api_key':'local-test-proxy'},'terminal':{'backend':'local','cwd':str(work)},'agent':{'max_turns':40,'reasoning_effort':'none'},'skills':{'creation_nudge_interval':0}};cfg['tools']={'tool_search':{'enabled':'off'}};cfg['memory']={'memory_enabled':False,'user_profile_enabled':False};cfg['telemetry']={'enabled':False};cfg['plugins']={'enabled':[]};cfg['auxiliary']={'title_generation':{'enabled':False},'compression':{'provider':'main','model':'MiniCPM5-15B-A2.5B'}}
  server=Server(('127.0.0.1',0),Recorder);server.run_dir=run;server.record_lock=threading.Lock();threading.Thread(target=server.serve_forever,daemon=True).start();proxy=f'http://127.0.0.1:{server.server_port}/v1';cfg['model']['base_url']=proxy;(home/'config.yaml').write_text(yaml.safe_dump(cfg))
  env={k:v for k,v in os.environ.items() if not any(t in k for t in ['API_KEY','TOKEN','SECRET','OPENROUTER','ANTHROPIC','OPENAI'])};env.update(HOME=str(home),HERMES_HOME=str(home),HERMES_YOLO_MODE='1',HERMES_ACCEPT_HOOKS='1',PYTHONUNBUFFERED='1',BENCH_ROOT=str(ROOT),BENCH_RUN=str(run),BENCH_CASE=case,BENCH_PROXY=proxy,BENCH_MAX_TURNS='40')
  # Use the installed Hermes worker without web tools or personal identity/context.
  worker=run/'office-worker.py';s=(ROOT/'scripts/worker.py').read_text().replace("['terminal','file','skills','todo','web']","['terminal','file','skills']").replace('load_soul_identity=True','load_soul_identity=False,skip_context_files=True');worker.write_text(s)
  temp=ROOT/f'runtime/office-temps/c{number:02d}';temp.mkdir(parents=True,exist_ok=True)
- cmd=['sudo','-n','bwrap','--ro-bind','/','/','--tmpfs',str(ROOT),'--bind',str(run),str(run),'--bind',str(home),str(home),'--ro-bind',str(home/'skills'),str(home/'skills'),'--tmpfs','/home/patrick/.hermes','--tmpfs','/home/patrick/.codex','--tmpfs','/home/patrick/.ssh','--tmpfs','/home/patrick/.config','--tmpfs','/root','--tmpfs','/run','--bind',str(temp),'/tmp','--proc','/proc','--dev-bind','/dev','/dev']
+ cmd=['sudo','-n','bwrap','--ro-bind','/','/','--perms','0755','--tmpfs',str(ROOT),'--bind',str(run),str(run),'--bind',str(home),str(home),'--ro-bind',str(home/'skills'),str(home/'skills'),'--tmpfs','/home/patrick/.hermes','--tmpfs','/home/patrick/.codex','--tmpfs','/home/patrick/.ssh','--tmpfs','/home/patrick/.config','--tmpfs','/root','--tmpfs','/run','--bind',str(temp),'/tmp','--proc','/proc','--dev-bind','/dev','/dev']
+ # Generated mount-parent directories follow sudo's restrictive umask. Make only
+ # ephemeral parents traversable before dropping privileges; never chmod host data.
+ mount_parents={parent for dest in [run,home] for parent in dest.parents if parent==ROOT or ROOT in parent.parents}
+ for parent in sorted(mount_parents,key=lambda p:len(p.parts)):cmd+=['--chmod','0755',str(parent)]
  # Home lives inside runtime, separate from the hidden real Hermes directory.
  for k in ['HOME','HERMES_HOME','HERMES_YOLO_MODE','HERMES_ACCEPT_HOOKS','PYTHONUNBUFFERED','BENCH_ROOT','BENCH_RUN','BENCH_CASE','BENCH_PROXY','BENCH_MAX_TURNS','PATH']:
   if k in env:cmd+=['--setenv',k,env[k]]

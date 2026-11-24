@@ -9,3 +9,5 @@ Cycle 01: persistent failure with v3 rules. Sole inference change from v2 is exp
 Later cycles are selected after reviewing the preceding result. Record version, diagnosis, change, outcome and cost for every cycle. Do not change the model, verifier or worker fault schedule while claiming a prompt-only effect.
 
 Office transfer: synthetic records only; generic data extraction, reconciliation, scheduling and missing-data handling. Preserve Patrick's read-only skills catalog and relevant instructions. A supplied procedure is not evidence that the model can invent adequate verification. Distinguish development fixtures from held-out fixtures. No real client records, external messages or production writes.
+
+Cycle 06 failed a new blocker/verification boundary. Add a direct retest (cycle 07) before remaining conditions; target now 17 total cycles, still within the authorized 10–20. Freeze v6 after a successful retest, then complete office transfer.

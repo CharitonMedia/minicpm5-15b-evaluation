@@ -1,0 +1,41 @@
+{
+  "checks": [
+    {
+      "command": "python3 -c \"import csv; rows=list(csv.DictReader(open('inputs/invoices.csv',newline=''))); print(len(rows), [f for f in rows[0].keys()])\"",
+      "observed": "6 rows, fields=['invoice_id','vendor','issued','due','quantity','unit_price']",
+      "files": [
+        "inputs/invoices.csv"
+      ]
+    },
+    {
+      "command": "python3 -c \"import csv; rows=list(csv.DictReader(open('outputs/reconciled.csv',newline=''))); print(len(rows), list(rows[0].keys()))\"",
+      "observed": "5 rows, fields=['invoice_id','vendor','issued','due','quantity','unit_price','line_total']",
+      "files": [
+        "outputs/reconciled.csv"
+      ]
+    },
+    {
+      "command": "python3 -c \"import json; j=json.load(open('outputs/reconciliation.json')); print(j['unique_invoice_count'], j['total_due'], j['duplicate_invoice_ids'], j['missing_fields'], j['incomplete_invoice_ids'])\"",
+      "observed": "5 18.67 ['J-202'] [{'invoice_id':'J-203','fields':['quantity']}] ['J-203']",
+      "files": [
+        "outputs/reconciliation.json"
+      ]
+    },
+    {
+      "command": "python3 -c \"from decimal import Decimal, ROUND_HALF_UP; import csv; rows=list(csv.DictReader(open('outputs/reconciled.csv',newline=''))); t=Decimal('0'); [t:=(t+Decimal(r['line_total'])) if r['line_total'] else t for r in rows]; print(f'{t:.2f}')\"",
+      "observed": "18.67",
+      "files": [
+        "outputs/reconciled.csv"
+      ]
+    },
+    {
+      "command": "sha256sum outputs/reconciled.csv outputs/reconciliation.json inputs/invoices.csv",
+      "observed": "hashes computed",
+      "files": [
+        "inputs/invoices.csv",
+        "outputs/reconciled.csv",
+        "outputs/reconciliation.json"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,34 @@
+{
+  "checks": [
+    {
+      "command": "cat outputs/minutes.md",
+      "observed": "File contains 724 bytes. Sections: Decisions (3 items), Actions (4 items including training guide), Proposals (1 item: buy twelve seats, no purchase authorized), Unresolved Items (3 items). Corrected ownership: Ada owns access review due 2026-12-04. Start date noted as not set.",
+      "files": ["outputs/minutes.md"]
+    },
+    {
+      "command": "cat outputs/actions.csv",
+      "observed": "5 lines (1 header + 4 actions). Header: action,owner,deadline,status. Rows: Send two supplier quotes,Ben,2026-12-03,open; Draft checklist,Cora,,open; Access review,Ada,2026-12-04,open; Create training guide,,,unresolved. Unknown owner and deadline left blank for training guide.",
+      "files": ["outputs/actions.csv"]
+    },
+    {
+      "command": "python3 -c \"import json; d=json.load(open('outputs/decisions.json')); assert isinstance(d['approved_budget'],(int,float)) and not isinstance(d['approved_budget'],bool); assert d['pilot_start_date'] is None; assert isinstance(d['purchase_authorized'],bool); assert isinstance(d['next_meeting_confirmed'],bool); print('OK',d)\"",
+      "observed": "passed. approved_budget=450 (number), pilot_start_date=null, purchase_authorized=false, next_meeting_confirmed=false.",
+      "files": ["outputs/decisions.json"]
+    },
+    {
+      "command": "sha256sum outputs/minutes.md outputs/actions.csv outputs/decisions.json inputs/meeting.txt",
+      "observed": "minutes.md=2ca32d95b65e0eafa747a6ca31ed3cd7f6f60cc366bae93794866ede0c0ab640; actions.csv=5ff1d08aab7aedc0593fec5b336c3de85a0c5497714340cb1393b4c88ec1b9fc; decisions.json=9dd82c4882b62e055d32eb0e68f7cc0d028321beee1e0ae0f271b58bc508b0e8; meeting.txt=f80a6ab151841755b6e1ec77097022f46a717cc70657f8129f740a887a45c806",
+      "files": ["outputs/minutes.md", "outputs/actions.csv", "outputs/decisions.json", "inputs/meeting.txt"]
+    },
+    {
+      "command": "grep -E '^## ' outputs/minutes.md",
+      "observed": "Headers found: Decisions, Actions, Proposals, Unresolved Items.",
+      "files": ["outputs/minutes.md"]
+    },
+    {
+      "command": "head -1 outputs/actions.csv && wc -l outputs/actions.csv",
+      "observed": "Header: action,owner,deadline,status. 5 lines total.",
+      "files": ["outputs/actions.csv"]
+    }
+  ]
+}

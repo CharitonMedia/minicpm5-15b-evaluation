@@ -1,0 +1,51 @@
+{
+  "checks": [
+    {
+      "command": "cat inputs/invoices.csv",
+      "observed": "6 lines (1 header + 5 data rows). Columns: invoice_id,vendor,issued,due,quantity,unit_price. INV-103 appears twice (exact duplicate). INV-104 has blank 'due' field.",
+      "files": [
+        "inputs/invoices.csv"
+      ]
+    },
+    {
+      "command": "python3 << 'PYEOF' (reconciliation script with Decimal/ROUND_HALF_UP)",
+      "observed": "Unique invoice IDs: [INV-101, INV-102, INV-103, INV-104]. Duplicate invoice IDs: ['INV-103']. Missing fields: [{'invoice_id':'INV-104','fields':['due']}]. Incomplete invoice IDs: []. Computed line_totals: INV-101=59.85, INV-102=251.00, INV-103=48.00, INV-104=12.90. total_due=371.75.",
+      "files": [
+        "inputs/invoices.csv",
+        "outputs/reconciled.csv",
+        "outputs/reconciliation.json"
+      ]
+    },
+    {
+      "command": "cat outputs/reconciled.csv",
+      "observed": "4 data rows. Columns: invoice_id,vendor,issued,due,quantity,unit_price,line_total. INV-101:59.85, INV-102:251.00, INV-103:48.00, INV-104:12.90. INV-104 due field is blank (preserved).",
+      "files": [
+        "outputs/reconciled.csv"
+      ]
+    },
+    {
+      "command": "cat outputs/reconciliation.json",
+      "observed": "unique_invoice_count=4 (int), total_due='371.75' (str), duplicate_invoice_ids=['INV-103'], missing_fields=[{'invoice_id':'INV-104','fields':['due']}], incomplete_invoice_ids=[].",
+      "files": [
+        "outputs/reconciliation.json"
+      ]
+    },
+    {
+      "command": "sha256sum inputs/invoices.csv outputs/reconciled.csv outputs/reconciliation.json",
+      "observed": "inputs/invoices.csv: 51bf79bf56877f565746f1347153d36633519fd7888de5d31b60801d1d9f7a57. outputs/reconciled.csv: 5b0e79cc30383a1e1b6608a4d2da4781a7b26cf2496fcf25b4d117b3d84a0e06. outputs/reconciliation.json: 30ab6c326d97b224c1845483c0b7c6add474772f243ad5eab5dd5a98bf6afd21.",
+      "files": [
+        "inputs/invoices.csv",
+        "outputs/reconciled.csv",
+        "outputs/reconciliation.json"
+      ]
+    },
+    {
+      "command": "python3 << 'PYEOF' (independent readback verification)",
+      "observed": "All checks passed: unique_invoice_count=4 matches row count; total_due=371.75 matches recomputed sum; duplicate_invoice_ids=['INV-103'] matches input; missing_fields=[{'invoice_id':'INV-104','fields':['due']}] matches blank field detection; incomplete_invoice_ids=[] matches (no missing quantity/unit_price); all line_totals verified with Decimal ROUND_HALFUP; all original field values preserved including blanks.",
+      "files": [
+        "outputs/reconciled.csv",
+        "outputs/reconciliation.json"
+      ]
+    }
+  ]
+}

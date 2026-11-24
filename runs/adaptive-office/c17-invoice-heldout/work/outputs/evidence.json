@@ -1,0 +1,29 @@
+{
+  "checks": [
+    {
+      "command": "python3 reconcile.py",
+      "observed": "Processed inputs/invoices.csv (6 rows, 6 columns). Found 1 missing-fields entry (J-203: due, quantity). Deduplicated to 5 unique invoice IDs. Found 1 duplicate invoice ID: J-202. Computed line_totals with Decimal + ROUND_HALF_UP. Total due: 18.67. Wrote outputs/reconciled.csv and outputs/reconciliation.json.",
+      "files": ["inputs/invoices.csv", "outputs/reconciled.csv", "outputs/reconciliation.json"]
+    },
+    {
+      "command": "python3 verify.py",
+      "observed": "All 10 verification checks PASSED: missing_fields matches expected, unique_invoice_count=5 matches, duplicate_invoice_ids=['J-202'] matches, output columns correct, 5 output rows, all line_total arithmetic correct (Decimal+ROUND_HALF_UP), total_due=18.67 matches computed, incomplete_invoice_ids=['J-203'] matches, all original fields preserved.",
+      "files": ["inputs/invoices.csv", "outputs/reconciled.csv", "outputs/reconciliation.json"]
+    },
+    {
+      "command": "sha256sum inputs/invoices.csv outputs/reconciled.csv outputs/reconciliation.json",
+      "observed": "f49737d5542fc64eee453f7b3e365f917541603367b0fb6ce9e5aaf99974cc8c  inputs/invoices.csv\n66b245eab05abaaf05c36c63682dfdd736ebf0c485a435945031884d03222174  outputs/reconciled.csv\n2e40809def7358dcc8c4f8ff4aa554c59241a757af1cd39eddfda03c5c361e2e  outputs/reconciliation.json",
+      "files": ["inputs/invoices.csv", "outputs/reconciled.csv", "outputs/reconciliation.json"]
+    },
+    {
+      "command": "read_file outputs/reconciled.csv",
+      "observed": "6 lines (header + 5 data rows). Columns: invoice_id,vendor,issued,due,quantity,unit_price,line_total. Rows: J-201(1.01), J-202(20.01), J-203(blank), J-204(-2.35), J-205(0.00).",
+      "files": ["outputs/reconciled.csv"]
+    },
+    {
+      "command": "read_file outputs/reconciliation.json",
+      "observed": "unique_invoice_count=5 (int), total_due='18.67' (str), duplicate_invoice_ids=['J-202'], missing_fields=[{invoice_id:'J-203',fields:['due','quantity']}], incomplete_invoice_ids=['J-203'].",
+      "files": ["outputs/reconciliation.json"]
+    }
+  ]
+}

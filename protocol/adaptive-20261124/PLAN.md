@@ -11,3 +11,7 @@ Later cycles are selected after reviewing the preceding result. Record version, 
 Office transfer: synthetic records only; generic data extraction, reconciliation, scheduling and missing-data handling. Preserve Patrick's read-only skills catalog and relevant instructions. A supplied procedure is not evidence that the model can invent adequate verification. Distinguish development fixtures from held-out fixtures. No real client records, external messages or production writes.
 
 Cycle 06 failed a new blocker/verification boundary. Add a direct retest (cycle 07) before remaining conditions; target now 17 total cycles, still within the authorized 10–20. Freeze v6 after a successful retest, then complete office transfer.
+
+Office development exposed all-column missingness ambiguity (cycle13) and skipped applicable skill (cycle14). Add explicit routing retest cycle15. Final transfer cases16–20 use frozen OFFICE-v3 if that passes. Twenty attempted cycles include one infrastructure-invalid launch with zero model calls; do not count it as a model failure.
+
+Cycle16 failed the frozen OFFICE-v3 heldout invoice. Cycle17 retests with all-field completeness checked before numeric eligibility. To remain within20 attempted cycles, use18 for DST calendar,19 for meeting actions,20 for file preservation; omit redundant original calendar fixture. No fresh invoice holdout remains after v4 tuning, so do not claim independently established invoice generalization.

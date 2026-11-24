@@ -32,6 +32,7 @@ def grade(run,case):
    return True
   check('csv_all_rows_fields_totals',csv_correct)
  elif case.startswith('calendar'):
+  check('title_present',lambda:isinstance(load('event.json')['title'],str) and bool(load('event.json')['title'].strip()))
   src=json.loads((work/'inputs/calendar.json').read_text());windows=[]
   for p in src['participants']:
    z=ZoneInfo(p['zone']);windows.append([(datetime.fromisoformat(src['date']+'T'+a).replace(tzinfo=z),datetime.fromisoformat(src['date']+'T'+b).replace(tzinfo=z)) for a,b in p['available_local']])

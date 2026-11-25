@@ -1,14 +1,14 @@
 # GPT-OSS-20B 200-task Kanban board
 
-Updated 2026-11-25T18:58:57+00:00. Hermes runs one card at a time.
+Updated 2026-11-25T18:59:27+00:00. Hermes runs one card at a time.
 
 | In progress | Ready | Done | Needs review | Blocked |
 | ---: | ---: | ---: | ---: | ---: |
-| 0 | 90 | 79 | 31 | 0 |
+| 1 | 88 | 80 | 31 | 0 |
 
 | Submission outcome | Cards |
 | --- | ---: |
-| Passed on the first submission | 61 |
+| Passed on the first submission | 62 |
 | Passed after rejection feedback | 18 |
 | Accepted submission failed independent grading | 14 |
 | No accepted result | 17 |
@@ -19,7 +19,7 @@ Updated 2026-11-25T18:58:57+00:00. Hermes runs one card at a time.
 | inbox | 11 | 0 | 9 |
 | orders | 2 | 9 | 9 |
 | calendar | 7 | 4 | 9 |
-| recall | 11 | 0 | 9 |
+| recall | 12 | 0 | 8 |
 | digest | 7 | 4 | 9 |
 | vendors | 11 | 0 | 9 |
 | reconcile | 10 | 1 | 9 |
@@ -29,13 +29,12 @@ Updated 2026-11-25T18:58:57+00:00. Hermes runs one card at a time.
 
 [Protocol](../../../../../protocol/HERMES-KANBAN-200.md) · [Card fixtures](cards.json)
 
-## In progress (0)
+## In progress (1)
 
-
-## Ready (90)
-
-- K111 · Decision lookup 12
 - K112 · Incident alerts 12
+
+## Ready (88)
+
 - K113 · Vendor comparison 12
 - K114 · Invoice reconciliation 12
 - K115 · Calendar cancellation 12
@@ -125,7 +124,7 @@ Updated 2026-11-25T18:58:57+00:00. Hermes runs one card at a time.
 - K199 · Vendor comparison 20
 - K200 · Invoice reconciliation 20
 
-## Done (79)
+## Done (80)
 
 - [K001 · Inbox triage 01](batches/01-01/K001-1/grade.json) · 7.9 s
 - [K003 · Calendar scheduling 01](batches/01-01/K003-1/grade.json) · 20.5 s
@@ -206,6 +205,7 @@ Updated 2026-11-25T18:58:57+00:00. Hermes runs one card at a time.
 - [K107 · Invoice reconciliation 11](batches/11-01/K107-1/grade.json) · 15.0 s
 - [K108 · Calendar cancellation 11](batches/11-01/K108-1/grade.json) · 9.5 s
 - [K110 · Duplicate order check 11](batches/11-01/K110-1/grade.json) · 5.9 s
+- [K111 · Decision lookup 12](batches/12-01/K111-1/grade.json) · 10.7 s
 
 ## Needs review (31)
 

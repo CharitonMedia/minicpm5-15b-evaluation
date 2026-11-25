@@ -1,49 +1,39 @@
 # GPT-OSS-20B 200-task Kanban board
 
-Updated 2026-11-25T18:05:22+00:00. Hermes runs one card at a time.
+Updated 2026-11-25T18:12:47+00:00. Hermes runs one card at a time.
 
 | In progress | Ready | Done | Needs review | Blocked |
 | ---: | ---: | ---: | ---: | ---: |
-| 1 | 179 | 15 | 5 | 0 |
+| 0 | 170 | 21 | 9 | 0 |
 
 | Submission outcome | Cards |
 | --- | ---: |
-| Passed on the first submission | 12 |
-| Passed after rejection feedback | 3 |
-| Accepted submission failed independent grading | 3 |
-| No accepted result | 2 |
+| Passed on the first submission | 17 |
+| Passed after rejection feedback | 4 |
+| Accepted submission failed independent grading | 5 |
+| No accepted result | 4 |
 | Runner error | 0 |
 
 | Task type | Done | Needs review | Remaining |
 | --- | ---: | ---: | ---: |
-| inbox | 2 | 0 | 18 |
-| orders | 0 | 2 | 18 |
-| calendar | 2 | 0 | 18 |
-| recall | 2 | 0 | 18 |
-| digest | 1 | 1 | 18 |
-| vendors | 2 | 0 | 18 |
-| reconcile | 2 | 0 | 18 |
-| cancel | 2 | 0 | 18 |
-| notes | 0 | 2 | 18 |
-| redelivery | 2 | 0 | 18 |
+| inbox | 3 | 0 | 17 |
+| orders | 0 | 3 | 17 |
+| calendar | 2 | 1 | 17 |
+| recall | 3 | 0 | 17 |
+| digest | 2 | 1 | 17 |
+| vendors | 3 | 0 | 17 |
+| reconcile | 3 | 0 | 17 |
+| cancel | 2 | 1 | 17 |
+| notes | 0 | 3 | 17 |
+| redelivery | 3 | 0 | 17 |
 
 [Protocol](../../../../../protocol/HERMES-KANBAN-200.md) · [Card fixtures](cards.json)
 
-## In progress (1)
+## In progress (0)
 
-- K021 · Invoice reconciliation 03
 
-## Ready (179)
+## Ready (170)
 
-- K022 · Calendar cancellation 03
-- K023 · Decision filing 03
-- K024 · Duplicate order check 03
-- K025 · Inbox triage 03
-- K026 · Order intake 03
-- K027 · Calendar scheduling 03
-- K028 · Decision lookup 03
-- K029 · Incident alerts 03
-- K030 · Vendor comparison 03
 - K031 · Duplicate order check 04
 - K032 · Inbox triage 04
 - K033 · Order intake 04
@@ -215,7 +205,7 @@ Updated 2026-11-25T18:05:22+00:00. Hermes runs one card at a time.
 - K199 · Vendor comparison 20
 - K200 · Invoice reconciliation 20
 
-## Done (15)
+## Done (21)
 
 - [K001 · Inbox triage 01](batches/01-01/K001-1/grade.json) · 7.9 s
 - [K003 · Calendar scheduling 01](batches/01-01/K003-1/grade.json) · 20.5 s
@@ -232,14 +222,24 @@ Updated 2026-11-25T18:05:22+00:00. Hermes runs one card at a time.
 - [K017 · Duplicate order check 02](batches/02-01/K017-1/grade.json) · 160.3 s
 - [K018 · Inbox triage 02](batches/02-01/K018-1/grade.json) · 5.2 s
 - [K020 · Calendar scheduling 02](batches/02-01/K020-1/grade.json) · 69.9 s
+- [K021 · Invoice reconciliation 03](batches/03-01/K021-1/grade.json) · 32.2 s
+- [K024 · Duplicate order check 03](batches/03-01/K024-1/grade.json) · 6.6 s
+- [K025 · Inbox triage 03](batches/03-01/K025-1/grade.json) · 5.2 s
+- [K028 · Decision lookup 03](batches/03-01/K028-1/grade.json) · 7.6 s
+- [K029 · Incident alerts 03](batches/03-01/K029-1/grade.json) · 6.8 s
+- [K030 · Vendor comparison 03](batches/03-01/K030-1/grade.json) · 13.7 s
 
-## Needs review (5)
+## Needs review (9)
 
 - [K002 · Order intake 01](batches/01-01/K002-1/grade.json) · 23.2 s · created_ids, blocked, exact_result_fields
 - [K009 · Decision filing 01](batches/01-01/K009-1/grade.json) · 45.8 s · no_rejected_mutations
 - [K012 · Incident alerts 02](batches/02-01/K012-1/grade.json) · 22.9 s · no_rejected_mutations
 - [K016 · Decision filing 02](batches/02-01/K016-1/grade.json) · 307.9 s · saved_ids, exact_result_fields, mock_actions, agent_completed
 - [K019 · Order intake 02](batches/02-01/K019-1/grade.json) · 27.1 s · no_rejected_mutations, agent_completed
+- [K022 · Calendar cancellation 03](batches/03-01/K022-1/grade.json) · 28.3 s · source_reads
+- [K023 · Decision filing 03](batches/03-01/K023-1/grade.json) · 46.2 s · saved_ids, exact_result_fields, no_rejected_mutations, agent_completed
+- [K026 · Order intake 03](batches/03-01/K026-1/grade.json) · 143.4 s · created_ids, blocked, exact_result_fields, mock_actions, no_rejected_mutations, agent_completed
+- [K027 · Calendar scheduling 03](batches/03-01/K027-1/grade.json) · 153.0 s · agent_completed
 
 ## Blocked (0)
 

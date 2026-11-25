@@ -2,7 +2,7 @@
 
 Private preview research.
 
-Runner finished 32 of 35 jobs. 1 returned process errors. Current job is odyssey-repair.
+Runner finished 32 of 35 jobs. 1 returned process errors. Current job is early-supervision-144410-minor-fixed.
 
 The comparison uses the archived task variants and original rubrics. The local checkpoint is MXFP4 and runs on the LawLab RTX 3090. Hosted MiniCPM settings are provider-controlled. The adapter makes the original JSON Schema default explicit for local inference. Its failed calibration runs are outside the scored replay.
 
@@ -87,6 +87,7 @@ Outcomes are paired by card ID. Each arrow compares MiniCPM to GPT-OSS.
 | adaptive-20-organize | objective data | True | False |
 | linked-kanban-original | passed | 1 | 1 |
 | linked-kanban-clarified | passed | 3 | 2 |
+| odyssey-repair | effective_pass | False | False |
 
 | Calibrated supervision run | Expected receipt (repairs) | Observed receipt (repairs) | Rejected operations |
 |---|---|---|---|

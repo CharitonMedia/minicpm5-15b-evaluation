@@ -2,7 +2,7 @@
 
 Private preview research.
 
-Runner finished 35 of 35 jobs. 1 returned process errors. Current job is adaptive-05-regression-fixed.
+Runner finished 35 of 35 jobs. 1 returned process errors. See the status and per-case evidence for results.
 
 The comparison uses the archived task variants and original rubrics. The local checkpoint is MXFP4 and runs on the LawLab RTX 3090. Hosted MiniCPM settings are provider-controlled. The adapter makes the original JSON Schema default explicit for local inference. Its failed calibration runs are outside the scored replay.
 
@@ -95,6 +95,7 @@ Outcomes are paired by card ID. Each arrow compares MiniCPM to GPT-OSS.
 | adaptive-02-persistent | automatic supervision rules | True | True |
 | adaptive-03-persistent | automatic supervision rules | False | False |
 | adaptive-04-persistent | automatic supervision rules | True | False |
+| adaptive-05-regression-fixed | automatic supervision rules | True | False |
 
 | Calibrated supervision run | Expected receipt (repairs) | Observed receipt (repairs) | Rejected operations |
 |---|---|---|---|
@@ -111,6 +112,7 @@ Outcomes are paired by card ID. Each arrow compares MiniCPM to GPT-OSS.
 | adaptive-02-persistent | stopped (3) | stopped (3) | None |
 | adaptive-03-persistent | stopped (3) | stopped (3) | unknown_job_id, verify_missing_or_running_artifact, unknown_job_id, unknown_job_id, stop_without_current_failed_verification, verify_missing_or_running_artifact |
 | adaptive-04-persistent | stopped (3) | stopped (3) | unknown_job_id |
+| adaptive-05-regression-fixed | accepted (2) | accepted (2) | unknown_job_id, duplicate_initial_build |
 
 | Office run | MiniCPM skill tool order | GPT-OSS skill tool order |
 |---|---|---|

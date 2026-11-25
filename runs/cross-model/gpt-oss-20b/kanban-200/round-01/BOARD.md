@@ -1,49 +1,39 @@
 # GPT-OSS-20B 200-task Kanban board
 
-Updated 2026-11-25T17:50:56+00:00. Hermes runs one card at a time.
+Updated 2026-11-25T17:53:56+00:00. Hermes runs one card at a time.
 
 | In progress | Ready | Done | Needs review | Blocked |
 | ---: | ---: | ---: | ---: | ---: |
-| 1 | 199 | 0 | 0 | 0 |
+| 0 | 190 | 8 | 2 | 0 |
 
 | Submission outcome | Cards |
 | --- | ---: |
-| Passed on the first submission | 0 |
-| Passed after rejection feedback | 0 |
-| Accepted submission failed independent grading | 0 |
-| No accepted result | 0 |
+| Passed on the first submission | 7 |
+| Passed after rejection feedback | 1 |
+| Accepted submission failed independent grading | 1 |
+| No accepted result | 1 |
 | Runner error | 0 |
 
 | Task type | Done | Needs review | Remaining |
 | --- | ---: | ---: | ---: |
-| inbox | 0 | 0 | 20 |
-| orders | 0 | 0 | 20 |
-| calendar | 0 | 0 | 20 |
-| recall | 0 | 0 | 20 |
-| digest | 0 | 0 | 20 |
-| vendors | 0 | 0 | 20 |
-| reconcile | 0 | 0 | 20 |
-| cancel | 0 | 0 | 20 |
-| notes | 0 | 0 | 20 |
-| redelivery | 0 | 0 | 20 |
+| inbox | 1 | 0 | 19 |
+| orders | 0 | 1 | 19 |
+| calendar | 1 | 0 | 19 |
+| recall | 1 | 0 | 19 |
+| digest | 1 | 0 | 19 |
+| vendors | 1 | 0 | 19 |
+| reconcile | 1 | 0 | 19 |
+| cancel | 1 | 0 | 19 |
+| notes | 0 | 1 | 19 |
+| redelivery | 1 | 0 | 19 |
 
 [Protocol](../../../../../protocol/HERMES-KANBAN-200.md) · [Card fixtures](cards.json)
 
-## In progress (1)
+## In progress (0)
 
-- K001 · Inbox triage 01
 
-## Ready (199)
+## Ready (190)
 
-- K002 · Order intake 01
-- K003 · Calendar scheduling 01
-- K004 · Decision lookup 01
-- K005 · Incident alerts 01
-- K006 · Vendor comparison 01
-- K007 · Invoice reconciliation 01
-- K008 · Calendar cancellation 01
-- K009 · Decision filing 01
-- K010 · Duplicate order check 01
 - K011 · Decision lookup 02
 - K012 · Incident alerts 02
 - K013 · Vendor comparison 02
@@ -235,11 +225,21 @@ Updated 2026-11-25T17:50:56+00:00. Hermes runs one card at a time.
 - K199 · Vendor comparison 20
 - K200 · Invoice reconciliation 20
 
-## Done (0)
+## Done (8)
 
+- [K001 · Inbox triage 01](batches/01-01/K001-1/grade.json) · 7.9 s
+- [K003 · Calendar scheduling 01](batches/01-01/K003-1/grade.json) · 20.5 s
+- [K004 · Decision lookup 01](batches/01-01/K004-1/grade.json) · 6.3 s
+- [K005 · Incident alerts 01](batches/01-01/K005-1/grade.json) · 16.4 s
+- [K006 · Vendor comparison 01](batches/01-01/K006-1/grade.json) · 8.0 s
+- [K007 · Invoice reconciliation 01](batches/01-01/K007-1/grade.json) · 34.1 s
+- [K008 · Calendar cancellation 01](batches/01-01/K008-1/grade.json) · 6.6 s
+- [K010 · Duplicate order check 01](batches/01-01/K010-1/grade.json) · 8.4 s
 
-## Needs review (0)
+## Needs review (2)
 
+- [K002 · Order intake 01](batches/01-01/K002-1/grade.json) · 23.2 s · created_ids, blocked, exact_result_fields
+- [K009 · Decision filing 01](batches/01-01/K009-1/grade.json) · 45.8 s · no_rejected_mutations
 
 ## Blocked (0)
 

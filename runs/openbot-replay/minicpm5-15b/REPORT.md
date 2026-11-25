@@ -28,7 +28,7 @@ The original OpenBot runner omitted starting action history on cards that suppli
 | Total, includes mismatched cards | 200 | 137 | 182 |
 
 [Verification tuning and corrected replay](kanban-verification/PROTOCOL.md).
-Corrected seeded control replay has 56/75 grades. [Progress and holdout results](kanban-verification/REPORT.md).
+Corrected seeded control replay has 60/75 grades. [Progress and holdout results](kanban-verification/REPORT.md).
 
 | Original OpenBot outcome | Count |
 |---|---:|

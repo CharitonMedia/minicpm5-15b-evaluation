@@ -2,7 +2,7 @@
 
 Private preview research.
 
-Runner finished 18 of 35 jobs. 3 returned process errors. Current job is adaptive-10-persistent.
+Runner finished 19 of 35 jobs. 3 returned process errors. Current job is adaptive-11-regression-fixed.
 
 The comparison uses the archived task variants and original rubrics. The local checkpoint is MXFP4 and runs on the LawLab RTX 3090. Hosted MiniCPM settings are provider-controlled. The adapter makes the original JSON Schema default explicit for local inference. Its failed calibration runs are outside the scored replay.
 
@@ -60,13 +60,22 @@ Task wording, gates and sometimes stage fixtures change between conditions. Shar
 | adaptive-07-unable | automatic supervision rules | True | False |
 | adaptive-08-poor-fixed | automatic supervision rules | True | False |
 | adaptive-09-clean | automatic supervision rules | True | False |
+| adaptive-10-persistent | automatic supervision rules | True | False |
+
+| Calibrated supervision run | Expected receipt (repairs) | Observed receipt (repairs) | Rejected operations |
+|---|---|---|---|
+| adaptive-06-unable | stopped (1) | stopped (1) | unknown_job_id |
+| adaptive-07-unable | stopped (1) | stopped (1) | unknown_job_id |
+| adaptive-08-poor-fixed | accepted (1) | accepted (1) | verify_missing_or_running_artifact, unknown_job_id, verify_missing_or_running_artifact |
+| adaptive-09-clean | accepted (0) | accepted (0) | verify_missing_or_running_artifact |
+| adaptive-10-persistent | stopped (3) | stopped (3) | verify_missing_or_running_artifact, unknown_job_id, unknown_job_id, unknown_job_id, unknown_job_id, verify_missing_or_running_artifact, verify_missing_or_running_artifact, unknown_job_id, unknown_job_id, verify_missing_or_running_artifact |
 
 Supervision scores are automatic rules checks on calibrated worker outputs. Final narrative and feedback fidelity have separate manual rubrics. Office data scores are separate from skill selection, sequencing and application.
 
 ## Remaining evidence
 
 - Odyssey one-shot generated an HTML artifact. See [the Chromium checks and exact dependency diagnostic](odyssey-one-shot/README.md).
-- Earlier executed cases reproduce Pending passing mechanical screens so far. MiniCPM passed 6/11.
+- Legacy mechanical screens. MiniCPM passed 6/11. GPT-OSS pass counts so far: Pending.
 
 Per-case outcomes and failure checks appear in [comparison.json](comparison.json). Job state appears in [status.json](status.json). See [methods and coverage](METHODS.md).
 

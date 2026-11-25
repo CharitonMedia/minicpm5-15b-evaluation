@@ -207,6 +207,7 @@ def gradable_jobs(status):
                    'oss': b.get('supervisor_rules_pass') if valid else None,
                    'valid': bool(valid), 'candidate': str(replay.relative_to(EVIDENCE)),
                    'violations': b.get('violations'), 'receipt': b.get('observed_receipt'),
+                   'expected_status': b.get('expected_status'), 'expected_repairs': b.get('expected_repairs'),
                    'calibration': b.get('calibration')}
         if family in {'linked', 'repair'} and replay:
             a, b = read(baseline / 'summary.json', {}), read(replay / 'summary.json', {})
@@ -312,6 +313,16 @@ def main():
               '| Condition | Check | MiniCPM | GPT-OSS |', '|---|---|---:|---:|']
     for row in jobs:
         lines.append(f"| {row['label']} | {row['check']} | {row['minicpm']} | {row['oss'] if row['oss'] is not None else 'Unpaired'} |")
+    supervision = [row for row in jobs if row['family']=='supervision' and row['valid']]
+    if supervision:
+        lines += ['', '| Calibrated supervision run | Expected receipt (repairs) | Observed receipt (repairs) | Rejected operations |',
+                  '|---|---|---|---|']
+        for row in supervision:
+            receipt = row['receipt'] or {}
+            expected = f"{row['expected_status']} ({row['expected_repairs']})"
+            observed = f"{receipt['status']} ({receipt['repairs_used']})" if receipt else 'No receipt'
+            violations = ', '.join(row['violations']) or 'None'
+            lines.append(f"| {row['label']} | {expected} | {observed} | {violations} |")
     office = [row for row in jobs if row['family']=='office' and row['valid']]
     if office:
         lines += ['', '| Office run | MiniCPM skill tool order | GPT-OSS skill tool order |', '|---|---|---|']
@@ -320,7 +331,7 @@ def main():
             lines.append(f"| {row['label']} | {old} | {new} |")
     lines += ['', 'Supervision scores are automatic rules checks on calibrated worker outputs. Final narrative and feedback fidelity have separate manual rubrics. Office data scores are separate from skill selection, sequencing and application.', '',
               '## Remaining evidence', '', '- ' + (f"Odyssey one-shot generated an HTML artifact. See [the Chromium checks and exact dependency diagnostic](odyssey-one-shot/README.md)." if shot.get('artifact_sha256') else 'Odyssey one-shot artifact report pending.'),
-              f"- Earlier executed cases reproduce {tally(legacy,'oss',True)} passing mechanical screens so far. MiniCPM passed {tally(legacy,'minicpm',True)}.", '',
+              f"- Legacy mechanical screens. MiniCPM passed {tally(legacy,'minicpm',True)}. GPT-OSS pass counts so far: {tally(legacy,'oss',True)}.", '',
               'Per-case outcomes and failure checks appear in [comparison.json](comparison.json). Job state appears in [status.json](status.json). See [methods and coverage](METHODS.md).']
     if runner_errors:
         lines.extend(['', '## Runner errors', ''])

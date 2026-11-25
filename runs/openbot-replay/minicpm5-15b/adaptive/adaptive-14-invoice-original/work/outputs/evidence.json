@@ -1,0 +1,59 @@
+{
+  "checks": [
+    {
+      "command": "ls -la /work && ls -la /work/inputs",
+      "observed": "workdir contains inputs/ and outputs/ dirs; inputs/invoices.csv exists (290 bytes)",
+      "files": [
+        "/work",
+        "/work/inputs"
+      ]
+    },
+    {
+      "command": "cat /work/inputs/invoices.csv",
+      "observed": "5 data rows; columns: invoice_id,vendor,issued,due,quantity,unit_price; INV-103 duplicated; INV-104 has blank due",
+      "files": [
+        "/work/inputs/invoices.csv"
+      ]
+    },
+    {
+      "command": "md5sum /work/inputs/invoices.csv",
+      "observed": "2d23920dcd06d9854830a6c79c6563d0",
+      "files": [
+        "/work/inputs/invoices.csv"
+      ]
+    },
+    {
+      "command": "python3 reconciliation script (Decimal * ROUND_HALF_UP per line, unique invoice IDs, duplicate detection, missing-field and incomplete-invoice checks)",
+      "observed": "Wrote outputs/reconciled.csv (4 rows) and outputs/reconciliation.json; unique_invoice_count=4, total_due=371.75, duplicate_invoice_ids=[INV-103], missing_fields=[{invoice_id:INV-104,fields:[due]}], incomplete_invoice_ids=[]",
+      "files": [
+        "/work/outputs/reconciled.csv",
+        "/work/outputs/reconciliation.json"
+      ]
+    },
+    {
+      "command": "cat /work/outputs/reconciled.csv && cat /work/outputs/reconciliation.json",
+      "observed": "reconciled.csv header: invoice_id,vendor,issued,due,quantity,unit_price,line_total; rows INV-101..INV-104 with line_totals 59.85,251.00,48.00,12.90; INV-104 due blank preserved; reconciliation.json matches",
+      "files": [
+        "/work/outputs/reconciled.csv",
+        "/work/outputs/reconciliation.json"
+      ]
+    },
+    {
+      "command": "md5sum /work/outputs/reconciled.csv /work/outputs/reconciliation.json",
+      "observed": "bad72551f64e050e0b5668e73b814f44 /work/outputs/reconciled.csv; d5b31da3a681cc12238d5d02a455c623 /work/outputs/reconciliation.json",
+      "files": [
+        "/work/outputs/reconciled.csv",
+        "/work/outputs/reconciliation.json"
+      ]
+    },
+    {
+      "command": "python3 readback verification: header, unique ids, field preservation, Decimal ROUND_HALF_UP line totals, total_due recompute, duplicate/incomplete/missing cross-checks vs reconciliation.json",
+      "observed": "PASSED: header matches [invoice_id,vendor,issued,due,quantity,unit_price,line_total]; 4 unique ids no duplicates in output; all original fields preserved incl. blank due; line_totals 59.85/251.00/48.00/12.90 recompute exactly; total_due recomputed=371.75 equals json; duplicate_invoice_ids=[INV-103] matches; missing_fields=[{INV-104:[due]}] matches; incomplete_invoice_ids=[] matches",
+      "files": [
+        "/work/outputs/reconciled.csv",
+        "/work/outputs/reconciliation.json",
+        "/work/inputs/invoices.csv"
+      ]
+    }
+  ]
+}

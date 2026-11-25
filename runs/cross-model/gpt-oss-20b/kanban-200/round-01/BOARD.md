@@ -1,14 +1,14 @@
 # GPT-OSS-20B 200-task Kanban board
 
-Updated 2026-11-25T18:20:28+00:00. Hermes runs one card at a time.
+Updated 2026-11-25T18:20:56+00:00. Hermes runs one card at a time.
 
 | In progress | Ready | Done | Needs review | Blocked |
 | ---: | ---: | ---: | ---: | ---: |
-| 0 | 150 | 35 | 15 | 0 |
+| 1 | 148 | 36 | 15 | 0 |
 
 | Submission outcome | Cards |
 | --- | ---: |
-| Passed on the first submission | 27 |
+| Passed on the first submission | 28 |
 | Passed after rejection feedback | 8 |
 | Accepted submission failed independent grading | 7 |
 | No accepted result | 8 |
@@ -21,7 +21,7 @@ Updated 2026-11-25T18:20:28+00:00. Hermes runs one card at a time.
 | calendar | 3 | 2 | 15 |
 | recall | 5 | 0 | 15 |
 | digest | 3 | 2 | 15 |
-| vendors | 5 | 0 | 15 |
+| vendors | 6 | 0 | 14 |
 | reconcile | 5 | 0 | 15 |
 | cancel | 4 | 1 | 15 |
 | notes | 0 | 5 | 15 |
@@ -29,13 +29,12 @@ Updated 2026-11-25T18:20:28+00:00. Hermes runs one card at a time.
 
 [Protocol](../../../../../protocol/HERMES-KANBAN-200.md) · [Card fixtures](cards.json)
 
-## In progress (0)
+## In progress (1)
 
-
-## Ready (150)
-
-- K051 · Vendor comparison 06
 - K052 · Invoice reconciliation 06
+
+## Ready (148)
+
 - K053 · Calendar cancellation 06
 - K054 · Decision filing 06
 - K055 · Duplicate order check 06
@@ -185,7 +184,7 @@ Updated 2026-11-25T18:20:28+00:00. Hermes runs one card at a time.
 - K199 · Vendor comparison 20
 - K200 · Invoice reconciliation 20
 
-## Done (35)
+## Done (36)
 
 - [K001 · Inbox triage 01](batches/01-01/K001-1/grade.json) · 7.9 s
 - [K003 · Calendar scheduling 01](batches/01-01/K003-1/grade.json) · 20.5 s
@@ -222,6 +221,7 @@ Updated 2026-11-25T18:20:28+00:00. Hermes runs one card at a time.
 - [K046 · Calendar cancellation 05](batches/05-01/K046-1/grade.json) · 7.3 s
 - [K048 · Duplicate order check 05](batches/05-01/K048-1/grade.json) · 5.9 s
 - [K049 · Inbox triage 05](batches/05-01/K049-1/grade.json) · 4.7 s
+- [K051 · Vendor comparison 06](batches/06-01/K051-1/grade.json) · 10.0 s
 
 ## Needs review (15)
 

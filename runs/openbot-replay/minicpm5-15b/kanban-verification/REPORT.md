@@ -1,16 +1,16 @@
 # OpenBot Kanban verification holdout
 
-15 of 20 pairs completed. Results use the same model and independent grader.
+20 of 20 pairs completed. Results use the same model and independent grader.
 
 | Run | Passes on completed pairs |
 |---|---:|
-| Archived Hermes | 15/15 |
-| OpenBot, original instructions | 15/15 |
-| OpenBot, verification guide | 14/15 |
+| Archived Hermes | 20/20 |
+| OpenBot, original instructions | 20/20 |
+| OpenBot, verification guide | 19/20 |
 
 0 cards changed from fail to pass. 1 changed from pass to fail.
 
-Corrected seeded board control: 6 passes on 6 of 75 affected cards replayed.
+Corrected seeded board control: 8 passes on 8 of 75 affected cards replayed.
 
 | Card | Task | Preloaded history | Hermes | OpenBot control | OpenBot with guide |
 |---|---|---|---|---|---|
@@ -29,10 +29,10 @@ Corrected seeded board control: 6 passes on 6 of 75 affected cards replayed.
 | K104 | recall | Yes | Pass | Pass | Pass |
 | K197 | recall | Yes | Pass | Pass | Pass |
 | K121 | reconcile | No | Pass | Pass | Pass |
-| K200 | reconcile | No | Pass | Pending | Pending |
-| K131 | redelivery | Yes | Pass | Pending | Pending |
-| K148 | redelivery | Yes | Pass | Pending | Pending |
-| K151 | vendors | No | Pass | Pending | Pending |
-| K137 | vendors | No | Pass | Pending | Pending |
+| K200 | reconcile | No | Pass | Pass | Pass |
+| K131 | redelivery | Yes | Pass | Pass | Pass |
+| K148 | redelivery | Yes | Pass | Pass | Pass |
+| K151 | vendors | No | Pass | Pass | Pass |
+| K137 | vendors | No | Pass | Pass | Pass |
 
 [Protocol and training evidence](PROTOCOL.md) · [Verification instructions](verification-instructions.txt)

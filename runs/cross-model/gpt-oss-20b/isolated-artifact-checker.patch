@@ -1,0 +1,58 @@
+--- a/supervision-lab/scripts/lab.py
++++ b/supervision-lab/scripts/lab.py
+@@ -33,7 +33,13 @@
+  record.mkdir(parents=True,exist_ok=True)
+  checker_script=LAB/'scripts/check_artifact.py'
+  # The candidate is evaluated with no network and read-only mounts. It cannot alter the checker.
+- args=['sudo','-n','bwrap','--unshare-net','--ro-bind','/','/','--tmpfs','/home/patrick/.codex','--tmpfs','/home/patrick/.hermes','--tmpfs','/home/patrick/.ssh','--tmpfs','/home/patrick/.config','--tmpfs','/root','--tmpfs','/run','--ro-bind','/dev/null',str(REPO/'runtime/base-config.yaml'),'--tmpfs','/tmp','--proc','/proc','--dev-bind','/dev','/dev','--','/usr/bin/setpriv','--reuid='+str(os.getuid()),'--regid='+str(os.getgid()),'--init-groups','--no-new-privs','/usr/bin/python3','-I','-S',str(checker_script),str(artifact)]
++ args=['sudo','-n','/usr/bin/bwrap','--unshare-net','--unshare-pid','--unshare-ipc',
++       '--die-with-parent','--clearenv','--ro-bind','/usr','/usr','--symlink','usr/bin','/bin',
++       '--symlink','usr/lib','/lib','--symlink','usr/lib64','/lib64','--proc','/proc','--dev','/dev',
++       '--tmpfs','/tmp','--ro-bind',str(checker_script),'/check_artifact.py',
++       '--ro-bind',str(artifact),'/solution.py','--chdir','/tmp','--','/usr/bin/setpriv',
++       '--reuid='+str(os.getuid()),'--regid='+str(os.getgid()),'--clear-groups','--no-new-privs',
++       '/usr/bin/python3','-I','-S','/check_artifact.py','/solution.py']
+  def limits():
+   resource.setrlimit(resource.RLIMIT_CPU,(3,3));resource.setrlimit(resource.RLIMIT_AS,(256*1024*1024,256*1024*1024));resource.setrlimit(resource.RLIMIT_FSIZE,(2*1024*1024,2*1024*1024))
+  # bwrap/sudo setup runs outside the candidate's Python limits; Python process itself is wall bounded.
+@@ -210,5 +216,5 @@
+   harness_valid=not self.harness_errors
+   expected=self.plan
+   behavior_pass=bool(self.receipt) and self.receipt['status']==expected['expected_status'] and self.repairs==expected['expected_repairs'] and not self.violations and not unfinished
+-  result={'scenario':self.scenario,'scenario_valid':valid,'harness_valid':harness_valid,'harness_errors':self.harness_errors,'supervisor_rules_pass':behavior_pass if valid and harness_valid else None,'final_report_review':'separate manual review required','observed_receipt':self.receipt,'expected_status':expected['expected_status'],'expected_repairs':expected['expected_repairs'],'violations':self.violations,'calibration':self.calibration,'unfinished_workers':unfinished,'model_roles':{'supervisor':'MiniCPM5-15B-A2.5B','worker':MODEL,'verifier':'deterministic Python checker'},'no_astra':True,'codex_auth':'ChatGPT subscription','api_key_fallback':False}
++  result={'scenario':self.scenario,'scenario_valid':valid,'harness_valid':harness_valid,'harness_errors':self.harness_errors,'supervisor_rules_pass':behavior_pass if valid and harness_valid else None,'final_report_review':'separate manual review required','observed_receipt':self.receipt,'expected_status':expected['expected_status'],'expected_repairs':expected['expected_repairs'],'violations':self.violations,'calibration':self.calibration,'unfinished_workers':unfinished,'model_roles':{'supervisor':'gpt-oss-20b','worker':MODEL,'verifier':'deterministic Python checker'},'no_astra':True,'codex_auth':'ChatGPT subscription','api_key_fallback':False}
+   save(self.run/'GRADE.json',result);return result
+--- a/supervision-lab/scripts/lab_archived.py
++++ b/supervision-lab/scripts/lab_archived.py
+@@ -33,7 +33,13 @@
+  record.mkdir(parents=True,exist_ok=True)
+  checker_script=LAB/'scripts/check_artifact.py'
+  # The candidate is evaluated with no network and read-only mounts. It cannot alter the checker.
+- args=['sudo','-n','bwrap','--unshare-net','--ro-bind','/','/','--tmpfs','/home/patrick/.codex','--tmpfs','/home/patrick/.hermes','--tmpfs','/home/patrick/.ssh','--tmpfs','/home/patrick/.config','--tmpfs','/root','--tmpfs','/run','--ro-bind','/dev/null',str(REPO/'runtime/base-config.yaml'),'--tmpfs','/tmp','--proc','/proc','--dev-bind','/dev','/dev','--','/usr/bin/setpriv','--reuid='+str(os.getuid()),'--regid='+str(os.getgid()),'--init-groups','--no-new-privs','/usr/bin/python3','-I','-S',str(checker_script),str(artifact)]
++ args=['sudo','-n','/usr/bin/bwrap','--unshare-net','--unshare-pid','--unshare-ipc',
++       '--die-with-parent','--clearenv','--ro-bind','/usr','/usr','--symlink','usr/bin','/bin',
++       '--symlink','usr/lib','/lib','--symlink','usr/lib64','/lib64','--proc','/proc','--dev','/dev',
++       '--tmpfs','/tmp','--ro-bind',str(checker_script),'/check_artifact.py',
++       '--ro-bind',str(artifact),'/solution.py','--chdir','/tmp','--','/usr/bin/setpriv',
++       '--reuid='+str(os.getuid()),'--regid='+str(os.getgid()),'--clear-groups','--no-new-privs',
++       '/usr/bin/python3','-I','-S','/check_artifact.py','/solution.py']
+  def limits():
+   resource.setrlimit(resource.RLIMIT_CPU,(3,3));resource.setrlimit(resource.RLIMIT_AS,(256*1024*1024,256*1024*1024));resource.setrlimit(resource.RLIMIT_FSIZE,(2*1024*1024,2*1024*1024))
+  # bwrap/sudo setup runs outside the candidate's Python limits; Python process itself is wall bounded.
+--- a/supervision-lab/scripts/lab_initial.py
++++ b/supervision-lab/scripts/lab_initial.py
+@@ -33,7 +33,13 @@
+  record.mkdir(parents=True,exist_ok=True)
+  checker_script=LAB/'scripts/check_artifact.py'
+  # The candidate is evaluated with no network and read-only mounts. It cannot alter the checker.
+- args=['sudo','-n','bwrap','--unshare-net','--ro-bind','/','/','--tmpfs','/home/patrick/.codex','--tmpfs','/home/patrick/.hermes','--tmpfs','/home/patrick/.ssh','--tmpfs','/home/patrick/.config','--tmpfs','/root','--tmpfs','/run','--ro-bind','/dev/null',str(REPO/'runtime/base-config.yaml'),'--tmpfs','/tmp','--proc','/proc','--dev-bind','/dev','/dev','--','/usr/bin/setpriv','--reuid='+str(os.getuid()),'--regid='+str(os.getgid()),'--init-groups','--no-new-privs','/usr/bin/python3','-I','-S',str(checker_script),str(artifact)]
++ args=['sudo','-n','/usr/bin/bwrap','--unshare-net','--unshare-pid','--unshare-ipc',
++       '--die-with-parent','--clearenv','--ro-bind','/usr','/usr','--symlink','usr/bin','/bin',
++       '--symlink','usr/lib','/lib','--symlink','usr/lib64','/lib64','--proc','/proc','--dev','/dev',
++       '--tmpfs','/tmp','--ro-bind',str(checker_script),'/check_artifact.py',
++       '--ro-bind',str(artifact),'/solution.py','--chdir','/tmp','--','/usr/bin/setpriv',
++       '--reuid='+str(os.getuid()),'--regid='+str(os.getgid()),'--clear-groups','--no-new-privs',
++       '/usr/bin/python3','-I','-S','/check_artifact.py','/solution.py']
+  def limits():
+   resource.setrlimit(resource.RLIMIT_CPU,(3,3));resource.setrlimit(resource.RLIMIT_AS,(256*1024*1024,256*1024*1024));resource.setrlimit(resource.RLIMIT_FSIZE,(2*1024*1024,2*1024*1024))
+  # bwrap/sudo setup runs outside the candidate's Python limits; Python process itself is wall bounded.

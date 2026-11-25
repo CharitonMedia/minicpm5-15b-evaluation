@@ -9,12 +9,18 @@ The comparison uses the archived task variants and original rubrics. The local c
 | Condition | MiniCPM cases | GPT-OSS cases | MiniCPM stages | GPT-OSS stages available |
 |---|---:|---:|---:|---:|
 | workflow-original | 4/10 | 4/10 | 8/14 | 7/14 |
-| workflow-clarifications | 4/6 | Pending | 5/8 | 1/1 |
+| workflow-clarifications | 4/6 | 3/6 | 5/8 | 5/8 |
 | workflow-precise | 7/10 | Pending | 10/14 | Pending |
 | workflow-holdout | 1/2 | Pending | 3/4 | Pending |
 | workflow-submission-checks | 5/5 | Pending | 10/10 | Pending |
 
-Each paired stage uses the same prompt, skill and tool contract.
+Each paired stage uses the same prompt, skill and tool contract across models.
+
+| Refined condition compared with original | Matching stage names | Both gained a pass | Both still failed | Both lost a pass |
+|---|---:|---:|---:|---:|
+| workflow-clarifications | 8 | 0 | 0 | 0 |
+
+Task wording, gates and sometimes stage fixtures change between conditions. Shared shifts identify follow-up candidates for single-change testing.
 
 ## 200-card queue
 
@@ -38,4 +44,4 @@ Supervision scores are automatic rules checks on calibrated worker outputs. Fina
 - Odyssey one-shot artifact report pending.
 - Earlier executed cases reproduce Pending passing mechanical screens so far. MiniCPM passed 6/11.
 
-Per-case outcomes and failure checks appear in [comparison.json](comparison.json). Job state appears in [status.json](status.json).
+Per-case outcomes and failure checks appear in [comparison.json](comparison.json). Job state appears in [status.json](status.json). See [methods and coverage](METHODS.md).

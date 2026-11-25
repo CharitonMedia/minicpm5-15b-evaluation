@@ -77,6 +77,32 @@ def workflow_scores():
     return report
 
 
+
+def stage_transfers(profiles):
+    first = {row['stage']: row for row in profiles[0]['stage_pairs']}
+    reports = []
+    for condition in profiles[1:]:
+        pairs = []
+        for row in condition['stage_pairs']:
+            original = first.get(row['stage'])
+            if original is None or original['oss'] is None or row['oss'] is None:
+                continue
+            transitions = {key: [original[key], row[key]] for key in ('minicpm', 'oss')}
+            pairs.append({'stage': row['stage'], **transitions,
+                          'both_improved': all(v == [False, True] for v in transitions.values()),
+                          'both_still_failed': all(v == [False, False] for v in transitions.values()),
+                          'both_lost_pass': all(v == [True, False] for v in transitions.values())})
+        if pairs:
+            reports.append({
+                'name': condition['name'], 'paired_stages': len(pairs),
+                'both_improved': sum(row['both_improved'] for row in pairs),
+                'both_still_failed': sum(row['both_still_failed'] for row in pairs),
+                'both_lost_pass': sum(row['both_lost_pass'] for row in pairs),
+                'rows': pairs,
+            })
+    return reports
+
+
 def board_scores():
     relative = Path('runs/kanban-200/round-01')
     old = read(ROOT / relative / 'board.json')
@@ -112,8 +138,8 @@ def gradable_jobs(status):
             prompts_b = read(replay / 'prompts.json', [])
             valid = (
                 b.get('api', {}).get('api_calls', 0) > 0
-                and same_bytes(baseline / 'input-manifest.json', replay / 'input-manifest.json')
-                and same_bytes(baseline / 'skills-manifest.json', replay / 'skills-manifest.json')
+                and read(baseline / 'input-manifest.json') == read(replay / 'input-manifest.json')
+                and read(baseline / 'skills-manifest.json') == read(replay / 'skills-manifest.json')
                 and [text.replace(work_a, work_b) for text in prompts_a] == prompts_b
                 and b.get('inputs_unchanged')
             )
@@ -181,10 +207,12 @@ def main():
     status = read(STATUS, {})
     workflows, board, legacy = workflow_scores(), board_scores(), legacy_scores()
     jobs = list(gradable_jobs(status))
+    transitions = stage_transfers(workflows)
     shot = read(EVIDENCE / 'odyssey-one-shot/summary.json', {})
     baseline_shot = read(ROOT / 'runs/live-research/odyssey-20261125T031352Z/browser-original.json', {})
     progress = {
         'updated_utc': status.get('updated_utc'), 'workflow_profiles': workflows, 'kanban': board,
+        'workflow_transitions': transitions,
         'paired_jobs': jobs, 'legacy': legacy,
         'one_shot': {'oss': shot, 'minicpm_initial_canvas_count': len(baseline_shot.get('captures', [{}])[0].get('canvases', []))},
     }
@@ -198,8 +226,15 @@ def main():
     ]
     for row in workflows:
         lines.append('| '+ ' | '.join([row['name'],*stage_details(row)])+' |')
-    lines += ['', 'Each paired stage uses the same prompt, skill and tool contract.', '',
-              '## 200-card queue', '',
+    lines += ['', 'Each paired stage uses the same prompt, skill and tool contract across models.', '']
+    if transitions:
+        lines += ['| Refined condition compared with original | Matching stage names | Both gained a pass | Both still failed | Both lost a pass |',
+                  '|---|---:|---:|---:|---:|']
+        for row in transitions:
+            values = [row[key] for key in ('name','paired_stages','both_improved','both_still_failed','both_lost_pass')]
+            lines.append('| ' + ' | '.join(map(str, values)) + ' |')
+        lines += ['', 'Task wording, gates and sometimes stage fixtures change between conditions. Shared shifts identify follow-up candidates for single-change testing.', '']
+    lines += ['## 200-card queue', '',
               '| Outcome | MiniCPM | GPT-OSS so far |', '|---|---:|---:|']
     for key in ('first_pass','recovered','accepted_failed_grading','unresolved','infrastructure_error'):
         lines.append(f"| {key.replace('_',' ')} | {board['minicpm'].get(key,0)} | {board['oss'].get(key,0) if board['oss'] else 'Pending'} |")
@@ -210,7 +245,7 @@ def main():
     lines += ['', 'Supervision scores are automatic rules checks on calibrated worker outputs. Final narrative and feedback fidelity have separate manual rubrics. Office data scores are separate from skill selection, sequencing and application.', '',
               '## Remaining evidence', '', '- ' + (f"Odyssey one-shot generated an HTML artifact. See [its Chromium receipt](odyssey-one-shot/summary.json)." if shot.get('artifact_sha256') else 'Odyssey one-shot artifact report pending.'),
               f"- Earlier executed cases reproduce {tally(legacy,'oss',True)} passing mechanical screens so far. MiniCPM passed {tally(legacy,'minicpm',True)}.", '',
-              'Per-case outcomes and failure checks appear in [comparison.json](comparison.json). Job state appears in [status.json](status.json).']
+              'Per-case outcomes and failure checks appear in [comparison.json](comparison.json). Job state appears in [status.json](status.json). See [methods and coverage](METHODS.md).']
     save(EVIDENCE / 'REPORT.md', '\n'.join(lines) + '\n')
 
 

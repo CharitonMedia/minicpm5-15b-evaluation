@@ -21,3 +21,9 @@ The first serial OpenBot phase uses the custom provider's 16,384-token generatio
 OpenBot paused at its 50-open-thread limit before the seventh submission-feedback stage started. The runner archived completed benchmark threads and retried that stage. Archived tasks retain their chat history, and the original transport failure is kept under that suite's infrastructure attempts. The runner archives each finished task after saving its result.
 
 The first linked Kanban replay used the generic 240-second turn wait. Its third phase reached that limit. The replay retains the attempt as debugging evidence and schedules a fresh run at the archived Hermes limit of 600 seconds per phase. The comparison excludes any linked result that reached the shorter wait.
+
+## Open-thread limit and resuming the board
+
+Save each grade and its evidence before moving to the next card. Each card starts a fresh thread for isolation. Archive its thread after completion so the transcript stays available and the slot is freed. Before a launch, the runner checks the agent's open-thread count and archives completed, inactive benchmark threads when it reaches 40. That leaves ten slots below OpenBot's limit.
+
+On a restart, take the next ungraded card from the saved board. Keep thread-limit errors as infrastructure evidence. OpenBot first stopped at K041 after 40 graded cards. The recovery archived 50 finished benchmark threads and preserved all prior grades and the three failed launch receipts.

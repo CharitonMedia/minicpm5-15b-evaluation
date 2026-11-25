@@ -40,26 +40,26 @@ Task wording, gates and sometimes stage fixtures change between conditions. Shar
 
 | Outcome | MiniCPM | GPT-OSS so far |
 |---|---:|---:|
-| first pass | 163 | 108 |
-| recovered | 19 | 29 |
-| accepted failed grading | 14 | 24 |
-| unresolved | 4 | 29 |
+| first pass | 163 | 113 |
+| recovered | 19 | 32 |
+| accepted failed grading | 14 | 25 |
+| unresolved | 4 | 30 |
 | infrastructure error | 0 | 0 |
 
 Outcomes are paired by card ID. Each arrow compares MiniCPM to GPT-OSS.
 
 | Task type | pass → pass | pass → fail | fail → pass | fail → fail |
 |---|---:|---:|---:|---:|
-| inbox | 18 | 0 | 1 | 0 |
-| orders | 3 | 15 | 0 | 1 |
-| calendar | 9 | 8 | 1 | 1 |
-| recall | 19 | 0 | 0 | 0 |
-| digest | 14 | 4 | 1 | 0 |
-| vendors | 12 | 0 | 7 | 0 |
-| reconcile | 15 | 3 | 1 | 0 |
-| cancel | 15 | 2 | 2 | 0 |
-| notes | 1 | 17 | 0 | 1 |
-| redelivery | 18 | 1 | 0 | 0 |
+| inbox | 19 | 0 | 1 | 0 |
+| orders | 4 | 15 | 0 | 1 |
+| calendar | 9 | 8 | 1 | 2 |
+| recall | 20 | 0 | 0 | 0 |
+| digest | 15 | 4 | 1 | 0 |
+| vendors | 12 | 0 | 7 | 1 |
+| reconcile | 16 | 3 | 1 | 0 |
+| cancel | 16 | 2 | 2 | 0 |
+| notes | 2 | 17 | 0 | 1 |
+| redelivery | 19 | 1 | 0 | 0 |
 
 ## Linked Kanban, delegation, office, and repair
 

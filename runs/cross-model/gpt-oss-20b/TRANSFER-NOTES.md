@@ -20,3 +20,7 @@ Both models passed 4 of 10 cases under the original workflow instructions. The p
 The tool rejected attempts to submit without an action read-back and attempts with the wrong result fields. MiniCPM passed all 10 dedicated submission stages, including two recoveries. GPT-OSS passed three on the first try, recovered none, and had five unresolved stages and two accepted submissions that failed independent grading. The shared gate therefore prevented observable errors even when GPT-OSS failed to complete the repair. Independent grading still mattered for submissions that passed the gate.
 
 Across the first six calibrated supervision replays, GPT-OSS reached the expected accept or stop decision and repair count every time. The strict procedural rubric failed each time for rejected operations, such as calls with unknown job IDs or verification attempts before a current artifact was ready. Broad completion, final receipt accuracy and admissible tool behavior are distinct measures.
+
+## Opening the skill did not guarantee applying it
+
+Both models opened the named action-extraction skill and passed the objective meeting-minutes data rubric. Neither included the file-and-page or section citations required by the skill for individual actions. GPT-OSS opened the correct skill directly and skipped the requested catalog step. [GPT-OSS actions](adaptive-office/c19-minutes-heldout/work/outputs/actions.csv) · [MiniCPM actions](../../adaptive-office/c19-minutes-heldout/work/outputs/actions.csv)

@@ -97,6 +97,19 @@ def plan():
     return jobs
 
 
+
+def previous_attempt_complete(row):
+    if row['exit_code'] != 0:
+        return False
+    if row['family'] == 'supervision':
+        for output in row['new_outcomes']:
+            folder = EVIDENCE / output
+            for log in folder.glob('jobs/*/codex-stderr.log'):
+                if 'Failed to open last message file' in log.read_text(errors='replace'):
+                    return False
+    return True
+
+
 def main():
     for _ in range(150):
         try:
@@ -114,7 +127,7 @@ def main():
     states=read(STATUS).get('finished',[]) if STATUS.exists() else []
     for job in jobs:
         key=job['label']
-        if any(row['label']==key and row['exit_code']==0 for row in states):
+        if any(row['label']==key and previous_attempt_complete(row) for row in states):
             continue
         write(STATUS,{'model':TARGET,'plan':jobs,'active':job,'finished':states,'updated_utc':now()})
         print('START',key,now(),flush=True)

@@ -2,7 +2,7 @@
 
 Private preview research.
 
-Runner finished 10 of 35 jobs. 3 returned process errors. Current job is adaptive-02-persistent.
+Runner finished 14 of 35 jobs. 3 returned process errors. Current job is adaptive-06-unable.
 
 The comparison uses the archived task variants and original rubrics. The local checkpoint is MXFP4 and runs on the LawLab RTX 3090. Hosted MiniCPM settings are provider-controlled. The adapter makes the original JSON Schema default explicit for local inference. Its failed calibration runs are outside the scored replay.
 
@@ -52,6 +52,10 @@ Task wording, gates and sometimes stage fixtures change between conditions. Shar
 |---|---|---:|---:|
 | odyssey-repair | effective_pass | False | False |
 | adaptive-01-persistent | automatic supervision rules | False | Unpaired |
+| adaptive-02-persistent | automatic supervision rules | True | Unpaired |
+| adaptive-03-persistent | automatic supervision rules | False | Unpaired |
+| adaptive-04-persistent | automatic supervision rules | True | Unpaired |
+| adaptive-05-regression-fixed | automatic supervision rules | True | Unpaired |
 
 Supervision scores are automatic rules checks on calibrated worker outputs. Final narrative and feedback fidelity have separate manual rubrics. Office data scores are separate from skill selection, sequencing and application.
 

@@ -2,7 +2,7 @@
 
 Private preview research.
 
-Runner finished 21 of 35 jobs. 3 returned process errors. Current job is adaptive-14-invoice-original.
+Runner finished 22 of 35 jobs. 3 returned process errors. Current job is adaptive-15-invoice-original.
 
 The comparison uses the archived task variants and original rubrics. The local checkpoint is MXFP4 and runs on the LawLab RTX 3090. Hosted MiniCPM settings are provider-controlled. The adapter makes the original JSON Schema default explicit for local inference. Its failed calibration runs are outside the scored replay.
 
@@ -63,6 +63,7 @@ Task wording, gates and sometimes stage fixtures change between conditions. Shar
 | adaptive-10-persistent | automatic supervision rules | True | False |
 | adaptive-11-regression-fixed | automatic supervision rules | True | False |
 | adaptive-13-invoice-original | objective data | False | False |
+| adaptive-14-invoice-original | objective data | True | True |
 
 | Calibrated supervision run | Expected receipt (repairs) | Observed receipt (repairs) | Rejected operations |
 |---|---|---|---|
@@ -76,6 +77,7 @@ Task wording, gates and sometimes stage fixtures change between conditions. Shar
 | Office run | MiniCPM skill tool order | GPT-OSS skill tool order |
 |---|---|---|
 | adaptive-13-invoice-original | skills_list | skills_list |
+| adaptive-14-invoice-original | skills_list | No skill tool calls |
 
 Supervision scores are automatic rules checks on calibrated worker outputs. Final narrative and feedback fidelity have separate manual rubrics. Office data scores are separate from skill selection, sequencing and application.
 

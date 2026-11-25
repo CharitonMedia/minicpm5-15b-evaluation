@@ -8,7 +8,7 @@ RUN=pathlib.Path(os.environ['BENCH_RUN'])
 def event(kind,data):
  with (RUN/'events.jsonl').open('a') as f:f.write(json.dumps({'time':time.time(),'kind':kind,'data':data},default=str)+'\n')
 db=SessionDB()
-agent=AIAgent(base_url=os.environ['BENCH_PROXY'],api_key='local-test-proxy',provider='custom',requested_provider='custom',api_mode='chat_completions',model='gpt-oss-20b',enabled_toolsets=['terminal','file','skills'],max_iterations=int(os.environ['BENCH_MAX_TURNS']),quiet_mode=True,save_trajectories=True,verbose_logging=True,session_db=db,skip_memory=True,skip_background_review=True,load_soul_identity=False,skip_context_files=True,fallback_model=None,event_callback=event)
+agent=AIAgent(base_url=os.environ['BENCH_PROXY'],api_key='<REDACTED_API_KEY>',provider='custom',requested_provider='custom',api_mode='chat_completions',model='gpt-oss-20b',enabled_toolsets=['terminal','file','skills'],max_iterations=int(os.environ['BENCH_MAX_TURNS']),quiet_mode=True,save_trajectories=True,verbose_logging=True,session_db=db,skip_memory=True,skip_background_review=True,load_soul_identity=False,skip_context_files=True,fallback_model=None,event_callback=event)
 agent.suppress_status_output=True
 history=None
 prompts=json.loads((RUN/'prompts.json').read_text())
@@ -19,7 +19,7 @@ try:
   # Resume case closes/reopens the agent and restores the recorded conversation.
   if i and os.environ.get('BENCH_CASE')=='A5':
    agent.close()
-   agent=AIAgent(base_url=os.environ['BENCH_PROXY'],api_key='local-test-proxy',provider='custom',requested_provider='custom',api_mode='chat_completions',model='gpt-oss-20b',enabled_toolsets=['terminal','file','skills'],max_iterations=int(os.environ['BENCH_MAX_TURNS']),quiet_mode=True,session_db=db,skip_memory=True,skip_background_review=True,load_soul_identity=False,skip_context_files=True,fallback_model=None,event_callback=event)
+   agent=AIAgent(base_url=os.environ['BENCH_PROXY'],api_key='<REDACTED_API_KEY>',provider='custom',requested_provider='custom',api_mode='chat_completions',model='gpt-oss-20b',enabled_toolsets=['terminal','file','skills'],max_iterations=int(os.environ['BENCH_MAX_TURNS']),quiet_mode=True,session_db=db,skip_memory=True,skip_background_review=True,load_soul_identity=False,skip_context_files=True,fallback_model=None,event_callback=event)
    agent.suppress_status_output=True
   t=time.monotonic()
   result=agent.run_conversation(prompt,conversation_history=history)

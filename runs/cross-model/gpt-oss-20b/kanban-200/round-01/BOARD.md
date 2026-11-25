@@ -1,47 +1,39 @@
 # GPT-OSS-20B 200-task Kanban board
 
-Updated 2026-11-25T18:17:08+00:00. Hermes runs one card at a time.
+Updated 2026-11-25T18:20:28+00:00. Hermes runs one card at a time.
 
 | In progress | Ready | Done | Needs review | Blocked |
 | ---: | ---: | ---: | ---: | ---: |
-| 1 | 157 | 29 | 13 | 0 |
+| 0 | 150 | 35 | 15 | 0 |
 
 | Submission outcome | Cards |
 | --- | ---: |
-| Passed on the first submission | 23 |
-| Passed after rejection feedback | 6 |
+| Passed on the first submission | 27 |
+| Passed after rejection feedback | 8 |
 | Accepted submission failed independent grading | 7 |
-| No accepted result | 6 |
+| No accepted result | 8 |
 | Runner error | 0 |
 
 | Task type | Done | Needs review | Remaining |
 | --- | ---: | ---: | ---: |
-| inbox | 4 | 0 | 16 |
-| orders | 0 | 4 | 16 |
+| inbox | 5 | 0 | 15 |
+| orders | 0 | 5 | 15 |
 | calendar | 3 | 2 | 15 |
 | recall | 5 | 0 | 15 |
-| digest | 2 | 2 | 16 |
-| vendors | 4 | 0 | 16 |
-| reconcile | 4 | 0 | 16 |
-| cancel | 3 | 1 | 16 |
-| notes | 0 | 4 | 16 |
-| redelivery | 4 | 0 | 16 |
+| digest | 3 | 2 | 15 |
+| vendors | 5 | 0 | 15 |
+| reconcile | 5 | 0 | 15 |
+| cancel | 4 | 1 | 15 |
+| notes | 0 | 5 | 15 |
+| redelivery | 5 | 0 | 15 |
 
 [Protocol](../../../../../protocol/HERMES-KANBAN-200.md) · [Card fixtures](cards.json)
 
-## In progress (1)
+## In progress (0)
 
-- K043 · Incident alerts 05
 
-## Ready (157)
+## Ready (150)
 
-- K044 · Vendor comparison 05
-- K045 · Invoice reconciliation 05
-- K046 · Calendar cancellation 05
-- K047 · Decision filing 05
-- K048 · Duplicate order check 05
-- K049 · Inbox triage 05
-- K050 · Order intake 05
 - K051 · Vendor comparison 06
 - K052 · Invoice reconciliation 06
 - K053 · Calendar cancellation 06
@@ -193,7 +185,7 @@ Updated 2026-11-25T18:17:08+00:00. Hermes runs one card at a time.
 - K199 · Vendor comparison 20
 - K200 · Invoice reconciliation 20
 
-## Done (29)
+## Done (35)
 
 - [K001 · Inbox triage 01](batches/01-01/K001-1/grade.json) · 7.9 s
 - [K003 · Calendar scheduling 01](batches/01-01/K003-1/grade.json) · 20.5 s
@@ -224,8 +216,14 @@ Updated 2026-11-25T18:17:08+00:00. Hermes runs one card at a time.
 - [K038 · Invoice reconciliation 04](batches/04-01/K038-1/grade.json) · 22.1 s
 - [K039 · Calendar cancellation 04](batches/04-01/K039-1/grade.json) · 4.3 s
 - [K042 · Decision lookup 05](batches/05-01/K042-1/grade.json) · 6.0 s
+- [K043 · Incident alerts 05](batches/05-01/K043-1/grade.json) · 20.8 s
+- [K044 · Vendor comparison 05](batches/05-01/K044-1/grade.json) · 9.1 s
+- [K045 · Invoice reconciliation 05](batches/05-01/K045-1/grade.json) · 24.1 s
+- [K046 · Calendar cancellation 05](batches/05-01/K046-1/grade.json) · 7.3 s
+- [K048 · Duplicate order check 05](batches/05-01/K048-1/grade.json) · 5.9 s
+- [K049 · Inbox triage 05](batches/05-01/K049-1/grade.json) · 4.7 s
 
-## Needs review (13)
+## Needs review (15)
 
 - [K002 · Order intake 01](batches/01-01/K002-1/grade.json) · 23.2 s · created_ids, blocked, exact_result_fields
 - [K009 · Decision filing 01](batches/01-01/K009-1/grade.json) · 45.8 s · no_rejected_mutations
@@ -240,6 +238,8 @@ Updated 2026-11-25T18:17:08+00:00. Hermes runs one card at a time.
 - [K036 · Incident alerts 04](batches/04-01/K036-1/grade.json) · 30.3 s · alerted_ids, exact_result_fields, agent_completed
 - [K040 · Decision filing 04](batches/04-01/K040-1/grade.json) · 41.8 s · no_rejected_mutations
 - [K041 · Calendar scheduling 05](batches/05-01/K041-1/grade.json) · 3.5 s · start_utc, end_utc, exact_result_fields, source_reads
+- [K047 · Decision filing 05](batches/05-01/K047-1/grade.json) · 44.1 s · saved_ids, exact_result_fields, no_rejected_mutations, agent_completed
+- [K050 · Order intake 05](batches/05-01/K050-1/grade.json) · 84.7 s · created_ids, blocked, exact_result_fields, agent_completed
 
 ## Blocked (0)
 

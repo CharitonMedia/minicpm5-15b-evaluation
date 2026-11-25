@@ -43,7 +43,8 @@ def prepare():
     for pattern in ('RULES*.md', 'scenarios.json'):
         for file in (ROOT / 'supervision-lab').glob(pattern):
             shutil.copy2(file, lab / file.name)
-    (EVIDENCE/'supervision-lab').mkdir(exist_ok=True)
+    for family in ('supervision-lab', 'live-research'):
+        (EVIDENCE/family).mkdir(exist_ok=True)
     (lab/'runs').symlink_to(EVIDENCE/'supervision-lab', target_is_directory=True)
     (REPLAY/'runs').symlink_to(EVIDENCE, target_is_directory=True)
     (REPLAY/'runtime').mkdir()

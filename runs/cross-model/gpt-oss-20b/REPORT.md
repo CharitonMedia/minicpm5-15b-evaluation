@@ -2,7 +2,7 @@
 
 Private preview research.
 
-Runner finished 7 of 35 jobs. 2 returned process errors. Current job is odyssey-one-shot.
+Runner finished 8 of 35 jobs. 2 returned process errors. Current job is odyssey-repair.
 
 The comparison uses the archived task variants and original rubrics. The local checkpoint is MXFP4 and runs on the LawLab RTX 3090. Hosted MiniCPM settings are provider-controlled. The adapter makes the original JSON Schema default explicit for local inference. Its failed calibration runs are outside the scored replay.
 
@@ -55,7 +55,7 @@ Supervision scores are automatic rules checks on calibrated worker outputs. Fina
 
 ## Remaining evidence
 
-- Odyssey one-shot artifact report pending.
+- Odyssey one-shot generated an HTML artifact. See [its Chromium receipt](odyssey-one-shot/summary.json).
 - Earlier executed cases reproduce Pending passing mechanical screens so far. MiniCPM passed 6/11.
 
 Per-case outcomes and failure checks appear in [comparison.json](comparison.json). Job state appears in [status.json](status.json). See [methods and coverage](METHODS.md).

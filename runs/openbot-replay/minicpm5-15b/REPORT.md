@@ -41,7 +41,7 @@ The original OpenBot runner omitted starting action history on cards that suppli
 | Group | OpenBot paired passes | Hermes on the same runs |
 |---|---:|---:|
 | office | Pending | Pending |
-| supervision | 4/4 | 2/4 |
+| supervision | 5/5 | 3/5 |
 
 ## Odyssey
 

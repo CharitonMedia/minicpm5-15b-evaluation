@@ -19,13 +19,13 @@ Private benchmark. Both runs use MiniCPM5-15B-A2.5B at ModelBest. OpenBot uses P
 
 ## 200-card board
 
-60/200 cards paired. On these cards OpenBot passed 42 and Hermes passed 54.
+70/200 cards paired. On these cards OpenBot passed 50 and Hermes passed 64.
 
 | OpenBot outcome | Count |
 |---|---:|
-| first pass | 39 |
+| first pass | 47 |
 | recovered | 3 |
-| accepted failed grading | 17 |
+| accepted failed grading | 19 |
 | unresolved | 1 |
 
 ## Office and supervision

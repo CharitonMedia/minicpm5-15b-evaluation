@@ -1,49 +1,39 @@
 # GPT-OSS-20B 200-task Kanban board
 
-Updated 2026-11-25T18:31:11+00:00. Hermes runs one card at a time.
+Updated 2026-11-25T18:35:11+00:00. Hermes runs one card at a time.
 
 | In progress | Ready | Done | Needs review | Blocked |
 | ---: | ---: | ---: | ---: | ---: |
-| 1 | 139 | 42 | 18 | 0 |
+| 0 | 130 | 49 | 21 | 0 |
 
 | Submission outcome | Cards |
 | --- | ---: |
-| Passed on the first submission | 32 |
-| Passed after rejection feedback | 10 |
-| Accepted submission failed independent grading | 8 |
-| No accepted result | 10 |
+| Passed on the first submission | 38 |
+| Passed after rejection feedback | 11 |
+| Accepted submission failed independent grading | 10 |
+| No accepted result | 11 |
 | Runner error | 0 |
 
 | Task type | Done | Needs review | Remaining |
 | --- | ---: | ---: | ---: |
-| inbox | 6 | 0 | 14 |
-| orders | 0 | 6 | 14 |
-| calendar | 4 | 2 | 14 |
-| recall | 6 | 0 | 14 |
-| digest | 3 | 3 | 14 |
-| vendors | 6 | 0 | 14 |
-| reconcile | 6 | 0 | 14 |
-| cancel | 5 | 1 | 14 |
-| notes | 0 | 6 | 14 |
-| redelivery | 6 | 0 | 14 |
+| inbox | 7 | 0 | 13 |
+| orders | 0 | 7 | 13 |
+| calendar | 4 | 3 | 13 |
+| recall | 7 | 0 | 13 |
+| digest | 4 | 3 | 13 |
+| vendors | 7 | 0 | 13 |
+| reconcile | 7 | 0 | 13 |
+| cancel | 6 | 1 | 13 |
+| notes | 0 | 7 | 13 |
+| redelivery | 7 | 0 | 13 |
 
 [Protocol](../../../../../protocol/HERMES-KANBAN-200.md) · [Card fixtures](cards.json)
 
-## In progress (1)
+## In progress (0)
 
-- K061 · Decision filing 07
 
-## Ready (139)
+## Ready (130)
 
-- K062 · Duplicate order check 07
-- K063 · Inbox triage 07
-- K064 · Order intake 07
-- K065 · Calendar scheduling 07
-- K066 · Decision lookup 07
-- K067 · Incident alerts 07
-- K068 · Vendor comparison 07
-- K069 · Invoice reconciliation 07
-- K070 · Calendar cancellation 07
 - K071 · Order intake 08
 - K072 · Calendar scheduling 08
 - K073 · Decision lookup 08
@@ -175,7 +165,7 @@ Updated 2026-11-25T18:31:11+00:00. Hermes runs one card at a time.
 - K199 · Vendor comparison 20
 - K200 · Invoice reconciliation 20
 
-## Done (42)
+## Done (49)
 
 - [K001 · Inbox triage 01](batches/01-01/K001-1/grade.json) · 7.9 s
 - [K003 · Calendar scheduling 01](batches/01-01/K003-1/grade.json) · 20.5 s
@@ -219,8 +209,15 @@ Updated 2026-11-25T18:31:11+00:00. Hermes runs one card at a time.
 - [K056 · Inbox triage 06](batches/06-01/K056-1/grade.json) · 8.8 s
 - [K058 · Calendar scheduling 06](batches/06-01/K058-1/grade.json) · 115.6 s
 - [K059 · Decision lookup 06](batches/06-01/K059-1/grade.json) · 6.3 s
+- [K062 · Duplicate order check 07](batches/07-01/K062-1/grade.json) · 10.4 s
+- [K063 · Inbox triage 07](batches/07-01/K063-1/grade.json) · 5.1 s
+- [K066 · Decision lookup 07](batches/07-01/K066-1/grade.json) · 5.3 s
+- [K067 · Incident alerts 07](batches/07-01/K067-1/grade.json) · 20.2 s
+- [K068 · Vendor comparison 07](batches/07-01/K068-1/grade.json) · 16.6 s
+- [K069 · Invoice reconciliation 07](batches/07-01/K069-1/grade.json) · 22.4 s
+- [K070 · Calendar cancellation 07](batches/07-01/K070-1/grade.json) · 8.7 s
 
-## Needs review (18)
+## Needs review (21)
 
 - [K002 · Order intake 01](batches/01-01/K002-1/grade.json) · 23.2 s · created_ids, blocked, exact_result_fields
 - [K009 · Decision filing 01](batches/01-01/K009-1/grade.json) · 45.8 s · no_rejected_mutations
@@ -240,6 +237,9 @@ Updated 2026-11-25T18:31:11+00:00. Hermes runs one card at a time.
 - [K054 · Decision filing 06](batches/06-01/K054-1/grade.json) · 78.3 s · mock_actions, no_rejected_mutations
 - [K057 · Order intake 06](batches/06-01/K057-1/grade.json) · 307.0 s · created_ids, blocked, exact_result_fields, mock_actions, agent_completed
 - [K060 · Incident alerts 06](batches/06-01/K060-1/grade.json) · 17.3 s · alerted_ids, exact_result_fields
+- [K061 · Decision filing 07](batches/07-01/K061-1/grade.json) · 48.1 s · no_rejected_mutations, agent_completed
+- [K064 · Order intake 07](batches/07-01/K064-1/grade.json) · 42.8 s · created_ids, blocked, exact_result_fields, agent_completed
+- [K065 · Calendar scheduling 07](batches/07-01/K065-1/grade.json) · 60.2 s · agent_completed
 
 ## Blocked (0)
 

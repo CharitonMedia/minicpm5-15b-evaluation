@@ -161,7 +161,7 @@ def linked_replay(name,stamp):
             continue
         prompt=(source/f'{label}-prompt.txt').read_text()
         print('START',name,label,iso(),flush=True)
-        episode(None,[],Path(name)/label,prompt,phase=phase)
+        episode(None,[],Path(name)/label,prompt,phase=phase,seconds=600)
     grade_linked(out)
 
 

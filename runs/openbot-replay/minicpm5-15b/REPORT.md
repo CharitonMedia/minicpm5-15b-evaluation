@@ -19,9 +19,17 @@ Private benchmark. Both runs use MiniCPM5-15B-A2.5B at ModelBest. OpenBot uses P
 
 ## 200-card board
 
-200/200 cards paired. On these cards OpenBot passed 137 and Hermes passed 182.
+The original OpenBot runner omitted starting action history on cards that supplied it. The original totals are retained for audit. The rows show which comparison used matched inputs.
 
-| OpenBot outcome | Count |
+| Original run | Cards | OpenBot passes | Hermes passes |
+|---|---:|---:|---:|
+| No starting history, matched | 125 | 113 | 110 |
+| Starting history, mismatched | 75 | 24 | 72 |
+| Total, includes mismatched cards | 200 | 137 | 182 |
+
+[Verification tuning and corrected replay](kanban-verification/PROTOCOL.md).
+
+| Original OpenBot outcome | Count |
 |---|---:|
 | first pass | 122 |
 | recovered | 15 |
@@ -33,7 +41,7 @@ Private benchmark. Both runs use MiniCPM5-15B-A2.5B at ModelBest. OpenBot uses P
 | Group | OpenBot paired passes | Hermes on the same runs |
 |---|---:|---:|
 | office | Pending | Pending |
-| supervision | 3/3 | 1/3 |
+| supervision | 4/4 | 2/4 |
 
 ## Odyssey
 

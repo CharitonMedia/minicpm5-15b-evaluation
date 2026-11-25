@@ -27,3 +27,7 @@ The first linked Kanban replay used the generic 240-second turn wait. Its third 
 Save each grade and its evidence before moving to the next card. Each card starts a fresh thread for isolation. Archive its thread after completion so the transcript stays available and the slot is freed. Before a launch, the runner checks the agent's open-thread count and archives completed, inactive benchmark threads when it reaches 40. That leaves ten slots below OpenBot's limit.
 
 On a restart, take the next ungraded card from the saved board. Keep thread-limit errors as infrastructure evidence. OpenBot first stopped at K041 after 40 graded cards. The recovery archived 50 finished benchmark threads and preserved all prior grades and the three failed launch receipts.
+
+## Kanban starting-history correction
+
+The original 200-card OpenBot replay omitted card-level seed history. The Hermes worker loaded it from the same card fixture. The affected 75 results are retained as recorded infrastructure evidence. The original replay remains matched on the 125 cards with no seed history. The runner now loads card-specific starting history. The [verification experiment](kanban-verification/PROTOCOL.md) restores it for both arms and compares the original instructions with an added verification guide.

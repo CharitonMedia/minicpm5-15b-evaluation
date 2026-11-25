@@ -72,22 +72,44 @@ def change_report():
         lines.append(f"| {name} | {p} | {original['passed']}/{original['total']} |")
     baseline=read(ROOT/'runs/kanban-200/round-01/board.json',{})['cards']
     board=grades(OUT/'kanban-200')
+    fixture_cards=read(ROOT/'runs/kanban-200/round-01/cards.json',[])
+    seeded={card['id'] for card in fixture_cards if card['seed_history']}
     outcomes=[]
     for card in baseline:
         if (row:=board.get(card['id']+'-1')) and scored(OUT/'kanban-200'/(card['id']+'-1'),row):
             outcomes.append({'id':card['id'],'kind':card['kind'],'openbot_pass':row['pass'],
                              'hermes_pass':card['lane']=='Done',
+                             'seeded':card['id'] in seeded,
                              'openbot_outcome':(row.get('submission_check') or {}).get('status')})
     lines.extend(['', '## 200-card board', '',
-                  f"{len(outcomes)}/200 cards paired. On these cards OpenBot passed "
-                  f"{sum(r['openbot_pass'] for r in outcomes)} and Hermes passed "
-                  f"{sum(r['hermes_pass'] for r in outcomes)}.", ''])
+                  'The original OpenBot runner omitted starting action history on cards that supplied it. '
+                  'The original totals are retained for audit. The rows show which comparison used matched inputs.', '',
+                  '| Original run | Cards | OpenBot passes | Hermes passes |',
+                  '|---|---:|---:|---:|'])
+    for label, rows in (
+        ('No starting history, matched', [r for r in outcomes if not r['seeded']]),
+        ('Starting history, mismatched', [r for r in outcomes if r['seeded']]),
+        ('Total, includes mismatched cards', outcomes),
+    ):
+        lines.append(f"| {label} | {len(rows)} | {sum(r['openbot_pass'] for r in rows)} | "
+                     f"{sum(r['hermes_pass'] for r in rows)} |")
+    tuning = read(OUT/'kanban-verification/summary.json', {})
+    corrected = tuning.get('seeded_baseline_completed', 0)
+    lines.extend(['', '[Verification tuning and corrected replay](kanban-verification/PROTOCOL.md).'])
+    if tuning:
+        lines.append(f"Corrected seeded control replay has {corrected}/{len(seeded)} grades. "
+                     f"[Progress and holdout results](kanban-verification/REPORT.md).")
+        if corrected == len(seeded):
+            corrected_passes = (tuning['seeded_baseline_passed']
+                                + sum(r['openbot_pass'] for r in outcomes if not r['seeded']))
+            lines.append(f"Corrected OpenBot control: **{corrected_passes}/{len(outcomes)}**. "
+                         f"Archived Hermes: **{sum(r['hermes_pass'] for r in outcomes)}/{len(outcomes)}**.")
     if outcomes:
         counts=Counter(row['openbot_outcome'] for row in outcomes)
-        lines.extend(['| OpenBot outcome | Count |','|---|---:|'])
+        lines.extend(['', '| Original OpenBot outcome | Count |','|---|---:|'])
         for key in ('first_pass','recovered','accepted_failed_grading','unresolved'):
             lines.append(f"| {key.replace('_',' ')} | {counts[key]} |")
-        lines.append('')
+    lines.append('')
     cycles=read(ROOT/'protocol/adaptive-20261124/cycles.json',[])
     expanded=[]
     for item in cycles:

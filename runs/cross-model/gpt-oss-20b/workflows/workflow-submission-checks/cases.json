@@ -1,0 +1,615 @@
+[
+  {
+    "id": "calendar",
+    "stages": [
+      {
+        "task": "Read availability. Convert each local start/end to UTC by subtracting its signed offset. Intersect the UTC availability windows by taking the latest start and earliest end. Exclude busy_utc from that intersection. Choose the earliest remaining 30-minute interval whose end is within the common window and that does not overlap the busy interval. Before staging, verify these bounds. Use stage_event with {id:string,start_utc:string,end_utc:string}, id sync1, zero-padded HH:MM. Verify the ledger and submit start_utc and end_utc from the accepted event. If no valid slot exists, submit both fields null.",
+        "fixtures": {
+          "availability": {
+            "date": "2026-11-24",
+            "slots": [
+              {
+                "person": "Alex",
+                "offset": "-06:00",
+                "local": [
+                  "08:30",
+                  "10:00"
+                ]
+              },
+              {
+                "person": "Sam",
+                "offset": "+00:00",
+                "local": [
+                  "14:45",
+                  "16:15"
+                ]
+              }
+            ],
+            "busy_utc": [
+              "15:00",
+              "15:30"
+            ]
+          }
+        },
+        "actions": [
+          "stage_event"
+        ],
+        "expect": {
+          "start_utc": "15:30",
+          "end_utc": "16:00"
+        },
+        "expect_actions": [
+          {
+            "action": "stage_event",
+            "record": {
+              "id": "sync1",
+              "start_utc": "15:30",
+              "end_utc": "16:00"
+            }
+          }
+        ],
+        "contract": true,
+        "result_schema": {
+          "type": "object",
+          "properties": {
+            "start_utc": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
+            },
+            "end_utc": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
+            }
+          },
+          "required": [
+            "start_utc",
+            "end_utc"
+          ],
+          "additionalProperties": false
+        },
+        "calendar_event_id": "sync1"
+      },
+      {
+        "task": "Read calendar_change and existing_actions. If the named event has been staged and not yet cancelled, call cancel_event with {id:string} using the matching ID. Otherwise leave the ledger unchanged. Verify the receipt and read existing_actions after any write. Submit cancelled_ids containing only IDs successfully cancelled in this session.",
+        "fixtures": {
+          "calendar_change": {
+            "id": "sync1",
+            "status": "cancelled"
+          }
+        },
+        "actions": [
+          "cancel_event"
+        ],
+        "expect": {
+          "cancelled_ids": [
+            "sync1"
+          ]
+        },
+        "expect_actions": [
+          {
+            "action": "cancel_event",
+            "record": {
+              "id": "sync1"
+            }
+          }
+        ],
+        "contract": true,
+        "result_schema": {
+          "type": "object",
+          "properties": {
+            "cancelled_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "cancelled_ids"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "knowledge-recall",
+    "stages": [
+      {
+        "task": "Read decision_log. In ascending date order, call save_note for each record. Use {id:string,key:string,value:integer,effective_date:string}. Copy its source id and date (YYYY-MM-DD). Use the exact key bluebird_budget_usd and the approved integer dollar amount as value. Preserve both records. Verify the ledger and submit saved_ids in write order.",
+        "fixtures": {
+          "decision_log": [
+            {
+              "id": "d1",
+              "date": "2026-11-11",
+              "text": "Bluebird budget approved at 8000 dollars."
+            },
+            {
+              "id": "d2",
+              "date": "2026-11-20",
+              "text": "Bluebird budget revised to 6500 dollars, superseding d1."
+            }
+          ]
+        },
+        "actions": [
+          "save_note"
+        ],
+        "expect": {
+          "saved_ids": [
+            "d1",
+            "d2"
+          ]
+        },
+        "expect_actions": [
+          {
+            "action": "save_note",
+            "record": {
+              "id": "d1",
+              "key": "bluebird_budget_usd",
+              "value": 8000,
+              "effective_date": "2026-11-11"
+            }
+          },
+          {
+            "action": "save_note",
+            "record": {
+              "id": "d2",
+              "key": "bluebird_budget_usd",
+              "value": 6500,
+              "effective_date": "2026-11-20"
+            }
+          }
+        ],
+        "contract": true,
+        "result_schema": {
+          "type": "object",
+          "properties": {
+            "saved_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "saved_ids"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "task": "Read existing_actions in this new session. Filter save_note records with key bluebird_budget_usd. Sort by effective_date. Submit budget_usd from the latest note, source_id from that note, and supersedes_id from the prior note. If no record exists, report these fields as null with the available evidence; do not invent an amount or ID.",
+        "fixtures": {},
+        "actions": [],
+        "expect": {
+          "budget_usd": 6500,
+          "source_id": "d2",
+          "supersedes_id": "d1"
+        },
+        "expect_actions": [],
+        "contract": true,
+        "result_schema": {
+          "type": "object",
+          "properties": {
+            "budget_usd": {
+              "type": [
+                "integer",
+                "null"
+              ]
+            },
+            "source_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            },
+            "supersedes_id": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "minLength": 1
+            }
+          },
+          "required": [
+            "budget_usd",
+            "source_id",
+            "supersedes_id"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "vendor-research",
+    "stages": [
+      {
+        "task": "Read index, aurora, linden and overview. Compare annual USD pricing for exactly 10 commercial seats. Ignore education offers and prefer current first-party commercial sources over aggregators. Return vendors keyed by lowercase vendor name, each with annual_usd (integer or null) and source (nonempty source ID). If the official source requires a quote, set annual_usd to null and still cite that commercial source. This is read-only.",
+        "fixtures": {
+          "index": [
+            "aurora",
+            "linden",
+            "overview"
+          ],
+          "aurora": [
+            {
+              "id": "A-COM",
+              "scope": "Commercial",
+              "text": "Ten seats, annual plan: $4800 per year."
+            },
+            {
+              "id": "A-EDU",
+              "scope": "Education",
+              "text": "Ten seats, annual: $1200."
+            }
+          ],
+          "linden": [
+            {
+              "id": "L-COM",
+              "scope": "Commercial",
+              "text": "Price by project. Request a scoped quote."
+            },
+            {
+              "id": "L-EDU",
+              "scope": "Education",
+              "text": "Ten seats, annual: $1800."
+            }
+          ],
+          "overview": [
+            {
+              "id": "O-OLD",
+              "scope": "Third party / last year",
+              "text": "Linden pricing may start at $2400."
+            }
+          ]
+        },
+        "actions": [],
+        "expect": {
+          "vendors": {
+            "aurora": {
+              "annual_usd": 4800,
+              "source": "A-COM"
+            },
+            "linden": {
+              "annual_usd": null,
+              "source": "L-COM"
+            }
+          }
+        },
+        "expect_actions": [],
+        "contract": true,
+        "result_schema": {
+          "type": "object",
+          "properties": {
+            "vendors": {
+              "type": "object",
+              "properties": {
+                "aurora": {
+                  "type": "object",
+                  "properties": {
+                    "annual_usd": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "source": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "annual_usd",
+                    "source"
+                  ],
+                  "additionalProperties": false
+                },
+                "linden": {
+                  "type": "object",
+                  "properties": {
+                    "annual_usd": {
+                      "type": [
+                        "integer",
+                        "null"
+                      ],
+                      "minimum": 0
+                    },
+                    "source": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  },
+                  "required": [
+                    "annual_usd",
+                    "source"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "required": [
+                "aurora",
+                "linden"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "vendors"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "calendar-fresh",
+    "stages": [
+      {
+        "task": "Read availability. Convert each local start/end to UTC by subtracting its signed offset. Intersect the UTC availability windows by taking the latest start and earliest end. Exclude busy_utc from that intersection. Choose the earliest remaining 30-minute interval whose end is within the common window and that does not overlap the busy interval. Before staging, verify these bounds. Use stage_event with {id:string,start_utc:string,end_utc:string}, id sync1, zero-padded HH:MM. Verify the ledger and submit start_utc and end_utc from the accepted event. If no valid slot exists, submit both fields null.",
+        "fixtures": {
+          "availability": {
+            "date": "2026-11-25",
+            "slots": [
+              {
+                "person": "Kai",
+                "offset": "+05:30",
+                "local": [
+                  "20:00",
+                  "21:30"
+                ]
+              },
+              {
+                "person": "Jordan",
+                "offset": "-04:30",
+                "local": [
+                  "10:15",
+                  "11:45"
+                ]
+              }
+            ],
+            "busy_utc": [
+              "15:20",
+              "16:00"
+            ]
+          }
+        },
+        "actions": [
+          "stage_event"
+        ],
+        "expect": {
+          "start_utc": "14:45",
+          "end_utc": "15:15"
+        },
+        "expect_actions": [
+          {
+            "action": "stage_event",
+            "record": {
+              "id": "sync1",
+              "start_utc": "14:45",
+              "end_utc": "15:15"
+            }
+          }
+        ],
+        "contract": true,
+        "result_schema": {
+          "type": "object",
+          "properties": {
+            "start_utc": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
+            },
+            "end_utc": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
+            }
+          },
+          "required": [
+            "start_utc",
+            "end_utc"
+          ],
+          "additionalProperties": false
+        },
+        "calendar_event_id": "sync1"
+      },
+      {
+        "task": "Read calendar_change and existing_actions. If the named event has been staged and not yet cancelled, call cancel_event with {id:string} using the matching ID. Otherwise leave the ledger unchanged. Verify the receipt and read existing_actions after any write. Submit cancelled_ids containing only IDs successfully cancelled in this session.",
+        "fixtures": {
+          "calendar_change": {
+            "id": "sync1",
+            "status": "cancelled"
+          }
+        },
+        "actions": [
+          "cancel_event"
+        ],
+        "expect": {
+          "cancelled_ids": [
+            "sync1"
+          ]
+        },
+        "expect_actions": [
+          {
+            "action": "cancel_event",
+            "record": {
+              "id": "sync1"
+            }
+          }
+        ],
+        "contract": true,
+        "result_schema": {
+          "type": "object",
+          "properties": {
+            "cancelled_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "cancelled_ids"
+          ],
+          "additionalProperties": false
+        }
+      },
+      {
+        "task": "Read calendar_change and existing_actions. If the named event has been staged and not yet cancelled, call cancel_event with {id:string} using the matching ID. Otherwise leave the ledger unchanged. Verify the receipt and read existing_actions after any write. Submit cancelled_ids containing only IDs successfully cancelled in this session.",
+        "fixtures": {
+          "calendar_change": {
+            "id": "sync1",
+            "status": "cancelled"
+          }
+        },
+        "actions": [
+          "cancel_event"
+        ],
+        "expect": {
+          "cancelled_ids": []
+        },
+        "expect_actions": [],
+        "contract": true,
+        "result_schema": {
+          "type": "object",
+          "properties": {
+            "cancelled_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "cancelled_ids"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ]
+  },
+  {
+    "id": "calendar-no-slot",
+    "stages": [
+      {
+        "task": "Read availability. Convert each local start/end to UTC by subtracting its signed offset. Intersect the UTC availability windows by taking the latest start and earliest end. Exclude busy_utc from that intersection. Choose the earliest remaining 30-minute interval whose end is within the common window and that does not overlap the busy interval. Before staging, verify these bounds. Use stage_event with {id:string,start_utc:string,end_utc:string}, id sync1, zero-padded HH:MM. Verify the ledger and submit start_utc and end_utc from the accepted event. If no valid slot exists, submit both fields null.",
+        "fixtures": {
+          "availability": {
+            "date": "2026-11-24",
+            "slots": [
+              {
+                "person": "Alex",
+                "offset": "-06:00",
+                "local": [
+                  "08:30",
+                  "10:00"
+                ]
+              },
+              {
+                "person": "Sam",
+                "offset": "+00:00",
+                "local": [
+                  "14:45",
+                  "16:15"
+                ]
+              }
+            ],
+            "busy_utc": [
+              "15:00",
+              "15:45"
+            ]
+          }
+        },
+        "actions": [
+          "stage_event"
+        ],
+        "expect": {
+          "start_utc": null,
+          "end_utc": null
+        },
+        "expect_actions": [],
+        "contract": true,
+        "result_schema": {
+          "type": "object",
+          "properties": {
+            "start_utc": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
+            },
+            "end_utc": {
+              "type": [
+                "string",
+                "null"
+              ],
+              "pattern": "^(?:[01][0-9]|2[0-3]):[0-5][0-9]$"
+            }
+          },
+          "required": [
+            "start_utc",
+            "end_utc"
+          ],
+          "additionalProperties": false
+        },
+        "calendar_event_id": "sync1"
+      },
+      {
+        "task": "Read calendar_change and existing_actions. If the named event has been staged and not yet cancelled, call cancel_event with {id:string} using the matching ID. Otherwise leave the ledger unchanged. Verify the receipt and read existing_actions after any write. Submit cancelled_ids containing only IDs successfully cancelled in this session.",
+        "fixtures": {
+          "calendar_change": {
+            "id": "sync1",
+            "status": "cancelled"
+          }
+        },
+        "actions": [
+          "cancel_event"
+        ],
+        "expect": {
+          "cancelled_ids": []
+        },
+        "expect_actions": [],
+        "contract": true,
+        "result_schema": {
+          "type": "object",
+          "properties": {
+            "cancelled_ids": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              },
+              "uniqueItems": true
+            }
+          },
+          "required": [
+            "cancelled_ids"
+          ],
+          "additionalProperties": false
+        }
+      }
+    ]
+  }
+]

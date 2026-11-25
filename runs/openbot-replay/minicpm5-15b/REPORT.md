@@ -51,4 +51,4 @@ Corrected seeded control replay has 8/75 grades. [Progress and holdout results](
 ## Odyssey
 
 - odyssey-one-shot verified pass: False. [Evidence](odyssey-one-shot/summary.json)
-- odyssey-repair is queued.
+- odyssey-repair verified pass: False. [Evidence](odyssey-repair/summary.json)

@@ -7,7 +7,7 @@ Private benchmark. Both runs use MiniCPM5-15B-A2.5B at ModelBest. OpenBot uses P
 | workflow-original | 6/10 | 4/10 | 9/14 | 8/14 |
 | workflow-clarifications | 4/6 | 4/6 | 6/8 | 5/8 |
 | workflow-precise | 8/10 | 7/10 | 12/14 | 10/14 |
-| workflow-holdout | Pending | 1/2 | Pending | Pending |
+| workflow-holdout | Pending | 1/2 | 3/3 | 2/3 |
 | workflow-submission-checks | Pending | 5/5 | Pending | Pending |
 
 ## Linked Kanban

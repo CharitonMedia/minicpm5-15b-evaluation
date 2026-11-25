@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PROJECT ODYSSEY</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html, body { width: 100%; height: 100%; overflow: hidden; background: #050510; font-family: 'Segoe UI', Roboto, sans-serif; color: #e0f0ff; }
+  #app { position: relative; width: 100%; height: 100%; }
+  canvas { display: block; width: 100%; height: 100%; }
+  #hud {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    pointer-events: none;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 20px;
+    background: radial-gradient(circle at 50% 40%, rgba(10,20,40,0.6), rgba(5,10,20,0.9));
+  }
+  #hud .telemetry {
+    pointer-events: auto;
+    background: rgba(5,15,30,0.8);
+    border: 1px solid #3a6ea5;
+    border-radius: 8px;
+    padding: 15px;
+    font-size: 14px;
+    line-height: 1.6;
+    backdrop-filter: blur(4px);
+  }
+  #hud .telemetry .row { display: flex; justify-content: space-between; }
+  #hud .telemetry .label { color: #8ab4d8; }
+  #hud .telemetry .value { font-family: 'Courier New', monospace; color: #ffffff; }
+  #hud .title { font-size: 28px; font-weight: 700; letter-spacing: 2px; text-shadow: 2px 2px 4px black; }
+  #hud .subtitle { font-size: 14px; color: #7aa9cc; margin-top: 5px; }
+  #hud .progress { position: absolute; bottom: 20px; left: 20px; width: 300px; height: 4px; background: #0a1620; border-radius: 2px; }
+  #hud .progress-bar { height: 100%; background: linear-gradient(90deg, #00ccff, #0088aa); border-radius: 2px; width: 0%; transition: width 0.1s; }
+  #ui {
+    position: absolute; top: 20px; right: 20px; width: 320px;
+    pointer-events: auto;
+    background: rgba(5,15,30,0.85);
+    border: 1px solid #3a6ea5;
+    border-radius: 10px;
+    padding: 15px;
+    backdrop-filter: blur(8px);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.5);
+  }
+  #ui h3 { font-size: 16px; margin-bottom: 10px; color: #00ccff; border-bottom: 1px solid #1a3a5c; padding-bottom: 5px; }
+  #ui button {
+    background: #0a1a2a; border: 1px solid #3a6ea5; color: #e0f0ff; padding: 8px 12px;
+    border-radius: 6px; cursor: pointer; margin: 5px 0; font-size: 13px; width: 100%;
+    transition: background 0.2s;
+  }
+  #ui button:hover { background: #123a5c; }
+  #ui button.primary { background: #0055aa; border-color: #00ccff; }
+  #ui button:disabled { opacity: 0.5; cursor: not-allowed; }
+  #ui .speed-control { display: flex; gap: 5px; margin: 10px 0; }
+  #ui .speed-control button { flex: 1; }
+  #timeline { margin-top: 10px; }
+  #timeline .bar { height: 6px; background: #0a1620; border-radius: 3px; overflow: hidden; }
+  #timeline .bar-fill { height: 100%; background: linear-gradient(90deg, #00ccff, #0088aa); width: 0%; }
+  #scene-selector { display: flex; flex-direction: column; gap: 5px; margin-top: 10px; }
+  #scene-selector button { text-align: left; }
+  #camera-presets { display: flex; flex-direction: column; gap: 5px; margin-top: 10px; }
+  #camera-presets button { font-size: 12px; }
+  #inspection-list { margin-top: 10px; max-height: 150px; overflow-y: auto; }
+  #inspection-list .item { display: flex; justify-content: space-between; padding: 5px; border-bottom: 1px solid #1a3a5c; cursor: pointer; font-size: 13px; }
+  #inspection-list .item:hover { background: #0a1a2a; }
+  #inspection-list .item.active { color: #00ffcc; border-left: 3px solid #00ffcc; }
+  #fallback {
+    position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+    display: none; flex-direction: column; justify-content: center; align-items: center;
+    background: #050510; color: #fff; z-index: 100;
+  }
+  #fallback h1 { font-size: 32px; margin-bottom: 20px; }
+  #fallback p { max-width: 600px; text-align: center; line-height: 1.6; }
+  #fullscreen-btn { position: absolute; bottom: 20px; right: 20px; }
+</style>
+</head>
+<body>
+<div id="app">
+  <canvas id="canvas"></canvas>
+  <div id="hud">
+    <div>
+      <div class="title">PROJECT ODYSSEY</div>
+      <div class="subtitle">Humanity's Journey to the Edge of the Solar System</div>
+    </div>
+    <div>
+      <div class="progress">
+        <div class="progress-bar" id="progress-bar"></div>
+      </div>
+      <div class="telemetry" id="telemetry">
+        <!-- telemetry injected by JS -->
+      </div>
+    </div>
+  </div>
+  <div id="ui">
+    <!-- controls injected by JS -->
+  </div>
+  <div id="fallback">
+    <h1>WebGL Unavailable</h1>
+    <p>This application requires a modern browser with WebGL support. Please update your browser or enable hardware acceleration.</p>
+  </div>
+</div>
+
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import { OrbitControls } from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+
+// ---------- State ----------
+const mission = {
+  mode: 'title',        // title, playing, paused, finished
+  act: 1,
+  phase: 'countdown',
+  phaseIndex: 0,
+  phaseProgress: 0,
+  elapsed: 0,
+  speed: 1,
+  timeScale: 1,
+  paused: false,
+  cinematic: true,
+  altitude: 0,
+  velocity: 0,
+  propellant: 100,
+  distanceFromSun: 1,
+};
+
+const TIMELINE = [
+  { name: 'countdown', start: 0, end: 10, act: 1 },
+  { name: 'launch', start: 10, end: 15, act: 1 },
+  { name: 'ascent', start: 15, end: 45, act: 1 },
+  { name: 'stage1sep', start: 45, end: 50, act: 1 },
+  { name: 'stage2ign', start: 50, end: 55, act: 1 },
+  { name: 'fairing', start: 55, end: 60, act: 1 },
+  { name: 'orbital', start: 60, end: 80, act: 1 },
+  { name: 'station', start: 80, end: 200, act: 2 },
+  { name: 'ship', start: 200, end: 380, act: 3 },
+  { name: 'departure', start: 380, end: 410, act: 4 },
+  { name: 'journey', start: 410, end: 10410, act: 4 },
+  { name: 'final', start: 10410, end: 10420, act: 4 },
+];
+const TOTAL_DURATION = 10420;
+
+// ---------- Globals ----------
+let scene, camera, renderer, controls, clock;
+let starField, heatDistortion;
+let earthTexture, sunTexture;
+let rocket, stage1, stage2, fairing, payload;
+let station, ship, solarSystem;
+let particleSystems = [];
+let missionElapsed = 0;
+
+// ---------- Helpers ----------
+function createTextureFromCanvas(fn) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+  fn(ctx, canvas.width, canvas.height);
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
+function createEarthTexture() {
+  return createTextureFromCanvas((ctx, w, h) => {
+    const cx = w/2, cy = h/2;
+    const radius = Math.min(w, h) * 0.45;
+    const gradient = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+    gradient.addColorStop(0, '#ffffff');
+    gradient.addColorStop(0.2, '#aaddff');
+    gradient.addColorStop(0.5, '#4477bb');
+    gradient.addColorStop(0.8, '#223344');
+    gradient.addColorStop(1, '#000000');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, w, h);
+    ctx.fillStyle = 'rgba(255,255,255,0.6)';
+    for (let i = 0; i < 20; i++) {
+      ctx.beginPath();
+      ctx.arc(Math.random()*w, Math.random()*h, Math.random()*20+5, 0, Math.PI*2);
+      ctx.fill();
+    }
+  });
+}
+
+function createSunTexture() {
+  return createTextureFromCanvas((ctx, w, h) => {
+    const cx = w/2, cy = h/2;
+    const radius = Math.min(w, h) * 0.45;
+    const gradient = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+    gradient.addColorStop(0, '#ffffff');
+    gradient.addColorStop(0.3, '#ffeeaa');
+    gradient.addColorStop(0.6, '#ffaa00');
+    gradient.addColorStop(1, '#cc4400');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, w, h);
+  });
+}
+
+function createStarField(count) {
+  const geometry = new THREE.BufferGeometry();
+  const positions = new Float32Array(count * 3);
+  for (let i = 0; i < count; i++) {
+    positions[i*3] = (Math.random() - 0.5) * 2000;
+    positions[i*3+1] = (Math.random() - 0.5) * 2000;
+    positions[i*3+2] = (Math.random() - 0.5) * 2000;
+  }
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  const material = new THREE.PointsMaterial({ color: 0xffffff, size: 2, transparent: true, opacity: 0.8 });
+  return new THREE.Points(geometry, material);
+}
+
+function createHeatDistortion(width, height) {
+  const geometry = new THREE.PlaneGeometry(width, height, 20, 20);
+  const material = new THREE.MeshBasicMaterial({ color: 0xff8800, transparent: true, opacity: 0.3, side: THREE.DoubleSide });
+  const plane = new THREE.Mesh(geometry, material);
+  plane.rotation.x = -Math.PI / 2;
+  plane.position.y = -15;
+  return plane;
+}
+
+function createParticleSystem(count, position, direction, color, speed, life) {
+  const geometry = new THREE.BufferGeometry();
+  const positions = new Float32Array(count * 3);
+  const velocities = new Float32Array(count * 3);
+  const lives = new Float32Array(count);
+  for (let i = 0; i < count; i++) {
+    const angle = Math.random() * Math.PI * 2;
+    const radius = Math.random() * 1;
+    positions[i*3] = position[0] + Math.cos(angle) * radius;
+    positions[i*3+1] = position[1] + Math.sin(angle) * radius;
+    positions[i*3+2] = position[2] + Math.sin(angle) * radius;
+    const vx = Math.cos(direction[0] + angle) * speed * 0.5;
+    const vy = Math.sin(direction[1] + angle) * speed * 0.5;
+    const vz = Math.cos(direction[2] + angle) * speed * 0.5;
+    velocities[i*3] = vx;
+    velocities[i*3+1] = vy;
+    velocities[i*3+2] = vz;
+    lives[i] = life;
+  }
+  geometry.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+  const material = new THREE.PointsMaterial({ color, size: 0.5, transparent: true, opacity: 1, blending: THREE.AdditiveBlending });
+  const points = new THREE.Points(geometry, material);
+  return { points, positions, velocities, lives, count, alive: true };
+}
+
+function spawnExhaust(position, direction, color, count, life) {
+  const ps = createParticleSystem(count, position, direction, color, 2, life);
+  particleSystems.push(ps);
+  scene.add(ps.points);
+}
+
+// ---------- Procedural Models ----------
+function createRocket() {
+  const rocket = new THREE.Group();
+  // stage 1
+  const stage1 = new THREE.Group();
+  const body1 = new THREE.Mesh(new THREE.CylinderGeometry(2, 2.5, 20, 16), new THREE.MeshStandardMaterial({ color: 0x888888, roughness: 0.7 }));
+  stage1.add(body1);
+  for (let i = 0; i < 4; i++) {
+    const engine = new THREE.Mesh(new THREE.CylinderGeometry(0.8, 1, 3, 8), new THREE.MeshStandardMaterial({ color: 0x444444, emissive: 0x222222 }));
+    engine.position.set(Math.cos(i * Math.PI / 2) * 1.5, -10, Math.sin(i * Math.PI / 2) * 1.5);
+    stage1.add(engine);
+  }
+  for (let i = 0; i < 4; i++) {
+    const fin = new THREE.Mesh(new THREE.BoxGeometry(1, 4, 1), new THREE.MeshStandardMaterial({ color: 0x666666 }));
+    fin.position.set(Math.cos(i * Math.PI / 2) * 3.5, -12, Math.sin(i * Math.PI / 2) * 3.5);
+    stage1.add(fin);
+  }
+  rocket.add(stage1);
+  // stage 2
+  const stage2 = new THREE.Group();
+  const body2 = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 2, 12, 16), new THREE.MeshStandardMaterial({ color: 0xaaaaaa, roughness: 0.7 }));
+  stage2.add(body2);
+  const engine2 = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.8, 2, 8), new THREE.MeshStandardMaterial({ color: 0x333333, emissive: 0x111111 }));
+  engine2.position.y = -6;
+  stage2.add(engine2);
+  rocket.add(stage2);
+  // fairing
+  const fairing = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 4, 16), new THREE.MeshStandardMaterial({ color: 0xcccccc, roughness: 0.5 }));
+  fairing.position.y = 10;
+  rocket.add(fairing);
+  // payload
+  const payload = new THREE.Mesh(new THREE.BoxGeometry(1.5, 1.5, 1.5), new THREE.MeshStandardMaterial({ color: 0x88ccff, emissive: 0x224466 }));
+  payload.position.y = 14;
+  rocket.add(payload);
+  // heat distortion
+  const heat = createHeatDistortion(10, 10);
+  heat.position.set(0, -15, 0);
+  rocket.add(heat);
+  // store refs
+  rocket.stage1 = stage1;
+  rocket.stage2 = stage2;
+  rocket.fairing = fairing;
+  rocket.payload = payload;
+  return rocket;
+}
+
+function createSpaceStation() {
+  const station = new THREE.Group();
+  // central truss
+  const truss = new THREE.Mesh(new THREE.CylinderGeometry(2, 2, 40, 32), new THREE.MeshStandardMaterial({ color: 0x555555, roughness: 0.8 }));
+  station.add(truss);
+  for (let i = 0; i < 4; i++) {
+    const brace = new THREE.Mesh(new THREE.BoxGeometry(1, 1, 30), new THREE.MeshStandardMaterial({ color: 0x444444 }));
+    brace.position.set(0, 0, i * 10 - 15);
+    station.add(brace);
+  }
+  // modules
+  const modules = [];
+  for (let i = 0; i < 6; i++) {
+    const module = new THREE.Mesh(new THREE.CylinderGeometry(1.5, 1.5, 8, 16), new THREE.MeshStandardMaterial({ color: 0x88aaff, roughness: 0.7 }));
+    module.targetPosition = new THREE.Vector3((i - 2.5) * 8, 0, 0);
+    module.position.copy(module.targetPosition);
+    station.add(module);
+    modules.push(module);
+  }
+  // solar arrays
+  const solarArrays = [];
+  for (let i = 0; i < 4; i++) {
+    const panel = new THREE.Mesh(new THREE.BoxGeometry(3, 0.2, 0.2), new THREE.MeshStandardMaterial({ color: 0xccffcc, emissive: 0x224422 }));
+    panel.targetPosition = new THREE.Vector3((i - 1.5) * 10, 5, 0);
+    panel.position.copy(panel.targetPosition);
+    station.add(panel);
+    solarArrays.push(panel);
+  }
+  // radiators
+  const radiators = [];
+  for (let i = 0; i < 3; i++) {
+    const rad = new THREE.Mesh(new THREE.BoxGeometry(2, 0.2, 0.2), new THREE.MeshStandardMaterial({ color: 0x888888, emissive: 0x222222 }));
+    rad.targetPosition = new THREE.Vector3(0, -3, (i - 1) * 5);
+    rad.position.copy(rad.targetPosition);
+    station.add(rad);
+    radiators.push(rad);
+  }
+  // antennas
+  for (let i = 0; i < 2; i++) {
+    const antenna = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.1, 2, 8), new THREE.MeshStandardMaterial({ color: 0xffffff }));
+    antenna.position.set((i - 0.5) * 5, 8, 0);
+    station.add(antenna);
+  }
+  // cargo
+  const cargo = new THREE.Group();
+  const cargoBody = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 4, 8), new THREE.MeshStandardMaterial({ color: 0xcccccc }));
+  cargo.add(cargoBody);
+  const cargoEngine = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 1, 8), new THREE.MeshStandardMaterial({ color: 0x333333 }));
+  cargoEngine.position.y = -2;
+  cargo.add(cargoEngine);
+  cargo.targetPosition = new THREE.Vector3(0, -10, 15);
+  cargo.position.copy(cargo.targetPosition);
+  station.add(cargo);
+  // robotic arm
+  const arm = new THREE.Group();
+  const shoulder = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 2, 8), new THREE.MeshStandardMaterial({ color: 0x888888 }));
+  arm.add(shoulder);
+  const upper = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 3, 8), new THREE.MeshStandardMaterial({ color: 0x777777 }));
+  upper.position.y = 1.5;
+  arm.add(upper);
+  const forearm = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 2, 8), new THREE.MeshStandardMaterial({ color: 0x666666 }));
+  forearm.position.y = 1.5;
+  arm.add(forearm);
+  arm.targetPosition = new THREE.Vector3(5, 0, 0);
+  arm.position.copy(arm.targetPosition);
+  station.add(arm);
+  // store refs
+  station.modules = modules;
+  station.solarArrays = solarArrays;
+  station.radiators = radiators;
+  station.cargo = cargo;
+  station.arm = arm;
+  return station;
+}
+
+function createGenerationShip() {
+  const ship = new THREE.Group();
+  // central spine
+  const spine = new THREE.Mesh(new THREE.CylinderGeometry(2, 2, 100, 32), new THREE.MeshStandardMaterial({ color: 0x444444, roughness: 0.8 }));
+  ship.add(spine);
+  // habitat rings
+  const rings = [];
+  for (let i = 0; i < 4; i++) {
+    const ring = new THREE.Mesh(new THREE.CylinderGeometry(6, 6, 0.5, 32), new THREE.MeshStandardMaterial({ color: 0x88aaff, roughness: 0.6 }));
+    ring.targetPosition = new THREE.Vector3(0, 0, -20 + i * 25);
+    ring.position.copy(ring.targetPosition);
+    ship.add(ring);
+    rings.push(ring);
+  }
+  // shielding
+  const shielding = [];
+  for (let i = 0; i < 3; i++) {
+    const shield = new THREE.Mesh(new THREE.CylinderGeometry(7, 7, 2, 16), new THREE.MeshStandardMaterial({ color: 0x555555, roughness: 0.9 }));
+    shield.targetPosition = new THREE.Vector3(0, 0, -40 + i * 15);
+    shield.position.copy(shield.targetPosition);
+    ship.add(shield);
+    shielding.push(shield);
+  }
+  // radiators
+  const radiators = [];
+  for (let i = 0; i < 4; i++) {
+    const rad = new THREE.Mesh(new THREE.BoxGeometry(10, 0.2, 0.2), new THREE.MeshStandardMaterial({ color: 0x888888, emissive: 0x222222 }));
+    rad.targetPosition = new THREE.Vector3((i - 1.5) * 8, 8, 0);
+    rad.position.copy(rad.targetPosition);
+    ship.add(rad);
+    radiators.push(rad);
+  }
+  // propulsion
+  const propulsion = new THREE.Group();
+  const tank = new THREE.Mesh(new THREE.CylinderGeometry(3, 3, 10, 16), new THREE.MeshStandardMaterial({ color: 0x333333 }));
+  propulsion.add(tank);
+  const engine = new THREE.Mesh(new THREE.CylinderGeometry(2, 2, 4, 16), new THREE.MeshStandardMaterial({ color: 0x222222, emissive: 0x444444 }));
+  engine.position.y = 5;
+  propulsion.add(engine);
+  propulsion.targetPosition = new THREE.Vector3(0, -20, 0);
+  propulsion.position.copy(propulsion.targetPosition);
+  ship.add(propulsion);
+  // cargo handlers
+  const cargoHandlers = [];
+  for (let i = 0; i < 2; i++) {
+    const handler = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), new THREE.MeshStandardMaterial({ color: 0xaaaaaa }));
+    handler.targetPosition = new THREE.Vector3((i - 0.5) * 10, -10, 0);
+    handler.position.copy(handler.targetPosition);
+    ship.add(handler);
+    cargoHandlers.push(handler);
+  }
+  // docking ports
+  const dockingPorts = [];
+  for (let i = 0; i < 3; i++) {
+    const port = new THREE.Mesh(new THREE.SphereGeometry(0.5, 8, 8), new THREE.MeshStandardMaterial({ color: 0xffaa00 }));
+    port.targetPosition = new THREE.Vector3(0, 0, 20 + i * 5);
+    port.position.copy(port.targetPosition);
+    ship.add(port);
+    dockingPorts.push(port);
+  }
+  // support craft
+  const supportCraft = [];
+  for (let i = 0; i < 2; i++) {
+    const craft = new THREE.Mesh(new THREE.CylinderGeometry(1, 1, 4, 8), new THREE.MeshStandardMaterial({ color: 0xcccccc }));
+    const engine = new THREE.Mesh(new THREE.CylinderGeometry(0.5, 0.5, 1, 8), new THREE.MeshStandardMaterial({ color: 0x333333 }));
+    engine.position.y = -2;
+    craft.add(engine);
+    craft.targetPosition = new THREE.Vector3((i - 0.5) * 8, -15, 0);
+    craft.position.copy(craft.targetPosition);
+    ship.add(craft);
+    supportCraft.push(craft);
+  }
+  // store refs
+  ship.rings = rings;
+  ship.shielding = shielding;
+  ship.radiators = radiators;
+  ship.propulsion = propulsion;
+  ship.cargoHandlers = cargoHandlers;
+  ship.dockingPorts = dockingPorts;
+  ship.supportCraft = supportCraft;
+  return ship;
+}
+
+function createSolarSystem() {
+  const sys = new THREE.Group();
+  const sun = new THREE.Mesh(new THREE.SphereGeometry(3, 64, 64), new THREE.MeshStandardMaterial({ map: sunTexture, emissive: 0x444444, emissiveIntensity: 2 }));
+  sys.add(sun);
+  const earth = new THREE.Mesh(new THREE.SphereGeometry(1, 32, 32), new THREE.MeshStandardMaterial({ map: earthTexture, roughness: 0.8 }));
+  earth.position.set(30, 0, 0);
+  sys.add(earth);
+  const mars = new THREE.Mesh(new THREE.SphereGeometry(0.5, 32, 32), new THREE.MeshStandardMaterial({ color: 0xcc4444, roughness: 0.8 }));
+  mars.position.set(45, 0, 0);
+  sys.add(mars);
+  const jupiter = new THREE.Mesh(new THREE.SphereGeometry(2, 32, 32), new THREE.MeshStandardMaterial({ color: 0xd88a3a, roughness: 0.7 }));
+  jupiter.position.set(130, 0, 0);
+  sys.add(jupiter);
+  const saturn = new THREE.Mesh(new THREE.SphereGeometry(1.5, 32, 32), new THREE.MeshStandardMaterial({ color: 0xcccccc, roughness: 0.7 }));
+  saturn.position.set(230, 0, 0);
+  sys.add(saturn);
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(2, 0.2, 16, 64), new THREE.MeshStandardMaterial({ color: 0xcccccc, transparent: true, opacity: 0.6 }));
+  ring.rotation.x = Math.PI / 2;
+  saturn.add(ring);
+  return sys;
+}
+
+// ---------- Scene Setup ----------
+function initScene() {
+  // Dispose old scene
+  if (scene) {
+    scene.traverse(o => {
+      if (o.parent === scene) scene.remove(o);
+      if (o.geometry) o.geometry.dispose();
+      if (o.material) {
+        if (Array.isArray(o.material)) o.material.forEach(m => m.dispose());
+        else o.material.dispose();
+      }
+    });
+  }
+
+  scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x050510);
+  scene.fog = new THREE.FogExp2(0x050510, 0.001);
+
+  camera = new THREE.PerspectiveCamera(75, innerWidth / innerHeight, 0.1, 10000);
+  camera.position.set(0, 10, 50);
+
+  renderer = new THREE.WebGLRenderer({ antialias: true });
+  renderer.setSize(innerWidth, innerHeight);
+  renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+  renderer.toneMapping = THREE.ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.2;
+  document.getElementById('canvas').appendChild(renderer.domElement);
+
+  controls = new OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true;
+  controls.dampingFactor = 0.05;
+  controls.screenSpacePanning = true;
+  controls.maxPolarAngle = Math.PI * 0.5;
+  controls.minDistance = 5;
+  controls.maxDistance = 500;
+  controls.target.set(0, 0, 0);
+
+  clock = new THREE.Clock();
+
+  // Star field
+  starField = createStarField(20000);
+  scene.add(starField);
+
+  // Heat distortion
+  heatDistortion = createHeatDistortion(30, 30);
+  scene.add(heatDistortion);
+
+  // Textures
+  earthTexture = createEarthTexture();
+  sunTexture = createSunTexture();
+
+  // Earth
+  const earth = new THREE.Mesh(new THREE.SphereGeometry(10, 64, 64), new THREE.MeshStandardMaterial({ map: earthTexture, roughness: 0.8, metalness: 0.1 }));
+  earth.position.y = -10;
+  scene.add(earth);
+
+  // Sun
+  const sun = new THREE.Mesh(new THREE.SphereGeometry(3, 64, 64), new THREE.MeshStandardMaterial({ map: sunTexture, emissive: 0x444444, emissiveIntensity: 1.5 }));
+  sun.position.set(0, 0, 0);
+  scene.add(sun);
+
+  // Rocket
+  rocket = createRocket();
+  scene.add(rocket);
+
+  // Station
+  station = createSpaceStation();
+  station.visible = false;
+  scene.add(station);
+
+  // Ship
+  ship = createGenerationShip();
+  ship.visible = false;
+  scene.add(ship);
+
+  // Solar system
+  solarSystem = createSolarSystem();
+  solarSystem.visible = false;
+  scene.add(solarSystem);
+
+  // UI
+  createUI();
+
+  // Initial mission state
+  mission.elapsed = 0;
+  mission.speed = 1;
+  mission.timeScale = 1;
+  mission.mode = 'title';
+  mission.phase = 'countdown';
+  mission.phaseProgress = 0;
+  mission.altitude = 0;
+  mission.velocity = 0;
+  mission.propellant = 100;
+  mission.distanceFromSun = 1;
+  mission.cinematic = true;
+
+  // Reset visibility
+  rocket.visible = true;
+  station.visible = false;
+  ship.visible = false;
+  solarSystem.visible = false;
+
+  // Start loop
+  loop();
+}
+
+// ---------- UI Creation ----------
+function createUI() {
+  const ui = document.getElementById('ui');
+
+  // Play/Pause
+  const playBtn = document.createElement('button');
+  playBtn.className = 'primary';
+  playBtn.textContent = 'Play';
+  playBtn.onclick = () => {
+    if (mission.mode === 'title') {
+      mission.mode = 'playing';
+      mission.speed = 1;
+      playBtn.textContent = 'Pause';
+    } else {
+      mission.speed = mission.speed === 0 ? 1 : 0;
+      playBtn.textContent = mission.speed === 0 ? 'Play' : 'Pause';
+    }
+    updatePlayButton();
+  };
+  ui.appendChild(playBtn);
+
+  // Restart
+  const restartBtn = document.createElement('button');
+  restartBtn.textContent = 'Restart';
+  restartBtn.onclick = () => {
+    initScene();
+  };
+  ui.appendChild(restartBtn);
+
+  // Speed
+  const speedControl = document.createElement('div');
+  speedControl.className = 'speed-control';
+  [0.25, 0.5, 1, 2, 5, 10].forEach(s => {
+    const btn = document.createElement('button');
+    btn.textContent = s + 'x';
+    btn.onclick = () => {
+      mission.speed = s;
+      updatePlayButton();
+    };
+    speedControl.appendChild(btn);
+  });
+  ui.appendChild(speedControl);
+
+  // Scene selector
+  const sceneSelector = document.createElement('div');
+  sceneSelector.className = 'scene-selector';
+  ['Act I: Launch', 'Act II: Station', 'Act III: Generation Ship', 'Act IV: Departure'].forEach((label, i) => {
+    const btn = document.createElement('button');
+    btn.textContent = label;
+    btn.onclick = () => {
+      mission.act = i + 1;
+      const start = TIMELINE.find(p => p.act === mission.act).start;
+      mission.elapsed = start;
+      mission.phase = TIMELINE.find(p => p.act === mission.act).name;
+      mission.phaseProgress = 0;
+      mission.speed = 1;
+      mission.mode = 'playing';
+      playBtn.textContent = 'Pause';
+      updatePlayButton();
+      rocket.visible = mission.act === 1;
+      station.visible = mission.act === 2;
+      ship.visible = mission.act === 3;
+      solarSystem.visible = mission.act === 4;
+      mission.cinematic = true;
+      controls.enabled = false;
+    };
+    sceneSelector.appendChild(btn);
+  });
+  ui.appendChild(sceneSelector);
+
+  // Camera presets
+  const cameraPresets = document.createElement('div');
+  cameraPresets.className = 'camera-presets';
+  ['Cinematic', 'Exterior', 'Close-up', 'System Inspection'].forEach(preset => {
+    const btn = document.createElement('button');
+    btn.textContent = preset;
+    btn.onclick = () => {
+      mission.cinematic = preset === 'Cinematic';
+      controls.enabled = !mission.cinematic;
+      if (preset === 'Exterior') {
+        camera.position.set(0, 20, 100);
+        camera.lookAt(0, 0, 0);
+      } else if (preset === 'Close-up') {
+        camera.position.set(0, 50, 50);
+        camera.lookAt(0, 0, 0);
+      } else if (preset === 'System Inspection') {
+        camera.position.set(0, 100, 100);
+        camera.lookAt(0, 0, 0);
+      }
+      controls.update();
+    };
+    cameraPresets.appendChild(btn);
+  });
+  ui.appendChild(cameraPresets);
+
+  // Timeline
+  const timeline = document.createElement('div');
+  timeline.className = 'timeline';
+  const bar = document.createElement('div');
+  bar.className = 'bar';
+  const fill = document.createElement('div');
+  fill.className = 'bar-fill';
+  bar.appendChild(fill);
+  timeline.appendChild(bar);
+  ui.appendChild(timeline);
+
+  // Inspection list
+  const inspectionList = document.createElement('div');
+  inspectionList.className = 'inspection-list';
+  const items = [
+    { id: 'spine', name: 'Central Spine', desc: 'Main structural backbone' },
+    { id: 'ring', name: 'Habitat Ring', desc: 'Rotating living quarters' },
+    { id: 'shielding', name: 'Radiation Shielding', desc: 'Protected crew areas' },
+    { id: 'radiators', name: 'Radiators', desc: 'Heat rejection systems' },
+    { id: 'propulsion', name: 'Propulsion', desc: 'Engine assemblies' },
+    { id: 'cargo', name: 'Cargo Handlers', desc: 'Maintenance platforms' },
+    { id: 'docking', name: 'Docking Ports', desc: 'Support craft interfaces' },
+  ];
+  items.forEach(item => {
+    const div = document.createElement('div');
+    div.className = 'item';
+    div.innerHTML = `<span>${item.name}</span><span>${item.desc}</span>`;
+    div.onclick = () => {
+      document.querySelectorAll('.item').forEach(d => d.classList.remove('active'));
+      div.classList.add('active');
+    };
+    inspectionList.appendChild(div);
+  });
+  ui.appendChild(inspectionList);
+
+  // Mute
+  const muteBtn = document.createElement('button');
+  muteBtn.textContent = 'Mute';
+  muteBtn.onclick = () => {
+    muteBtn.textContent = muteBtn.textContent === 'Mute' ? 'Unmute' : 'Mute';
+  };
+  ui.appendChild(muteBtn);
+
+  // Fullscreen
+  const fullscreenBtn = document.createElement('button');
+  fullscreenBtn.textContent = 'Fullscreen';
+  fullscreenBtn.onclick = () => {
+    if (!document.fullscreenElement) {
+      document.documentElement.requestFullscreen();
+    } else {
+      document.exitFullscreen();
+    }
+  };
+  ui.appendChild(fullscreenBtn);
+}
+
+// ---------- Simulation ----------
+function getPhase(elapsed) {
+  for (let i = 0; i < TIMELINE.length; i++) {
+    const p = TIMELINE[i];
+    if (elapsed >= p.start && elapsed < p.end) {
+      return { ...p, index: i, progress: (elapsed - p.start) / (p.end - p.start) };
+    }
+  }
+  return { ...TIMELINE[TIMELINE.length-1], index: TIMELINE.length-1, progress: 1 };
+}
+
+function updateTelemetry() {
+  const p = mission.phase;
+  const progress = mission.phaseProgress;
+  if (p === 'countdown' || p === 'launch' || p === 'ascent' || p === 'stage1sep' || p === 'stage2ign' || p === 'fairing' || p === 'orbital') {
+    mission.altitude = progress * 300;
+    mission.velocity = progress * 8;
+    mission.propellant = 100;
+    mission.distanceFromSun = 1;
+  } else if (p === 'station' || p === 'ship') {
+    mission.altitude = 400 + progress * 500;
+    mission.velocity = 7.5 + progress * 0.5;
+    mission.propellant = 100;
+    mission.distanceFromSun = 1;
+  } else if (p === 'departure') {
+    mission.altitude = 150 + progress * 50;
+    mission.velocity = 30 + progress * 10;
+    mission.propellant = 100 - progress * 100;
+    mission.distanceFromSun = 1 + progress * 0.01;
+  } else if (p === 'journey') {
+    mission.velocity = 30 + progress * 10;
+    mission.propellant = Math.max(0, 100 - progress * 100);
+    mission.distanceFromSun = 1 + progress * 49;
+  } else if (p === 'final') {
+    mission.velocity = 40;
+    mission.propellant = 0;
+    mission.distanceFromSun = 50;
+  }
+}
+
+function updateSimulation(dt) {
+  if (mission.speed === 0) return;
+  mission.elapsed += dt * mission.speed * mission.timeScale;
+  if (mission.elapsed > TOTAL_DURATION) {
+    mission.elapsed = TOTAL_DURATION;
+    mission.mode = 'finished';
+  }
+  const phase = getPhase(mission.elapsed);
+  mission.phase = phase.name;
+  mission.phaseIndex = phase.index;
+  mission.phaseProgress = phase.progress;
+  updateTelemetry();
+  updateActI(dt);
+  updateActII(dt);
+  updateActIII(dt);
+  updateActIV(dt);
+}
+
+function updateActI(dt) {
+  const p = mission.phase;
+  const progress = mission.phaseProgress;
+  if (p === 'countdown') {
+    rocket.position.set(0, 0, 0);
+    stage1.position.set(0, 0, 0);
+    stage2.position.set(0, 0, 0);
+    fairing.position.set(0, 10, 0);
+    payload.position.set(0, 14, 0);
+  } else if (p === 'launch') {
+    rocket.position.y += 2 * dt * mission.speed * mission.timeScale;
+    spawnExhaust(rocket.position, [0, 1, 0], 0xff4400, 20, 0.1);
+    heatDistortion.position.y = rocket.position.y - 15;
+  } else if (p === 'ascent') {
+    rocket.position.y += 5 * dt * mission.speed * mission.timeScale;
+    heatDistortion.position.y = rocket.position.y - 15;
+    spawnExhaust(rocket.position, [0, 1, 0], 0xff4400, 30, 0.1);
+  } else if (p === 'stage1sep') {
+    stage1.position.y = rocket.position.y + 20;
+    stage1.velocityY = -10;
+    rocket.position.y += 2 * dt * mission.speed * mission.timeScale;
+    spawnExhaust(rocket.position, [0, 1, 0], 0xff4400, 20, 0.1);
+  } else if (p === 'stage2ign') {
+    spawnExhaust(rocket.position, [0, 1, 0], 0xff8800, 40, 0.1);
+  } else if (p === 'fairing') {
+    fairing.position.y = rocket.position.y + 5;
+    fairing.velocityY = 50;
+    payload.position.y = rocket.position.y + 10;
+    payload.velocityY = 100;
+  } else if (p === 'orbital') {
+    rocket.position.set(Math.sin(progress * Math.PI) * 5, 0, Math.cos(progress * Math.PI) * 5);
+  }
+  // stage1 falling
+  if (stage1 && stage1.velocityY) {
+    stage1.position.y -= stage1.velocityY * dt * mission.speed * mission.timeScale;
+  }
+}
+
+function updateActII(dt) {
+  const p = mission.phase;
+  const progress = mission.phaseProgress;
+  if (p === 'station') {
+    mission.station.modules.forEach(m => m.position.lerp(m.targetPosition, progress));
+    mission.station.solarArrays.forEach(panel => {
+      panel.rotation.y = progress * Math.PI * 2;
+    });
+    mission.station.radiators.forEach(rad => rad.position.lerp(rad.targetPosition, progress));
+    const cargo = mission.station.cargo;
+    cargo.position.lerp(cargo.targetPosition, progress);
+    mission.station.arm.position.lerp(mission.station.arm.targetPosition, progress);
+    mission.station.arm.rotation.x = progress * Math.PI;
+  }
+}
+
+function updateActIII(dt) {
+  const p = mission.phase;
+  const progress = mission.phaseProgress;
+  if (p === 'ship') {
+    mission.ship.rings.forEach(ring => {
+      ring.rotation.z = progress * Math.PI * 2;
+      ring.position.lerp(ring.targetPosition, progress);
+    });
+    mission.ship.shielding.forEach(shield => shield.position.lerp(shield.targetPosition, progress));
+    mission.ship.radiators.forEach(rad => rad.position.lerp(rad.targetPosition, progress));
+    mission.ship.propulsion.position.lerp(mission.ship.propulsion.targetPosition, progress);
+    mission.ship.cargoHandlers.forEach(h => h.position.lerp(h.targetPosition, progress));
+    mission.ship.dockingPorts.forEach(p => p.position.lerp(p.targetPosition, progress));
+    mission.ship.supportCraft.forEach(c => c.position.lerp(c.targetPosition, progress));
+  }
+}
+
+function updateActIV(dt) {
+  const p = mission.phase;
+  const progress = mission.phaseProgress;
+  if (p === 'departure') {
+    ship.position.x = 30 + progress * 20;
+    spawnExhaust(ship.position, [1, 0, 0], 0xffaa00, 50, 0.1);
+  } else if (p === 'journey') {
+    ship.position.x = 30 + progress * (1500 - 30);
+  } else if (p === 'final') {
+    ship.position.x = 1500;
+  }
+}
+
+// ---------- Particles ----------
+function updateParticles(dt) {
+  for (let i = particleSystems.length - 1; i >= 0; i--) {
+    const ps = particleSystems[i];
+    for (let j = 0; j < ps.count; j++) {
+      ps.positions[j*3] += ps.velocities[j*3] * dt;
+      ps.positions[j*3+1] += ps.velocities[j*3+1] * dt;
+      ps.positions[j*3+2] += ps.velocities[j*3+2] * dt;
+      ps.lives[j] -= dt * 0.1;
+      if (ps.lives[j] <= 0) {
+        ps.alive = false;
+        break;
+      }
+    }
+    ps.geometry.attributes.position.needsUpdate = true;
+    if (!ps.alive) {
+      scene.remove(ps.points);
+      ps.points.geometry.dispose();
+      ps.points.material.dispose();
+      particleSystems.splice(i, 1);
+    }
+  }
+}
+
+// ---------- Camera ----------
+function updateCamera() {
+  const p = mission.phase;
+  const progress = mission.phaseProgress;
+  let target, pos;
+  if (p === 'countdown') {
+    target = new THREE.Vector3(0, 5, 40);
+    pos = new THREE.Vector3(0, 10, 60);
+  } else if (p === 'launch' || p === 'ascent') {
+    target = rocket.position.clone();
+    pos = rocket.position.clone().add(new THREE.Vector3(0, 20, 10));
+  } else if (p === 'stage1sep') {
+    target = stage2.position.clone();
+    pos = stage2.position.clone().add(new THREE.Vector3(0, 20, 10));
+  } else if (p === 'stage2ign' || p === 'fairing') {
+    target = rocket.position.clone();
+    pos = rocket.position.clone().add(new THREE.Vector3(0, 20, 10));
+  } else if (p === 'orbital') {
+    target = new THREE.Vector3(0, 0, 0);
+    pos = new THREE.Vector3(0, 30, 50);
+  } else if (p === 'station') {
+    target = station.position.clone();
+    pos = station.position.clone().add(new THREE.Vector3(0, 20, 30));
+  } else if (p === 'ship') {
+    target = ship.position.clone();
+    pos = ship.position.clone().add(new THREE.Vector3(0, 20, 30));
+  } else if (p === 'departure') {
+    target = ship.position.clone();
+    pos = ship.position.clone().add(new THREE.Vector3(0, 20, 30));
+  } else if (p === 'journey') {
+    target = new THREE.Vector3(0, 0, 0);
+    pos = new THREE.Vector3(0, 50, 200);
+  } else if (p === 'final') {
+    target = new THREE.Vector3(0, 0, 0);
+    pos = new THREE.Vector3(0, -100, 500);
+  }
+  camera.target.lerp(target, 0.1);
+  if (mission.cinematic) {
+    camera.position.lerp(pos, 0.1);
+    controls.enabled = false;
+  } else {
+    controls.target.lerp(target, 0.1);
+    controls.enabled = true;
+  }
+  controls.update();
+}
+
+// ---------- HUD ----------
+function updateHUD() {
+  const telemetry = document.getElementById('telemetry');
+  if (!telemetry) return;
+  const p = mission.phase;
+  const progress = mission.phaseProgress;
+  let altitude = mission.altitude.toFixed(1);
+  let velocity = mission.velocity.toFixed(2);
+  let propellant = mission.propellant.toFixed(1);
+  let distance = mission.distanceFromSun.toFixed(2);
+  const simTime = mission.elapsed.toFixed(0);
+  telemetry.innerHTML = `
+    <div class="row"><span class="label">Phase</span><span class="value">${p}</span></div>
+    <div class="row"><span class="label">Elapsed (sim)</span><span class="value">${simTime}s</span></div>
+    <div class="row"><span class="label">Altitude</span><span class="value">${altitude} km</span></div>
+    <div class="row"><span class="label">Velocity</span><span class="value">${velocity} km/s</span></div>
+    <div class="row"><span class="label">Propellant</span><span class="value">${propellant}%</span></div>
+    <div class="row"><span class="label">Distance from Sun</span><span class="value">${distance} AU</span></div>
+  `;
+  const fill = document.querySelector('#timeline .bar-fill');
+  if (fill) fill.style.width = (progress * 100) + '%';
+}
+
+function updatePlayButton() {
+  const playBtn = document.querySelector('#ui button.primary');
+  if (playBtn) {
+    if (mission.mode === 'title') playBtn.textContent = 'Play';
+    else if (mission.speed === 0) playBtn.textContent = 'Play';
+    else playBtn.textContent = 'Pause';
+  }
+}
+
+// ---------- Main Loop ----------
+function loop() {
+  requestAnimationFrame(loop);
+  const dt = Math.min(clock.getDelta(), 0.1);
+  updateSimulation(dt);
+  updateParticles(dt);
+  updateCamera();
+  updateHUD();
+  renderer.render(scene, camera);
+}
+
+// ---------- Init & Fallback ----------
+window.addEventListener('load', () => {
+  try {
+    initScene();
+    document.getElementById('fallback').style.display = 'none';
+  } catch (e) {
+    console.error(e);
+    document.getElementById('fallback').style.display = 'flex';
+  }
+});
+
+window.addEventListener('resize', () => {
+  if (camera) {
+    camera.aspect = innerWidth / innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(innerWidth, innerHeight);
+  }
+});
+</script>
+</body>
+</html>

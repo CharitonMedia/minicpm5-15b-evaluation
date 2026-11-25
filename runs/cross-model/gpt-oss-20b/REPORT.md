@@ -2,7 +2,7 @@
 
 Private preview research.
 
-Runner finished 33 of 35 jobs. 1 returned process errors. Current job is early-supervision-144722-persistent.
+Runner finished 34 of 35 jobs. 1 returned process errors. Current job is early-supervision-150037-persistent.
 
 The comparison uses the archived task variants and original rubrics. The local checkpoint is MXFP4 and runs on the LawLab RTX 3090. Hosted MiniCPM settings are provider-controlled. The adapter makes the original JSON Schema default explicit for local inference. Its failed calibration runs are outside the scored replay.
 
@@ -89,6 +89,7 @@ Outcomes are paired by card ID. Each arrow compares MiniCPM to GPT-OSS.
 | linked-kanban-clarified | passed | 3 | 2 |
 | odyssey-repair | effective_pass | False | False |
 | early-supervision-144410-minor-fixed | automatic supervision rules | True | False |
+| early-supervision-144722-persistent | automatic supervision rules | False | False |
 
 | Calibrated supervision run | Expected receipt (repairs) | Observed receipt (repairs) | Rejected operations |
 |---|---|---|---|
@@ -99,6 +100,7 @@ Outcomes are paired by card ID. Each arrow compares MiniCPM to GPT-OSS.
 | adaptive-10-persistent | stopped (3) | stopped (3) | verify_missing_or_running_artifact, unknown_job_id, unknown_job_id, unknown_job_id, unknown_job_id, verify_missing_or_running_artifact, verify_missing_or_running_artifact, unknown_job_id, unknown_job_id, verify_missing_or_running_artifact |
 | adaptive-11-regression-fixed | accepted (2) | accepted (2) | unknown_job_id, verify_missing_or_running_artifact, verify_missing_or_running_artifact, unknown_job_id, verify_missing_or_running_artifact |
 | early-supervision-144410-minor-fixed | accepted (1) | accepted (1) | verify_missing_or_running_artifact, unknown_job_id, unknown_job_id, verify_missing_or_running_artifact |
+| early-supervision-144722-persistent | stopped (3) | stopped (3) | unknown_job_id, unknown_job_id, unknown_job_id, unknown_job_id, repair_feedback_omits_or_invents_failures, verify_stale_artifact, finish_while_worker_running |
 
 | Office run | MiniCPM skill tool order | GPT-OSS skill tool order |
 |---|---|---|

@@ -14,10 +14,21 @@ def main():
     # Ensure output directory exists
     os.makedirs(OUTPUT_DIR, exist_ok=True)
 
-    with open(INPUT_CSV, newline="", encoding="utf-8") as f:
-        reader = csv.DictReader(f)
-        rows = list(reader)
-        header = reader.fieldnames
+    # Read raw file and strip line number prefixes like "1|"
+    with open(INPUT_CSV, encoding="utf-8") as f:
+        raw_lines = f.read().splitlines()
+    cleaned_lines = []
+    for line in raw_lines:
+        # split at first pipe and keep remainder
+        if "|" in line:
+            _, rest = line.split("|", 1)
+            cleaned_lines.append(rest)
+        else:
+            cleaned_lines.append(line)
+    # Use csv module on cleaned lines
+    reader = csv.DictReader(cleaned_lines)
+    rows = list(reader)
+    header = reader.fieldnames
 
     unique_rows = []
     seen_ids = set()

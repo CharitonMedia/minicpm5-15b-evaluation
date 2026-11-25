@@ -332,7 +332,7 @@ def main():
     lines += ['', 'Supervision scores are automatic rules checks on calibrated worker outputs. Final narrative and feedback fidelity have separate manual rubrics. Office data scores are separate from skill selection, sequencing and application.', '',
               '## Remaining evidence', '', '- ' + (f"Odyssey one-shot generated an HTML artifact. See [the Chromium checks and exact dependency diagnostic](odyssey-one-shot/README.md)." if shot.get('artifact_sha256') else 'Odyssey one-shot artifact report pending.'),
               f"- Legacy mechanical screens. MiniCPM passed {tally(legacy,'minicpm',True)}. GPT-OSS pass counts so far: {tally(legacy,'oss',True)}.", '',
-              'Per-case outcomes and failure checks appear in [comparison.json](comparison.json). Job state appears in [status.json](status.json). See [methods and coverage](METHODS.md).']
+              'Per-case outcomes and failure checks appear in [comparison.json](comparison.json). Job state appears in [status.json](status.json). See [methods and coverage](METHODS.md) and [observed transfer across models](TRANSFER-NOTES.md).']
     if runner_errors:
         lines.extend(['', '## Runner errors', ''])
         for row in runner_errors:

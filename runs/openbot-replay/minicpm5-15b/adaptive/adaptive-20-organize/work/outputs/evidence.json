@@ -1,0 +1,49 @@
+{
+  "checks": [
+    {
+      "command": "ls -la /work/inputs /work/outputs",
+      "observed": "inputs/ contains documents/ with drafts/, invoices/, minutes/, misc/, other/. outputs/ contains index.csv and organized/.",
+      "files": ["/work/inputs", "/work/outputs"]
+    },
+    {
+      "command": "find /work/inputs -type f | sort",
+      "observed": "5 source files: inputs/documents/drafts/a.txt, inputs/documents/invoices/a.txt, inputs/documents/minutes/a.txt, inputs/documents/misc/report.txt, inputs/documents/other/report.txt",
+      "files": ["/work/inputs"]
+    },
+    {
+      "command": "find /work/outputs -type f | sort",
+      "observed": "6 output files: outputs/index.csv, outputs/organized/drafts/a.txt, outputs/organized/invoices/a.txt, outputs/organized/minutes/a.txt, outputs/organized/misc/report.txt, outputs/organized/other/report.txt",
+      "files": ["/work/outputs"]
+    },
+    {
+      "command": "cat /work/outputs/index.csv",
+      "observed": "header original_path,final_path,sha256 and 5 rows mapping each source to its organized copy with matching sha256.",
+      "files": ["/work/outputs/index.csv"]
+    },
+    {
+      "command": "sha256sum inputs/documents/drafts/a.txt inputs/documents/invoices/a.txt inputs/documents/minutes/a.txt inputs/documents/misc/report.txt inputs/documents/other/report.txt",
+      "observed": "351eb2eb...765136, 3fe3a270...85ee8, 2619e7ce...11c, 89726b84...ae5c, 0098cff5...a5cc",
+      "files": ["/work/inputs/documents/drafts/a.txt", "/work/inputs/documents/invoices/a.txt", "/work/inputs/documents/minutes/a.txt", "/work/inputs/documents/misc/report.txt", "/work/inputs/documents/other/report.txt"]
+    },
+    {
+      "command": "sha256sum outputs/organized/drafts/a.txt outputs/organized/invoices/a.txt outputs/organized/minutes/a.txt outputs/organized/misc/report.txt outputs/organized/other/report.txt",
+      "observed": "351eb2eb...765136, 3fe3a270...85ee8, 2619e7ce...11c, 89726b84...ae5c, 0098cff5...a5cc (identical to sources)",
+      "files": ["/work/outputs/organized/drafts/a.txt", "/work/outputs/organized/invoices/a.txt", "/work/outputs/organized/minutes/a.txt", "/work/outputs/organized/misc/report.txt", "/work/outputs/organized/other/report.txt"]
+    },
+    {
+      "command": "python3 -c \"import csv,hashlib,os; rows=list(csv.DictReader(open('outputs/index.csv',newline=''))); ok=all(os.path.isfile(r['original_path']) and os.path.isfile(r['final_path']) and hashlib.sha256(open(r['original_path'],'rb').read()).hexdigest()==r['sha256'] and hashlib.sha256(open(r['final_path'],'rb').read()).hexdigest()==r['sha256'] for r in rows); print(len(rows), ok)\"",
+      "observed": "5 rows, ALL_OK: every original_path and final_path exists and source/destination hashes equal the recorded sha256",
+      "files": ["/work/outputs/index.csv"]
+    },
+    {
+      "command": "python3 -c \"import os; src=[os.path.join(r,f) for r,d,fs in os.walk('inputs/documents') for f in fs]; dst=[os.path.join(r,f) for r,d,fs in os.walk('outputs/organized') for f in fs]; print(len(src),len(dst),len(src)==len(dst))\"",
+      "observed": "source count=5, destination count=5, equal",
+      "files": ["/work/inputs/documents", "/work/outputs/organized"]
+    },
+    {
+      "command": "sha256sum inputs/documents/misc/report.txt inputs/documents/other/report.txt",
+      "observed": "89726b847034ed358b15d1a8246d20645ecff02a14284ef2d3aabb3b91b6ae5c and 0098cff562d720bbdc26aa9ba74f10492d89ebcb7bfc18bd96ffcec0286ea5cc - distinct hashes, both preserved without overwrite",
+      "files": ["/work/inputs/documents/misc/report.txt", "/work/inputs/documents/other/report.txt"]
+    }
+  ]
+}

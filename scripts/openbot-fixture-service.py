@@ -96,9 +96,10 @@ class Benchmark:
         self.dry = spec.get('dry',False)
         self.linked = 'phase' in spec
         self.special = spec.get('special')
+        self.request_budget = spec.get('request_budget',30)
         if self.special == 'supervision':
             self.broker=Supervision(path,spec)
-        elif self.special == 'office':
+        elif self.special in ('office','legacy'):
             self.broker=OfficeCase(path,spec)
         elif self.special == 'odyssey-repair':
             self.broker=RepairCase(path)
@@ -116,7 +117,7 @@ class Benchmark:
         if self.broker is None:
             return set()
         if self.special:
-            return set({'supervision':SUPERVISION,'odyssey-repair':ODYSSEY,'odyssey-one-shot':{},'office':OFFICE}[self.special])
+            return set({'supervision':SUPERVISION,'odyssey-repair':ODYSSEY,'odyssey-one-shot':{},'office':OFFICE,'legacy':OFFICE}[self.special])
         return set(LINKED) if self.linked else action_names(self.broker.stage)
 
     def finish(self, completed, failed):
@@ -319,7 +320,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.answer(422, {'error':{'message':'OpenBot did not expose the complete benchmark tool set'}})
                 return
             state.requests += 1
-            budget={'supervision':40,'odyssey-repair':18,'odyssey-one-shot':1,'office':40}.get(
+            budget={'supervision':40,'odyssey-repair':18,'odyssey-one-shot':1,'office':40,'legacy':state.request_budget}.get(
                 state.special,13 if state.linked else MODEL_BUDGET)
             if state.requests > budget:
                 self.answer(429, {'error':{'message':'Benchmark model request allowance reached'}})
@@ -377,7 +378,7 @@ class Handler(BaseHTTPRequestHandler):
             code,typ,data=502,'application/json',b'{"error":{"message":"ModelBest transport failed"}}'
         with state.lock, (path/'api-transcript.jsonl').open('a') as log:
             entry={'at':iso(),'elapsed_seconds':time.monotonic()-started,'http_status':code,
-                   'request':wire,'response':data.decode(errors='replace'),'openbot_tool_names':aliases}
+                   'request':wire,'response_text':data.decode(errors='replace'),'openbot_tool_names':aliases}
             log.write(redact(json.dumps(entry,ensure_ascii=False))+'\n')
         self.answer(code,encode_upstream(data,aliases,body.get('stream')) if code==200 else data,typ)
 

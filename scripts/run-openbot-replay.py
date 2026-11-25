@@ -218,6 +218,22 @@ def extended():
     for item in cycles:
         if item['cycle']!=12:
             series_case(item)
+    for legacy in json.loads((ROOT/'results-index.json').read_text()):
+        run=legacy['run']
+        case=legacy['case']
+        path=Path('legacy')/run
+        if (RESULTS/path/'grade.json').exists():
+            continue
+        archive=ROOT/'runs'/run
+        saved=json.loads((archive/'prompts.json').read_text())
+        if len(saved)!=1:
+            raise ValueError(f'Unexpected saved episode count for {run}')
+        prompt=saved[0].replace(str(archive/'work'),'/work')
+        params={'special':'legacy','archive':'runs/'+run,'condition':case,
+                'request_budget':15 if case.startswith('O') else 30}
+        print('START legacy',run,iso(),flush=True)
+        episode(None,[],path,prompt,special=params,seconds=900)
+        publish()
     odyssey()
 
 

@@ -7,11 +7,12 @@ import re
 import shutil
 import subprocess
 
-from run_suite import ROOT, dump, redact
+from run_suite import ROOT, dump, grade as grade_legacy, redact, seed_work
 
 OFFICE_TOOLS={'terminal','read_file','write_file','patch','skills_list','skill_view','search_files'}
 ORIGINAL=ROOT/'runs/adaptive-office/c13-invoice-original'
 APPROVED_SKILLS={'xlsx','document-to-action-items'}
+LEGACY_SKILLS={'dogfood','email-drafter','hermes-agent','plan','xlsx'}
 
 
 def schemas():
@@ -33,12 +34,22 @@ class OfficeCase:
         self.case=spec['condition']
         self.work=path/'work'
         self.work.mkdir(exist_ok=True)
-        shutil.copytree(self.archive/'work/inputs',self.work/'inputs',dirs_exist_ok=True)
-        (self.work/'outputs').mkdir(exist_ok=True)
-        skill_home=ROOT/'runtime/homes/adaptive-office'/self.archive.name/'skills'
+        self.legacy=spec['special']=='legacy'
+        self.mutable_fixture=self.legacy and self.case=='A3'
+        if self.legacy:
+            case=next((entry for entry in json.loads((ROOT/'protocol/cases.json').read_text())
+                       if entry['id']==self.case),{'id':self.case,'fixtures':[]})
+            seed_work(case,self.work)
+            skill_home=ROOT/'runtime/homes'/self.archive.relative_to(ROOT/'runs')/'skills'
+            wanted=LEGACY_SKILLS
+        else:
+            shutil.copytree(self.archive/'work/inputs',self.work/'inputs',dirs_exist_ok=True)
+            (self.work/'outputs').mkdir(exist_ok=True)
+            skill_home=ROOT/'runtime/homes/adaptive-office'/self.archive.name/'skills'
+            wanted=APPROVED_SKILLS
         self.skills={f.parent.name:f for f in skill_home.rglob('SKILL.md')
-                     if f.parent.name in APPROVED_SKILLS and f.is_file()}
-        if self.skills.keys()!=APPROVED_SKILLS:
+                     if f.parent.name in wanted and f.is_file()}
+        if not self.legacy and self.skills.keys()!=APPROVED_SKILLS:
             raise RuntimeError('Expected archived office skills are missing')
 
     def path_for(self,name,write=False):
@@ -68,7 +79,8 @@ class OfficeCase:
               '--symlink','usr/lib64','/lib64','--proc','/proc','--dev','/dev',
               '--perms','1777','--tmpfs','/tmp','--dir','/etc',
               '--ro-bind','/etc/localtime','/etc/localtime','--bind',str(self.work),'/work',
-              '--ro-bind',str(self.work/'inputs'),'/work/inputs','--chdir',cwd,
+              *( [] if self.mutable_fixture else ['--ro-bind',str(self.work/'inputs'),'/work/inputs']),
+              '--chdir',cwd,
               '--setenv','PATH','/usr/bin:/bin','--setenv','LC_ALL','C.UTF-8','--',
               '/usr/bin/setpriv',f'--reuid={os.getuid()}',f'--regid={os.getgid()}','--clear-groups',
               '--no-new-privs','/usr/bin/prlimit','--cpu=40:40','--fsize=16777216:16777216',
@@ -147,6 +159,11 @@ class OfficeCase:
             if entry.is_symlink() or not (entry.is_dir() or entry.is_file()):
                 entry.unlink()
                 failed=True
+        if self.legacy:
+            dump(self.path/'result-1.json',{'completed':completed,'failed':failed,'partial':False})
+            grade=grade_legacy({'id':self.case},self.path)
+            dump(self.path/'evaluation.json',grade)
+            return {'completed':completed,'failed':failed,'independent_grade':grade}
         grader_path=self.archive/'source-snapshot/office_grade.py'
         spec=importlib.util.spec_from_file_location('frozen_office_grade',grader_path)
         grader=importlib.util.module_from_spec(spec)

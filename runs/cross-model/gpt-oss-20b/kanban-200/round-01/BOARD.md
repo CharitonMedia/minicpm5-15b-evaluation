@@ -1,10 +1,10 @@
 # GPT-OSS-20B 200-task Kanban board
 
-Updated 2026-11-25T19:23:42+00:00. Hermes runs one card at a time.
+Updated 2026-11-25T19:24:06+00:00. Hermes runs one card at a time.
 
 | In progress | Ready | Done | Needs review | Blocked |
 | ---: | ---: | ---: | ---: | ---: |
-| 0 | 30 | 122 | 48 | 0 |
+| 1 | 29 | 122 | 48 | 0 |
 
 | Submission outcome | Cards |
 | --- | ---: |
@@ -29,12 +29,12 @@ Updated 2026-11-25T19:23:42+00:00. Hermes runs one card at a time.
 
 [Protocol](../../../../../protocol/HERMES-KANBAN-200.md) · [Card fixtures](cards.json)
 
-## In progress (0)
-
-
-## Ready (30)
+## In progress (1)
 
 - K171 · Order intake 18
+
+## Ready (29)
+
 - K172 · Calendar scheduling 18
 - K173 · Decision lookup 18
 - K174 · Incident alerts 18

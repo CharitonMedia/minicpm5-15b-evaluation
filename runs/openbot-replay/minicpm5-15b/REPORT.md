@@ -5,7 +5,7 @@ Private benchmark. Both runs use MiniCPM5-15B-A2.5B at ModelBest. OpenBot uses P
 | Workflow variant | OpenBot cases | Hermes cases | OpenBot stages so far | Hermes on same stages |
 |---|---:|---:|---:|---:|
 | workflow-original | 6/10 | 4/10 | 9/14 | 8/14 |
-| workflow-clarifications | Pending | 4/6 | 5/6 | 4/6 |
+| workflow-clarifications | 4/6 | 4/6 | 6/8 | 5/8 |
 | workflow-precise | Pending | 7/10 | Pending | Pending |
 | workflow-holdout | Pending | 1/2 | Pending | Pending |
 | workflow-submission-checks | Pending | 5/5 | Pending | Pending |

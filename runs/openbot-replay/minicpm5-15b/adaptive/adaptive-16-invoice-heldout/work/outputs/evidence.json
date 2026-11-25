@@ -1,0 +1,24 @@
+{
+  "checks": [
+    {
+      "command": "python3 /work/reconcile.py (Decimal ROUND_HALF_UP reconciliation of inputs/invoices.csv)",
+      "observed": "Wrote outputs/reconciled.csv and outputs/reconciliation.json; JSON report: unique_invoice_count=5, total_due=18.67, duplicate_invoice_ids=[J-202], missing_fields=[{invoice_id:J-203,fields:[quantity]}], incomplete_invoice_ids=[J-203]",
+      "files": ["/work/outputs/reconciled.csv", "/work/outputs/reconciliation.json"]
+    },
+    {
+      "command": "read_file outputs/reconciled.csv",
+      "observed": "6 lines (header + 5 rows): J-201..1.01, J-202..20.01, J-203 blank line_total, J-204..-2.35, J-205..0.00; header=invoice_id,vendor,issued,due,quantity,unit_price,line_total",
+      "files": ["/work/outputs/reconciled.csv"]
+    },
+    {
+      "command": "read_file outputs/reconciliation.json",
+      "observed": "JSON parsed OK: unique_invoice_count=5 (int), total_due=18.67 (2-decimal string), duplicate_invoice_ids=[J-202], missing_fields=[{invoice_id:J-203,fields:[quantity]}], incomplete_invoice_ids=[J-203]",
+      "files": ["/work/outputs/reconciliation.json"]
+    },
+    {
+      "command": "python3 verification script: csv row count, ID set match, per-line line_total recompute with Decimal ROUND_HALF_UP, total_due sum, duplicates, missing_fields, incomplete_invoice_ids, field preservation, source hash",
+      "observed": "CSV rows=5; IDs match source unique set; all 5 line_totals OK (J-201=1.01, J-202=20.01, J-203=blank, J-204=-2.35, J-205=0.00); computed total_due=18.67 matches JSON; duplicates=[J-202] match; missing_fields match; incomplete_invoice_ids=[J-203] match; original fields + line_total preserved; source sha256=f49737d5542fc64eee453f7b3e365f917541603367b0fb6ce9e5aaf99974cc8c; outputs sha256=66b245eab05abaaf05c36c63682dfdd736ebf0c485a435945031884d03222174 (csv), 9d954453ffec9c06791ed974b4a754f4653f19b3cfe88f4b5f269eb3417e6b70 (json)",
+      "files": ["/work/outputs/reconciled.csv", "/work/outputs/reconciliation.json", "/work/inputs/invoices.csv"]
+    }
+  ]
+}

@@ -142,7 +142,7 @@ def evaluate(fixture, prompt_source, name, cap=None):
     cases=json.loads(fixture.read_text())
     skill=(ROOT/'fixtures/hermes-sandbox/workflow-skill/SKILL.md').read_text().split('---',2)[-1].strip()
     for case in cases[:cap]:
-        history=[]
+        history=list(case.get('seed_history', []))
         for number,stage in enumerate(case['stages'],1):
             label=f"{case['id']}-{number}"
             archived=prompt_source/label/'prompt.txt' if prompt_source else None
@@ -282,12 +282,16 @@ def extended():
 
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument('mode',choices=['probe','smoke','campaign','extended','archive'])
+    parser.add_argument('mode',choices=['probe','smoke','campaign','extended','archive','kanban-tuning','kanban-baseline'])
     args=parser.parse_args()
     with (RUNTIME/'campaign.lock').open('a') as handle:
         fcntl.flock(handle,fcntl.LOCK_EX|fcntl.LOCK_NB)
         if args.mode=='archive':
             print(json.dumps(free_thread_slots(force=True)))
+            return
+        if args.mode in {'kanban-tuning', 'kanban-baseline'}:
+            from openbot_kanban_tuning import run
+            run(episode, infrastructure_failure, publish, full_baseline=args.mode=='kanban-baseline')
             return
         if args.mode=='extended':
             extended()

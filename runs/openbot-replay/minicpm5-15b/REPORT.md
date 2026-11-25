@@ -33,7 +33,7 @@ Private benchmark. Both runs use MiniCPM5-15B-A2.5B at ModelBest. OpenBot uses P
 | Group | OpenBot paired passes | Hermes on the same runs |
 |---|---:|---:|
 | office | Pending | Pending |
-| supervision | 2/2 | 1/2 |
+| supervision | 3/3 | 1/3 |
 
 ## Odyssey
 

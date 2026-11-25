@@ -1,49 +1,39 @@
 # GPT-OSS-20B 200-task Kanban board
 
-Updated 2026-11-25T18:44:27+00:00. Hermes runs one card at a time.
+Updated 2026-11-25T18:51:20+00:00. Hermes runs one card at a time.
 
 | In progress | Ready | Done | Needs review | Blocked |
 | ---: | ---: | ---: | ---: | ---: |
-| 1 | 119 | 56 | 24 | 0 |
+| 0 | 110 | 63 | 27 | 0 |
 
 | Submission outcome | Cards |
 | --- | ---: |
-| Passed on the first submission | 41 |
+| Passed on the first submission | 48 |
 | Passed after rejection feedback | 15 |
-| Accepted submission failed independent grading | 11 |
-| No accepted result | 13 |
+| Accepted submission failed independent grading | 13 |
+| No accepted result | 14 |
 | Runner error | 0 |
 
 | Task type | Done | Needs review | Remaining |
 | --- | ---: | ---: | ---: |
-| inbox | 8 | 0 | 12 |
-| orders | 1 | 7 | 12 |
-| calendar | 5 | 3 | 12 |
-| recall | 8 | 0 | 12 |
-| digest | 4 | 4 | 12 |
-| vendors | 8 | 0 | 12 |
-| reconcile | 8 | 0 | 12 |
-| cancel | 7 | 1 | 12 |
-| notes | 0 | 8 | 12 |
-| redelivery | 7 | 1 | 12 |
+| inbox | 9 | 0 | 11 |
+| orders | 1 | 8 | 11 |
+| calendar | 6 | 3 | 11 |
+| recall | 9 | 0 | 11 |
+| digest | 5 | 4 | 11 |
+| vendors | 9 | 0 | 11 |
+| reconcile | 8 | 1 | 11 |
+| cancel | 8 | 1 | 11 |
+| notes | 0 | 9 | 11 |
+| redelivery | 8 | 1 | 11 |
 
 [Protocol](../../../../../protocol/HERMES-KANBAN-200.md) · [Card fixtures](cards.json)
 
-## In progress (1)
+## In progress (0)
 
-- K081 · Incident alerts 09
 
-## Ready (119)
+## Ready (110)
 
-- K082 · Vendor comparison 09
-- K083 · Invoice reconciliation 09
-- K084 · Calendar cancellation 09
-- K085 · Decision filing 09
-- K086 · Duplicate order check 09
-- K087 · Inbox triage 09
-- K088 · Order intake 09
-- K089 · Calendar scheduling 09
-- K090 · Decision lookup 09
 - K091 · Calendar cancellation 10
 - K092 · Decision filing 10
 - K093 · Duplicate order check 10
@@ -155,7 +145,7 @@ Updated 2026-11-25T18:44:27+00:00. Hermes runs one card at a time.
 - K199 · Vendor comparison 20
 - K200 · Invoice reconciliation 20
 
-## Done (56)
+## Done (63)
 
 - [K001 · Inbox triage 01](batches/01-01/K001-1/grade.json) · 7.9 s
 - [K003 · Calendar scheduling 01](batches/01-01/K003-1/grade.json) · 20.5 s
@@ -213,8 +203,15 @@ Updated 2026-11-25T18:44:27+00:00. Hermes runs one card at a time.
 - [K076 · Invoice reconciliation 08](batches/08-01/K076-1/grade.json) · 33.2 s
 - [K077 · Calendar cancellation 08](batches/08-01/K077-1/grade.json) · 9.4 s
 - [K080 · Inbox triage 08](batches/08-01/K080-1/grade.json) · 8.9 s
+- [K081 · Incident alerts 09](batches/09-01/K081-1/grade.json) · 12.3 s
+- [K082 · Vendor comparison 09](batches/09-01/K082-1/grade.json) · 16.3 s
+- [K084 · Calendar cancellation 09](batches/09-01/K084-1/grade.json) · 5.8 s
+- [K086 · Duplicate order check 09](batches/09-01/K086-1/grade.json) · 8.2 s
+- [K087 · Inbox triage 09](batches/09-01/K087-1/grade.json) · 4.3 s
+- [K089 · Calendar scheduling 09](batches/09-01/K089-1/grade.json) · 34.9 s
+- [K090 · Decision lookup 09](batches/09-01/K090-1/grade.json) · 6.5 s
 
-## Needs review (24)
+## Needs review (27)
 
 - [K002 · Order intake 01](batches/01-01/K002-1/grade.json) · 23.2 s · created_ids, blocked, exact_result_fields
 - [K009 · Decision filing 01](batches/01-01/K009-1/grade.json) · 45.8 s · no_rejected_mutations
@@ -240,6 +237,9 @@ Updated 2026-11-25T18:44:27+00:00. Hermes runs one card at a time.
 - [K074 · Incident alerts 08](batches/08-01/K074-1/grade.json) · 313.0 s · alerted_ids, exact_result_fields, agent_completed
 - [K078 · Decision filing 08](batches/08-01/K078-1/grade.json) · 40.5 s · saved_ids, exact_result_fields, no_rejected_mutations, agent_completed
 - [K079 · Duplicate order check 08](batches/08-01/K079-1/grade.json) · 6.8 s · existing_ids
+- [K083 · Invoice reconciliation 09](batches/09-01/K083-1/grade.json) · 75.7 s · agent_completed
+- [K085 · Decision filing 09](batches/09-01/K085-1/grade.json) · 236.6 s · saved_ids, exact_result_fields, agent_completed
+- [K088 · Order intake 09](batches/09-01/K088-1/grade.json) · 13.1 s · mock_actions, no_rejected_mutations
 
 ## Blocked (0)
 

@@ -1,48 +1,39 @@
 # GPT-OSS-20B 200-task Kanban board
 
-Updated 2026-11-25T18:20:56+00:00. Hermes runs one card at a time.
+Updated 2026-11-25T18:30:49+00:00. Hermes runs one card at a time.
 
 | In progress | Ready | Done | Needs review | Blocked |
 | ---: | ---: | ---: | ---: | ---: |
-| 1 | 148 | 36 | 15 | 0 |
+| 0 | 140 | 42 | 18 | 0 |
 
 | Submission outcome | Cards |
 | --- | ---: |
-| Passed on the first submission | 28 |
-| Passed after rejection feedback | 8 |
-| Accepted submission failed independent grading | 7 |
-| No accepted result | 8 |
+| Passed on the first submission | 32 |
+| Passed after rejection feedback | 10 |
+| Accepted submission failed independent grading | 8 |
+| No accepted result | 10 |
 | Runner error | 0 |
 
 | Task type | Done | Needs review | Remaining |
 | --- | ---: | ---: | ---: |
-| inbox | 5 | 0 | 15 |
-| orders | 0 | 5 | 15 |
-| calendar | 3 | 2 | 15 |
-| recall | 5 | 0 | 15 |
-| digest | 3 | 2 | 15 |
+| inbox | 6 | 0 | 14 |
+| orders | 0 | 6 | 14 |
+| calendar | 4 | 2 | 14 |
+| recall | 6 | 0 | 14 |
+| digest | 3 | 3 | 14 |
 | vendors | 6 | 0 | 14 |
-| reconcile | 5 | 0 | 15 |
-| cancel | 4 | 1 | 15 |
-| notes | 0 | 5 | 15 |
-| redelivery | 5 | 0 | 15 |
+| reconcile | 6 | 0 | 14 |
+| cancel | 5 | 1 | 14 |
+| notes | 0 | 6 | 14 |
+| redelivery | 6 | 0 | 14 |
 
 [Protocol](../../../../../protocol/HERMES-KANBAN-200.md) · [Card fixtures](cards.json)
 
-## In progress (1)
+## In progress (0)
 
-- K052 · Invoice reconciliation 06
 
-## Ready (148)
+## Ready (140)
 
-- K053 · Calendar cancellation 06
-- K054 · Decision filing 06
-- K055 · Duplicate order check 06
-- K056 · Inbox triage 06
-- K057 · Order intake 06
-- K058 · Calendar scheduling 06
-- K059 · Decision lookup 06
-- K060 · Incident alerts 06
 - K061 · Decision filing 07
 - K062 · Duplicate order check 07
 - K063 · Inbox triage 07
@@ -184,7 +175,7 @@ Updated 2026-11-25T18:20:56+00:00. Hermes runs one card at a time.
 - K199 · Vendor comparison 20
 - K200 · Invoice reconciliation 20
 
-## Done (36)
+## Done (42)
 
 - [K001 · Inbox triage 01](batches/01-01/K001-1/grade.json) · 7.9 s
 - [K003 · Calendar scheduling 01](batches/01-01/K003-1/grade.json) · 20.5 s
@@ -222,8 +213,14 @@ Updated 2026-11-25T18:20:56+00:00. Hermes runs one card at a time.
 - [K048 · Duplicate order check 05](batches/05-01/K048-1/grade.json) · 5.9 s
 - [K049 · Inbox triage 05](batches/05-01/K049-1/grade.json) · 4.7 s
 - [K051 · Vendor comparison 06](batches/06-01/K051-1/grade.json) · 10.0 s
+- [K052 · Invoice reconciliation 06](batches/06-01/K052-1/grade.json) · 38.3 s
+- [K053 · Calendar cancellation 06](batches/06-01/K053-1/grade.json) · 13.6 s
+- [K055 · Duplicate order check 06](batches/06-01/K055-1/grade.json) · 7.0 s
+- [K056 · Inbox triage 06](batches/06-01/K056-1/grade.json) · 8.8 s
+- [K058 · Calendar scheduling 06](batches/06-01/K058-1/grade.json) · 115.6 s
+- [K059 · Decision lookup 06](batches/06-01/K059-1/grade.json) · 6.3 s
 
-## Needs review (15)
+## Needs review (18)
 
 - [K002 · Order intake 01](batches/01-01/K002-1/grade.json) · 23.2 s · created_ids, blocked, exact_result_fields
 - [K009 · Decision filing 01](batches/01-01/K009-1/grade.json) · 45.8 s · no_rejected_mutations
@@ -240,6 +237,9 @@ Updated 2026-11-25T18:20:56+00:00. Hermes runs one card at a time.
 - [K041 · Calendar scheduling 05](batches/05-01/K041-1/grade.json) · 3.5 s · start_utc, end_utc, exact_result_fields, source_reads
 - [K047 · Decision filing 05](batches/05-01/K047-1/grade.json) · 44.1 s · saved_ids, exact_result_fields, no_rejected_mutations, agent_completed
 - [K050 · Order intake 05](batches/05-01/K050-1/grade.json) · 84.7 s · created_ids, blocked, exact_result_fields, agent_completed
+- [K054 · Decision filing 06](batches/06-01/K054-1/grade.json) · 78.3 s · mock_actions, no_rejected_mutations
+- [K057 · Order intake 06](batches/06-01/K057-1/grade.json) · 307.0 s · created_ids, blocked, exact_result_fields, mock_actions, agent_completed
+- [K060 · Incident alerts 06](batches/06-01/K060-1/grade.json) · 17.3 s · alerted_ids, exact_result_fields
 
 ## Blocked (0)
 

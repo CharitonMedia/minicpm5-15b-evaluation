@@ -90,6 +90,18 @@ def episode(stage, history, path, prompt, dry=False, phase=None, special=None, s
     return outcome
 
 
+def infrastructure_failure(folder):
+    failure=folder/'runner-error.json'
+    if failure.is_file():
+        return True
+    result=folder/'task-result.json'
+    if not result.is_file():
+        return False
+    error=str(json.loads(result.read_text()).get('error') or '')
+    return any(mark in error for mark in ('fixture_service_error','OpenBot did not expose',
+                'OpenBot did not send','401:', '402:','502:','503:'))
+
+
 def evaluate(fixture, prompt_source, name, cap=None):
     rows=[]
     out=RESULTS/name
@@ -109,6 +121,12 @@ def evaluate(fixture, prompt_source, name, cap=None):
             else:
                 prompt=RULES+'\n\n'+stage['task']
             previous=out/label/'grade.json'
+            if previous.exists() and infrastructure_failure(previous.parent):
+                location=out/'infrastructure-attempts'
+                location.mkdir(exist_ok=True)
+                used=len(list(location.glob(label+'-*')))
+                if used<3:
+                    previous.parent.rename(location/(label+f'-{used+1}'))
             if previous.exists():
                 outcome=json.loads(previous.read_text())
             else:

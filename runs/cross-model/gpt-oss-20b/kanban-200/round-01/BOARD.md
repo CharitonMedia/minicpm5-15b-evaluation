@@ -1,15 +1,15 @@
 # GPT-OSS-20B 200-task Kanban board
 
-Updated 2026-11-25T19:22:09+00:00. Hermes runs one card at a time.
+Updated 2026-11-25T19:23:22+00:00. Hermes runs one card at a time.
 
 | In progress | Ready | Done | Needs review | Blocked |
 | ---: | ---: | ---: | ---: | ---: |
-| 1 | 33 | 118 | 48 | 0 |
+| 1 | 30 | 121 | 48 | 0 |
 
 | Submission outcome | Cards |
 | --- | ---: |
-| Passed on the first submission | 92 |
-| Passed after rejection feedback | 26 |
+| Passed on the first submission | 94 |
+| Passed after rejection feedback | 27 |
 | Accepted submission failed independent grading | 21 |
 | No accepted result | 27 |
 | Runner error | 0 |
@@ -20,9 +20,9 @@ Updated 2026-11-25T19:22:09+00:00. Hermes runs one card at a time.
 | orders | 3 | 14 | 3 |
 | calendar | 10 | 7 | 3 |
 | recall | 17 | 0 | 3 |
-| digest | 12 | 4 | 4 |
-| vendors | 16 | 0 | 4 |
-| reconcile | 13 | 3 | 4 |
+| digest | 13 | 4 | 3 |
+| vendors | 17 | 0 | 3 |
+| reconcile | 14 | 3 | 3 |
 | cancel | 14 | 2 | 4 |
 | notes | 0 | 17 | 3 |
 | redelivery | 16 | 1 | 3 |
@@ -31,13 +31,10 @@ Updated 2026-11-25T19:22:09+00:00. Hermes runs one card at a time.
 
 ## In progress (1)
 
-- K167 · Incident alerts 17
-
-## Ready (33)
-
-- K168 · Vendor comparison 17
-- K169 · Invoice reconciliation 17
 - K170 · Calendar cancellation 17
+
+## Ready (30)
+
 - K171 · Order intake 18
 - K172 · Calendar scheduling 18
 - K173 · Decision lookup 18
@@ -69,7 +66,7 @@ Updated 2026-11-25T19:22:09+00:00. Hermes runs one card at a time.
 - K199 · Vendor comparison 20
 - K200 · Invoice reconciliation 20
 
-## Done (118)
+## Done (121)
 
 - [K001 · Inbox triage 01](batches/01-01/K001-1/grade.json) · 7.9 s
 - [K003 · Calendar scheduling 01](batches/01-01/K003-1/grade.json) · 20.5 s
@@ -189,6 +186,9 @@ Updated 2026-11-25T19:22:09+00:00. Hermes runs one card at a time.
 - [K163 · Inbox triage 17](batches/17-01/K163-1/grade.json) · 11.1 s
 - [K165 · Calendar scheduling 17](batches/17-01/K165-1/grade.json) · 46.6 s
 - [K166 · Decision lookup 17](batches/17-01/K166-1/grade.json) · 8.9 s
+- [K167 · Incident alerts 17](batches/17-01/K167-1/grade.json) · 19.9 s
+- [K168 · Vendor comparison 17](batches/17-01/K168-1/grade.json) · 17.2 s
+- [K169 · Invoice reconciliation 17](batches/17-01/K169-1/grade.json) · 34.6 s
 
 ## Needs review (48)
 

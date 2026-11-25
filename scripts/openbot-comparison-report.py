@@ -17,6 +17,17 @@ def grades(in_dir):
     return {path.parent.name:read(path,{}) for path in in_dir.glob('*/grade.json')}
 
 
+def scored(folder,grade):
+    if not grade.get('provider_requests') or (folder/'infrastructure-error.json').is_file():
+        return False
+    result=read(folder/'task-result.json',{})
+    error=str(result.get('error') or '')
+    if any(x in error for x in ('fixture_service_error','OpenBot did not expose','OpenBot did not send','401:', '402:')):
+        return False
+    trace=folder/'api-transcript.jsonl'
+    return trace.is_file() and any(json.loads(line).get('http_status')==200 for line in trace.open())
+
+
 def change_report():
     lines=['# MiniCPM 15B through OpenBot and Hermes', '',
            'Private benchmark. Both runs use MiniCPM5-15B-A2.5B at ModelBest. OpenBot uses Pi; see [methodology](METHODS.md).','',
@@ -32,7 +43,7 @@ def change_report():
         new=grades(replay)
         valid=[]
         for key,replayed in new.items():
-            if key not in archived or not replayed.get('provider_requests') or (replay/key/'infrastructure-error.json').exists():
+            if key not in archived or not scored(replay/key,replayed):
                 continue
             if (base/key/'prompt.txt').read_bytes()!=(replay/key/'prompt.txt').read_bytes():
                 continue
@@ -57,9 +68,7 @@ def change_report():
     board=grades(OUT/'kanban-200')
     outcomes=[]
     for card in baseline:
-        if (row:=board.get(card['id']+'-1')) and row.get('provider_requests') and not (
-            OUT/'kanban-200'/(card['id']+'-1')/'infrastructure-error.json'
-        ).exists():
+        if (row:=board.get(card['id']+'-1')) and scored(OUT/'kanban-200'/(card['id']+'-1'),row):
             outcomes.append({'id':card['id'],'kind':card['kind'],'openbot_pass':row['pass'],
                              'hermes_pass':card['lane']=='Done',
                              'openbot_outcome':(row.get('submission_check') or {}).get('status')})

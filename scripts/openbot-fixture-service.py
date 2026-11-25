@@ -81,7 +81,7 @@ class Benchmark:
         self.path = None
         self.requests = 0
         self.dry = False
-        self.warmed = False
+        self.discovery_rounds = 0
         self.dry_fixture = False
         self.linked = False
         self.special = None
@@ -109,7 +109,7 @@ class Benchmark:
         else:
             self.broker = Broker(spec['stage'], spec['history'], path/'tool-ledger.jsonl')
         self.requests = 0
-        self.warmed = False
+        self.discovery_rounds = 0
         self.dry_fixture = False
 
     def permitted(self):
@@ -300,9 +300,13 @@ class Handler(BaseHTTPRequestHandler):
                 name = canonical(actual)
                 if name in permitted:
                     aliases[name] = actual
-            if aliases.keys() != permitted and 'tool_search' in offered and not state.warmed:
-                state.warmed=True
-                return self.inject_tool('tool_search',{'query':PI_SERVER,'limit':len(ALL_SCHEMAS)},DISCOVERY_ID,body.get('stream'))
+            if aliases.keys()!=permitted and 'tool_search' in offered and state.discovery_rounds<=len(permitted):
+                missing=sorted(permitted-aliases.keys())
+                query=(PI_SERVER if state.discovery_rounds==0 else
+                       f'mcp__{PI_SERVER}__{missing[(state.discovery_rounds-1)%len(missing)]}')
+                state.discovery_rounds+=1
+                return self.inject_tool('tool_search',{'query':query,'limit':len(ALL_SCHEMAS)},
+                                        f'{DISCOVERY_ID}_{state.discovery_rounds}',body.get('stream'))
             if state.dry:
                 (RUNTIME/'dry-request.json').write_text(json.dumps(body,indent=2))
                 if not state.dry_fixture and 'read_record' in aliases:
@@ -334,9 +338,9 @@ class Handler(BaseHTTPRequestHandler):
                 if not original_user_seen and prompt in message_text(message):
                     original_user_seen=True
                     wire['messages'].append({'role':'user','content':prompt})
-            elif role=='assistant' and any(c.get('id')==DISCOVERY_ID for c in message.get('tool_calls') or []):
+            elif role=='assistant' and any(str(c.get('id','')).startswith(DISCOVERY_ID) for c in message.get('tool_calls') or []):
                 continue
-            elif role=='tool' and message.get('tool_call_id')==DISCOVERY_ID:
+            elif role=='tool' and str(message.get('tool_call_id','')).startswith(DISCOVERY_ID):
                 continue
             elif role in ('assistant','tool'):
                 wire['messages'].append(message)

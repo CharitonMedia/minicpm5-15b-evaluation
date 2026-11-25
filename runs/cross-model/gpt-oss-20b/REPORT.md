@@ -2,7 +2,7 @@
 
 Private preview research.
 
-Runner finished 32 of 35 jobs. 2 returned process errors. Current job is linked-kanban-clarified.
+Runner finished 32 of 35 jobs. 1 returned process errors. Current job is odyssey-repair.
 
 The comparison uses the archived task variants and original rubrics. The local checkpoint is MXFP4 and runs on the LawLab RTX 3090. Hosted MiniCPM settings are provider-controlled. The adapter makes the original JSON Schema default explicit for local inference. Its failed calibration runs are outside the scored replay.
 
@@ -86,6 +86,7 @@ Outcomes are paired by card ID. Each arrow compares MiniCPM to GPT-OSS.
 | adaptive-19-minutes-heldout | objective data | True | True |
 | adaptive-20-organize | objective data | True | False |
 | linked-kanban-original | passed | 1 | 1 |
+| linked-kanban-clarified | passed | 3 | 2 |
 
 | Calibrated supervision run | Expected receipt (repairs) | Observed receipt (repairs) | Rejected operations |
 |---|---|---|---|
@@ -118,5 +119,4 @@ Per-case outcomes and failure checks appear in [comparison.json](comparison.json
 
 ## Runner errors
 
-- linked-kanban-clarified exited with status 1. [Log](campaign-logs/linked-kanban-clarified.log)
 - odyssey-repair exited with status 1. [Log](campaign-logs/odyssey-repair.log)

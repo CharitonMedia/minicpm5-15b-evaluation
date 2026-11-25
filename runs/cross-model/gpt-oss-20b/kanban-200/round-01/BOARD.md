@@ -1,15 +1,15 @@
 # GPT-OSS-20B 200-task Kanban board
 
-Updated 2026-11-25T19:28:00+00:00. Hermes runs one card at a time.
+Updated 2026-11-25T19:29:45+00:00. Hermes runs one card at a time.
 
 | In progress | Ready | Done | Needs review | Blocked |
 | ---: | ---: | ---: | ---: | ---: |
-| 1 | 19 | 129 | 51 | 0 |
+| 1 | 14 | 134 | 51 | 0 |
 
 | Submission outcome | Cards |
 | --- | ---: |
-| Passed on the first submission | 101 |
-| Passed after rejection feedback | 28 |
+| Passed on the first submission | 105 |
+| Passed after rejection feedback | 29 |
 | Accepted submission failed independent grading | 23 |
 | No accepted result | 28 |
 | Runner error | 0 |
@@ -20,26 +20,21 @@ Updated 2026-11-25T19:28:00+00:00. Hermes runs one card at a time.
 | orders | 3 | 15 | 2 |
 | calendar | 10 | 8 | 2 |
 | recall | 18 | 0 | 2 |
-| digest | 14 | 4 | 2 |
-| vendors | 18 | 0 | 2 |
-| reconcile | 15 | 3 | 2 |
-| cancel | 16 | 2 | 2 |
-| notes | 0 | 18 | 2 |
+| digest | 15 | 4 | 1 |
+| vendors | 19 | 0 | 1 |
+| reconcile | 16 | 3 | 1 |
+| cancel | 17 | 2 | 1 |
+| notes | 1 | 18 | 1 |
 | redelivery | 17 | 1 | 2 |
 
 [Protocol](../../../../../protocol/HERMES-KANBAN-200.md) · [Card fixtures](cards.json)
 
 ## In progress (1)
 
-- K181 · Incident alerts 19
-
-## Ready (19)
-
-- K182 · Vendor comparison 19
-- K183 · Invoice reconciliation 19
-- K184 · Calendar cancellation 19
-- K185 · Decision filing 19
 - K186 · Duplicate order check 19
+
+## Ready (14)
+
 - K187 · Inbox triage 19
 - K188 · Order intake 19
 - K189 · Calendar scheduling 19
@@ -55,7 +50,7 @@ Updated 2026-11-25T19:28:00+00:00. Hermes runs one card at a time.
 - K199 · Vendor comparison 20
 - K200 · Invoice reconciliation 20
 
-## Done (129)
+## Done (134)
 
 - [K001 · Inbox triage 01](batches/01-01/K001-1/grade.json) · 7.9 s
 - [K003 · Calendar scheduling 01](batches/01-01/K003-1/grade.json) · 20.5 s
@@ -186,6 +181,11 @@ Updated 2026-11-25T19:28:00+00:00. Hermes runs one card at a time.
 - [K177 · Calendar cancellation 18](batches/18-01/K177-1/grade.json) · 6.6 s
 - [K179 · Duplicate order check 18](batches/18-01/K179-1/grade.json) · 10.5 s
 - [K180 · Inbox triage 18](batches/18-01/K180-1/grade.json) · 5.2 s
+- [K181 · Incident alerts 19](batches/19-01/K181-1/grade.json) · 23.8 s
+- [K182 · Vendor comparison 19](batches/19-01/K182-1/grade.json) · 11.8 s
+- [K183 · Invoice reconciliation 19](batches/19-01/K183-1/grade.json) · 46.1 s
+- [K184 · Calendar cancellation 19](batches/19-01/K184-1/grade.json) · 5.8 s
+- [K185 · Decision filing 19](batches/19-01/K185-1/grade.json) · 16.1 s
 
 ## Needs review (51)
 

@@ -81,6 +81,12 @@ def episode(stage, history, path, prompt, dry=False, phase=None, special=None, s
         record(out/'task.json',task)
         result=wait_turn({'agentId':task['agentId'],'taskId':task['taskId']},seconds)
         record(out/'task-result.json',result)
+        if result.get('state')=='idle':
+            try:
+                desktop("p=>window.openbot.agent.closeTask(p,'local')",
+                        {'agentId':task['agentId'],'taskId':task['taskId']})
+            except RuntimeError as error:
+                record(out/'archive-warning.json',{'error':str(error)})
     except Exception as error:
         record(out/'runner-error.json',{'error':str(error)})
         raise

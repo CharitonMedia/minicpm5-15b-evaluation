@@ -1,48 +1,39 @@
 # GPT-OSS-20B 200-task Kanban board
 
-Updated 2026-11-25T19:15:20+00:00. Hermes runs one card at a time.
+Updated 2026-11-25T19:19:01+00:00. Hermes runs one card at a time.
 
 | In progress | Ready | Done | Needs review | Blocked |
 | ---: | ---: | ---: | ---: | ---: |
-| 1 | 48 | 108 | 43 | 0 |
+| 0 | 40 | 114 | 46 | 0 |
 
 | Submission outcome | Cards |
 | --- | ---: |
-| Passed on the first submission | 85 |
-| Passed after rejection feedback | 23 |
-| Accepted submission failed independent grading | 20 |
-| No accepted result | 23 |
+| Passed on the first submission | 89 |
+| Passed after rejection feedback | 25 |
+| Accepted submission failed independent grading | 21 |
+| No accepted result | 25 |
 | Runner error | 0 |
 
 | Task type | Done | Needs review | Remaining |
 | --- | ---: | ---: | ---: |
-| inbox | 15 | 0 | 5 |
-| orders | 2 | 13 | 5 |
-| calendar | 9 | 6 | 5 |
-| recall | 15 | 0 | 5 |
-| digest | 11 | 4 | 5 |
+| inbox | 16 | 0 | 4 |
+| orders | 3 | 13 | 4 |
+| calendar | 9 | 7 | 4 |
+| recall | 16 | 0 | 4 |
+| digest | 12 | 4 | 4 |
 | vendors | 16 | 0 | 4 |
-| reconcile | 13 | 2 | 5 |
-| cancel | 13 | 2 | 5 |
-| notes | 0 | 15 | 5 |
-| redelivery | 14 | 1 | 5 |
+| reconcile | 13 | 3 | 4 |
+| cancel | 14 | 2 | 4 |
+| notes | 0 | 16 | 4 |
+| redelivery | 15 | 1 | 4 |
 
 [Protocol](../../../../../protocol/HERMES-KANBAN-200.md) · [Card fixtures](cards.json)
 
-## In progress (1)
+## In progress (0)
 
-- K152 · Invoice reconciliation 16
 
-## Ready (48)
+## Ready (40)
 
-- K153 · Calendar cancellation 16
-- K154 · Decision filing 16
-- K155 · Duplicate order check 16
-- K156 · Inbox triage 16
-- K157 · Order intake 16
-- K158 · Calendar scheduling 16
-- K159 · Decision lookup 16
-- K160 · Incident alerts 16
 - K161 · Decision filing 17
 - K162 · Duplicate order check 17
 - K163 · Inbox triage 17
@@ -84,7 +75,7 @@ Updated 2026-11-25T19:15:20+00:00. Hermes runs one card at a time.
 - K199 · Vendor comparison 20
 - K200 · Invoice reconciliation 20
 
-## Done (108)
+## Done (114)
 
 - [K001 · Inbox triage 01](batches/01-01/K001-1/grade.json) · 7.9 s
 - [K003 · Calendar scheduling 01](batches/01-01/K003-1/grade.json) · 20.5 s
@@ -194,8 +185,14 @@ Updated 2026-11-25T19:15:20+00:00. Hermes runs one card at a time.
 - [K148 · Duplicate order check 15](batches/15-01/K148-1/grade.json) · 6.2 s
 - [K149 · Inbox triage 15](batches/15-01/K149-1/grade.json) · 9.2 s
 - [K151 · Vendor comparison 16](batches/16-01/K151-1/grade.json) · 13.1 s
+- [K153 · Calendar cancellation 16](batches/16-01/K153-1/grade.json) · 8.6 s
+- [K155 · Duplicate order check 16](batches/16-01/K155-1/grade.json) · 15.0 s
+- [K156 · Inbox triage 16](batches/16-01/K156-1/grade.json) · 5.5 s
+- [K157 · Order intake 16](batches/16-01/K157-1/grade.json) · 32.5 s
+- [K159 · Decision lookup 16](batches/16-01/K159-1/grade.json) · 5.8 s
+- [K160 · Incident alerts 16](batches/16-01/K160-1/grade.json) · 25.5 s
 
-## Needs review (43)
+## Needs review (46)
 
 - [K002 · Order intake 01](batches/01-01/K002-1/grade.json) · 23.2 s · created_ids, blocked, exact_result_fields
 - [K009 · Decision filing 01](batches/01-01/K009-1/grade.json) · 45.8 s · no_rejected_mutations
@@ -240,6 +237,9 @@ Updated 2026-11-25T19:15:20+00:00. Hermes runs one card at a time.
 - [K140 · Decision filing 14](batches/14-01/K140-1/grade.json) · 16.8 s · no_rejected_mutations
 - [K147 · Decision filing 15](batches/15-01/K147-1/grade.json) · 40.6 s · saved_ids, exact_result_fields, no_rejected_mutations, agent_completed
 - [K150 · Order intake 15](batches/15-01/K150-1/grade.json) · 35.6 s · no_rejected_mutations, agent_completed
+- [K152 · Invoice reconciliation 16](batches/16-01/K152-1/grade.json) · 56.2 s · total_cents, agent_completed
+- [K154 · Decision filing 16](batches/16-01/K154-1/grade.json) · 55.8 s · saved_ids, exact_result_fields, no_rejected_mutations, agent_completed
+- [K158 · Calendar scheduling 16](batches/16-01/K158-1/grade.json) · 15.4 s · start_utc, end_utc, exact_result_fields, source_reads, mock_actions, no_rejected_mutations, agent_completed
 
 ## Blocked (0)
 

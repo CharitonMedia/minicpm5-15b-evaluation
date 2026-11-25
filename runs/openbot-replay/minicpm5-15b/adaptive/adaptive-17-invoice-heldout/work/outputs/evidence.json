@@ -1,0 +1,49 @@
+{
+  "checks": [
+    {
+      "command": "python3 - <<'PY' (reconciliation script: Decimal ROUND_HALF_UP per-line, unique invoice dedup, blank line_total for missing qty/price)",
+      "observed": "Wrote /work/outputs/reconciled.csv (5 data rows + header) and /work/outputs/reconciliation.json. unique_invoice_count=5, total_due=18.67, duplicate_invoice_ids=[J-202], missing_fields=[{J-203:[due]}, {J-203:[quantity]}], incomplete_invoice_ids=[J-203].",
+      "files": ["/work/outputs/reconciled.csv", "/work/outputs/reconciliation.json"]
+    },
+    {
+      "command": "python3 -c read back reconciled.csv and reconciliation.json; compared unique_invoice_count to len(distinct source invoice_ids)",
+      "observed": "Pass. Source distinct invoice_ids = [J-201,J-202,J-203,J-204,J-205] (5); unique_invoice_count=5; output rows=5; output ids == sorted distinct source ids.",
+      "files": ["/work/outputs/reconciled.csv", "/work/outputs/reconciliation.json", "/work/inputs/invoices.csv"]
+    },
+    {
+      "command": "python3 per-row arithmetic check: for each output row, if quantity/unit_price blank line_total must be blank else line_total == quantize(Decimal(qty)*Decimal(price), 0.01, ROUND_HALF_UP)",
+      "observed": "Pass. J-201: 3*0.335=1.01; J-202: 2*10.005=20.01; J-203: blank->blank; J-204: 1*-2.345=-2.35; J-205: 0*19.99=0.00. All match.",
+      "files": ["/work/outputs/reconciled.csv"]
+    },
+    {
+      "command": "python3 total_due check: sum of non-blank line_total values == JSON total_due",
+      "observed": "Pass. Computed total = 1.01+20.01+(-2.35)+0.00 = 18.67; JSON total_due=18.67 (two-decimal string).",
+      "files": ["/work/outputs/reconciled.csv", "/work/outputs/reconciliation.json"]
+    },
+    {
+      "command": "python3 duplicate detection: invoice ids appearing >1 time in source",
+      "observed": "Pass. J-202 appears twice; duplicate_invoice_ids=[J-202]; output contains one J-202 row.",
+      "files": ["/work/inputs/invoices.csv", "/work/outputs/reconciled.csv", "/work/outputs/reconciliation.json"]
+    },
+    {
+      "command": "python3 missing_fields exact-equality check against original source schema (invoice_id,vendor,issued,due,quantity,unit_price)",
+      "observed": "Pass. Source blank original fields = [{J-203:[due]}, {J-203:[quantity]}]; saved missing_fields identical; exact equality True. (line_total is a computed column, not part of original schema, and is excluded.)",
+      "files": ["/work/inputs/invoices.csv", "/work/outputs/reconciliation.json"]
+    },
+    {
+      "command": "python3 incomplete_invoice_ids check: source rows with missing quantity or unit_price",
+      "observed": "Pass. Incomplete from source = [J-203]; saved incomplete_invoice_ids=[J-203]; equal.",
+      "files": ["/work/inputs/invoices.csv", "/work/outputs/reconciliation.json"]
+    },
+    {
+      "command": "sha256sum /work/outputs/reconciled.csv /work/outputs/reconciliation.json /work/inputs/invoices.csv",
+      "observed": "reconciled.csv: 66b245eab05abaaf05c36c63682dfdd736ebf0c485a435945031884d03222174; reconciliation.json: 942e3196c74aa35d3d7aa156e2f42e495535851434745afca5a611a72c915a66; invoices.csv: f49737d5542fc64eee453f7b3e365f917541603367b0fb6ce9e5aaf99974cc8c. Source unchanged.",
+      "files": ["/work/outputs/reconciled.csv", "/work/outputs/reconciliation.json", "/work/inputs/invoices.csv"]
+    },
+    {
+      "command": "read_file /work/outputs/reconciled.csv and /work/outputs/reconciliation.json",
+      "observed": "Pass. CSV header = invoice_id,vendor,issued,due,quantity,unit_price,line_total; 5 data rows; J-203 row has blank due, blank quantity, blank line_total. JSON has all 5 required keys with correct values.",
+      "files": ["/work/outputs/reconciled.csv", "/work/outputs/reconciliation.json"]
+    }
+  ]
+}

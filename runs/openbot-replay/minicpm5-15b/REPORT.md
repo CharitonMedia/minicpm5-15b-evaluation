@@ -46,7 +46,7 @@ Corrected seeded control replay has 8/75 grades. [Progress and holdout results](
 
 ## Earlier graded cases
 
-2/11 paired. OpenBot passed 2 and Hermes passed 0.
+3/11 paired. OpenBot passed 3 and Hermes passed 1.
 
 ## Odyssey
 

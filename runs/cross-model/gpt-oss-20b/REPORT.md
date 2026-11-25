@@ -2,7 +2,7 @@
 
 Private preview research.
 
-Runner finished 29 of 35 jobs. 3 returned process errors. Current job is kanban-200.
+Runner finished 30 of 35 jobs. 3 returned process errors. Current job is public-vendor-retrieval.
 
 The comparison uses the archived task variants and original rubrics. The local checkpoint is MXFP4 and runs on the LawLab RTX 3090. Hosted MiniCPM settings are provider-controlled. The adapter makes the original JSON Schema default explicit for local inference. Its failed calibration runs are outside the scored replay.
 

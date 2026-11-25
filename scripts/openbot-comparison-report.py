@@ -62,8 +62,13 @@ def change_report():
         ('linked-kanban-clarified','linked-kanban-clarified-20261125T144220Z'),
     ):
         original=read(ROOT/'runs/live-research'/stamp/'summary.json',{})
-        replay=read(OUT/name/'summary.json',{})
-        p=f"{replay['passed']}/{replay['total']}" if replay else 'Pending'
+        path=OUT/name
+        limited=any('Benchmark waited 240 seconds' in file.read_text()
+                    for file in path.glob('phase-*/task-result.json'))
+        if limited:
+            path=OUT/(name+'-matched-time')
+        replay=read(path/'summary.json',{})
+        p=f"{replay['passed']}/{replay['total']}" if replay else ('Matched timeout replay queued' if limited else 'Pending')
         lines.append(f"| {name} | {p} | {original['passed']}/{original['total']} |")
     baseline=read(ROOT/'runs/kanban-200/round-01/board.json',{})['cards']
     board=grades(OUT/'kanban-200')

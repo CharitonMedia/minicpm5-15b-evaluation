@@ -221,6 +221,16 @@ def odyssey():
 
 
 def extended():
+    for label,stamp in (
+        ('linked-kanban-original','linked-kanban-20261125T143417Z'),
+        ('linked-kanban-clarified','linked-kanban-clarified-20261125T144220Z'),
+    ):
+        prior=RESULTS/label
+        limited=any('Benchmark waited 240 seconds' in file.read_text()
+                    for file in prior.glob('phase-*/task-result.json'))
+        if limited:
+            linked_replay(label+'-matched-time',stamp)
+            publish()
     cycles=json.loads((ROOT/'protocol/adaptive-20261124/cycles.json').read_text())
     for item in cycles:
         if item['cycle']!=12:

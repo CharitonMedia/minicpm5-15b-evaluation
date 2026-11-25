@@ -17,6 +17,8 @@ from hermes_sandbox_worker import Broker, MODEL, grade
 # The original worker uses this module name when mounted inside Hermes.
 sys.modules.setdefault("base_worker", hermes_sandbox_worker)
 from linked_kanban_worker import Board
+from openbot_office_broker import OFFICE, OfficeCase
+from openbot_special_brokers import ODYSSEY, SUPERVISION, RepairCase, Supervision, TextOnly
 from run_hermes_sandbox import NoRedirect
 from run_suite import KEY, ROOT, dump, iso, redact
 
@@ -47,7 +49,7 @@ LINKED = {
     item['function']['name']: item['function']
     for item in json.loads(LINKED_ARCHIVE.read_text())
 }
-ALL_SCHEMAS = {**SCHEMAS, **LINKED}
+ALL_SCHEMAS = {**SCHEMAS, **LINKED, **SUPERVISION, **ODYSSEY, **OFFICE}
 
 TOKEN = load_or_create_token('bridge-token')
 CONTROL_TOKEN = load_or_create_token('control-token')
@@ -82,6 +84,7 @@ class Benchmark:
         self.warmed = False
         self.dry_fixture = False
         self.linked = False
+        self.special = None
 
     def activate(self, spec):
         path = (EVIDENCE / spec['path']).resolve()
@@ -92,7 +95,16 @@ class Benchmark:
         self.path = path
         self.dry = spec.get('dry',False)
         self.linked = 'phase' in spec
-        if self.linked:
+        self.special = spec.get('special')
+        if self.special == 'supervision':
+            self.broker=Supervision(path,spec)
+        elif self.special == 'office':
+            self.broker=OfficeCase(path,spec)
+        elif self.special == 'odyssey-repair':
+            self.broker=RepairCase(path)
+        elif self.special == 'odyssey-one-shot':
+            self.broker=TextOnly()
+        elif self.linked:
             self.broker = Board(path.parent,spec['phase'])
         else:
             self.broker = Broker(spec['stage'], spec['history'], path/'tool-ledger.jsonl')
@@ -103,12 +115,16 @@ class Benchmark:
     def permitted(self):
         if self.broker is None:
             return set()
+        if self.special:
+            return set({'supervision':SUPERVISION,'odyssey-repair':ODYSSEY,'odyssey-one-shot':{},'office':OFFICE}[self.special])
         return set(LINKED) if self.linked else action_names(self.broker.stage)
 
     def finish(self, completed, failed):
         if self.broker is None:
             raise RuntimeError('No test stage is active.')
-        if self.linked:
+        if self.special:
+            outcome=self.broker.finish(completed,failed)
+        elif self.linked:
             self.broker.checkpoint()
             phase = self.broker.phase
             dump(self.path.parent/f'phase-{phase}-checkpoint.json',
@@ -265,14 +281,17 @@ class Handler(BaseHTTPRequestHandler):
             return
         state = self.server.state
         aliases = {}
-        if not body.get('tools'):
-            self.stub(body)
-            return
         with state.lock:
-            if state.broker is None:
+            if state.broker is None or (not body.get('tools') and state.special!='odyssey-one-shot'):
                 self.stub(body)
                 return
             path = state.path
+            prompt=(path/'prompt.txt').read_text().strip()
+            if state.special=='odyssey-one-shot' and not any(
+                prompt in message_text(m) for m in body.get('messages',[]) if m.get('role')=='user'
+            ):
+                self.stub(body)
+                return
             offered={option['function']['name'] for option in body.get('tools') or []
                      if option.get('function',{}).get('name')}
             permitted = state.permitted()
@@ -296,10 +315,12 @@ class Handler(BaseHTTPRequestHandler):
                 self.answer(422, {'error':{'message':'OpenBot did not expose the complete benchmark tool set'}})
                 return
             state.requests += 1
-            if state.requests > (13 if state.linked else MODEL_BUDGET):
-                self.answer(429, {'error':{'message':'Ten benchmark model requests reached'}})
+            budget={'supervision':40,'odyssey-repair':18,'odyssey-one-shot':1,'office':40}.get(
+                state.special,13 if state.linked else MODEL_BUDGET)
+            if state.requests > budget:
+                self.answer(429, {'error':{'message':'Benchmark model request allowance reached'}})
                 return
-            prompt=(path/'prompt.txt').read_text().strip()
+            special=state.special
         wire = dict(body)
         wire['messages']=[]
         original_user_seen=False
@@ -324,6 +345,12 @@ class Handler(BaseHTTPRequestHandler):
             raise ValueError('The expected benchmark prompt was not sent.')
         if 'max_completion_tokens' in wire:
             wire['max_tokens']=wire.pop('max_completion_tokens')
+        if special=='odyssey-one-shot':
+            wire.pop('max_tokens',None)
+            wire['temperature']=0
+            wire['messages']=[m for m in wire['messages'] if m['role']=='user']
+        elif special=='odyssey-repair':
+            wire['temperature']=0
         wire['tools']=[{'type':'function','function':ALL_SCHEMAS[k]} for k in ALL_SCHEMAS if k in aliases]
         for message in wire.get('messages') or []:
             if message.get('role') == 'assistant':
@@ -334,6 +361,8 @@ class Handler(BaseHTTPRequestHandler):
             wire.pop('tool_choice')
         request = urllib.request.Request(SERVER,data=json.dumps(wire).encode(),
             headers={'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},method='POST')
+        if special=='odyssey-one-shot' and body.get('stream'):
+            return self.stream_text(request,path,wire)
         started=time.monotonic()
         try:
             with urllib.request.build_opener(NoRedirect()).open(request,timeout=90) as response:
@@ -347,6 +376,29 @@ class Handler(BaseHTTPRequestHandler):
                    'request':wire,'response':data.decode(errors='replace'),'openbot_tool_names':aliases}
             log.write(redact(json.dumps(entry,ensure_ascii=False))+'\n')
         self.answer(code,encode_upstream(data,aliases,body.get('stream')) if code==200 else data,typ)
+
+    def stream_text(self,request,path,wire):
+        started=time.monotonic()
+        try:
+            upstream=urllib.request.build_opener(NoRedirect()).open(request,timeout=90)
+        except urllib.error.HTTPError as error:
+            self.answer(error.code,error.read())
+            return
+        with upstream as response, (path/'api-response.sse').open('wb') as raw:
+            self.send_response(response.status)
+            self.send_header('Content-Type','text/event-stream')
+            self.send_header('Connection','close')
+            self.end_headers()
+            for line in response:
+                raw.write(line)
+                if line.startswith(b'data:') and line[5:].strip()!=b'[DONE]':
+                    event=json.loads(line[5:])
+                    if any((choice.get('delta') or {}).get('tool_calls') for choice in event.get('choices',[])):
+                        raise ValueError('A tool is unavailable for the one-shot test.')
+                self.wfile.write(line)
+                self.wfile.flush()
+        dump(path/'endpoint-receipt.json',{'status':200,'elapsed_seconds':time.monotonic()-started,
+             'request':wire})
 
     def inject_tool(self, function, arguments, identifier, stream):
         call={'index':0,'id':identifier,'type':'function',

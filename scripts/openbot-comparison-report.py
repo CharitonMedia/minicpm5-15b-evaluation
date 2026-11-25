@@ -67,7 +67,41 @@ def change_report():
                   f"{len(outcomes)}/200 cards paired. On these cards OpenBot passed "
                   f"{sum(r['openbot_pass'] for r in outcomes)} and Hermes passed "
                   f"{sum(r['hermes_pass'] for r in outcomes)}.", ''])
-    progress={'updated':iso(),'workflow_pairs':paired,'board_pairs':outcomes}
+    cycles=read(ROOT/'protocol/adaptive-20261124/cycles.json',[])
+    expanded=[]
+    for item in cycles:
+        if item['cycle']==12:
+            continue
+        name=f"adaptive-{item['cycle']:02d}-{item['condition']}"
+        old=ROOT/item['run']
+        new=read(OUT/'adaptive'/name/'grade.json',{})
+        if item['kind']=='office':
+            archive=read(old/'evaluation.json',{})
+            key='objective_checks_pass'
+        else:
+            archive=read(old/'GRADE.json',{})
+            key='supervisor_rules_pass'
+        observed=new.get('independent_grade',{}).get(key)
+        expanded.append({'id':name,'kind':item['kind'],'openbot_pass':observed,'hermes_pass':archive.get(key)})
+    lines += ['## Office and supervision', '',
+              '| Group | OpenBot paired passes | Hermes on the same runs |',
+              '|---|---:|---:|']
+    for family in ('office','supervision'):
+        valid=[row for row in expanded if row['kind']==family
+               and isinstance(row['hermes_pass'],bool) and isinstance(row['openbot_pass'],bool)]
+        p=f"{sum(r['openbot_pass'] for r in valid)}/{len(valid)}" if valid else 'Pending'
+        h=f"{sum(r['hermes_pass'] for r in valid)}/{len(valid)}" if valid else 'Pending'
+        lines.append(f'| {family} | {p} | {h} |')
+    lines += ['', '## Odyssey', '']
+    for mode in ('odyssey-one-shot','odyssey-repair'):
+        item=read(OUT/mode/'summary.json',{})
+        verdict=(item.get('browser',{}).get('passed') if mode=='odyssey-one-shot' else item.get('effective_pass'))
+        if item:
+            lines.append(f'- {mode} verified pass: {verdict}. [Evidence]({mode}/summary.json)')
+        else:
+            lines.append(f'- {mode} is queued.')
+    lines.append('')
+    progress={'updated':iso(),'workflow_pairs':paired,'board_pairs':outcomes,'adaptive_pairs':expanded}
     return '\n'.join(lines),progress
 
 

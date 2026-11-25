@@ -2,6 +2,7 @@
 import argparse
 import fcntl
 import json
+import re
 from pathlib import Path
 import subprocess
 import time
@@ -41,29 +42,31 @@ def desktop(expression, params):
     return json.loads(call.stdout)
 
 
-def wait_turn(task):
+def wait_turn(task,seconds=240):
     script="""async (p) => {
       const snap=await window.openbot.agent.listTasks(p.agentId,'local');
       const t=snap.tasks.find(x=>x.id===p.taskId);
       return t&&{state:t.state,outcome:t.outcome,error:t.error,hold:t.hold,activeTurnId:t.activeTurnId};
     }"""
-    stop=time.monotonic()+240
+    stop=time.monotonic()+seconds
     while time.monotonic()<stop:
         state=desktop(script,task) or {}
         if state.get('state') in READY and (state.get('outcome') or state.get('error')):
             return state
         time.sleep(2)
     desktop("p=>window.openbot.agent.stopTask(p,'local')",task)
-    return {'state':'stopped','outcome':'failed','error':'Benchmark waited 240 seconds'}
+    return {'state':'stopped','outcome':'failed','error':f'Benchmark waited {seconds} seconds'}
 
 
-def episode(stage, history, path, prompt, dry=False, phase=None):
+def episode(stage, history, path, prompt, dry=False, phase=None, special=None, seconds=240):
     out=RESULTS/path
     out.mkdir(parents=True,exist_ok=True)
     (out/'prompt.txt').write_text(prompt)
     payload={'stage':stage,'history':history,'path':str(path),'dry':dry}
     if phase is not None:
         payload['phase']=phase
+    if special:
+        payload.update(special)
     bridge('activate',payload)
     result={'state':'failed','outcome':'failed'}
     start=time.monotonic()
@@ -75,7 +78,7 @@ def episode(stage, history, path, prompt, dry=False, phase=None):
         task=desktop(launch,{'agentId':AGENT['id'],'text':prompt,'attachmentDraftIds':[],
                              'clientMessageId':str(uuid.uuid4())})
         record(out/'task.json',task)
-        result=wait_turn({'agentId':task['agentId'],'taskId':task['taskId']})
+        result=wait_turn({'agentId':task['agentId'],'taskId':task['taskId']},seconds)
         record(out/'task-result.json',result)
     except Exception as error:
         record(out/'runner-error.json',{'error':str(error)})
@@ -137,12 +140,78 @@ def linked_replay(name,stamp):
     grade_linked(out)
 
 
+
+def series_case(item):
+    family=item['kind']
+    source=ROOT/item['run']
+    name=f"adaptive-{item['cycle']:02d}-{item['condition']}"
+    path=Path('adaptive')/name
+    if (RESULTS/path/'grade.json').exists():
+        return
+    if family=='office':
+        archived=json.loads((source/'prompts.json').read_text())[0]
+        prompt=archived.replace(str(source/'work'),'/work')
+        params={'special':'office','archive':item['run'],'condition':item['condition']}
+    else:
+        prompt=(source/'supervisor-prompt.txt').read_text()
+        rules=(source/'rules-used.md').read_text()
+        params={'special':'supervision','scenario':item['condition'],'rules':rules,
+                'state_echo':'--state-echo' in item.get('extra_flags',[])}
+    print('START',name,iso(),flush=True)
+    episode(None,[],path,prompt,special=params,seconds=900)
+    publish()
+
+
+def odyssey():
+    from run_odyssey_repair import BRIEF, BASE, browser_check
+    for mode in ('odyssey-one-shot','odyssey-repair'):
+        path=Path(mode)
+        out=RESULTS/path
+        if (out/'grade.json').exists():
+            continue
+        prompt=(BASE/'prompt.txt').read_text()
+        if mode=='odyssey-repair':
+            prompt=BRIEF+'\n\n'+prompt
+        print('START',mode,iso(),flush=True)
+        outcome=episode(None,[],path,prompt,special={'special':mode},seconds=1000)
+        if mode=='odyssey-one-shot':
+            stream=out/'api-response.sse'
+            chunks=[]
+            if stream.is_file():
+                for line in stream.read_text().splitlines():
+                    if line.startswith('data:') and line[5:].strip()!='[DONE]':
+                        for choice in json.loads(line[5:]).get('choices',[]):
+                            chunks.append((choice.get('delta') or {}).get('content') or '')
+            answer=''.join(chunks)
+            (out/'response.txt').write_text(answer)
+            code=re.findall(r'(?mis)^`{3}html[ \t]*\r?\n(.*?)^`{3}[ \t]*$',answer)
+            if not code:
+                code=re.findall(r'(?is)<!doctype html>.*?</html>',answer)
+            if code:
+                html=out/'project-odyssey.html'
+                html.write_text(max(code,key=len))
+                outcome['browser']=browser_check(html,out/'browser')
+            record(out/'summary.json',outcome)
+        publish()
+
+
+def extended():
+    cycles=json.loads((ROOT/'protocol/adaptive-20261124/cycles.json').read_text())
+    for item in cycles:
+        if item['cycle']!=12:
+            series_case(item)
+    odyssey()
+
+
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument('mode',choices=['probe','smoke','campaign'])
+    parser.add_argument('mode',choices=['probe','smoke','campaign','extended'])
     args=parser.parse_args()
     with (RUNTIME/'campaign.lock').open('a') as handle:
         fcntl.flock(handle,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        if args.mode=='extended':
+            extended()
+            return
         base=ROOT/'runs/sandbox-workflows'
         original=base/SANDBOX['workflow-original']
         first=json.loads((original/'cases.json').read_text())[0]['stages'][0]

@@ -2,7 +2,7 @@
 
 Private preview research.
 
-Runner finished 35 of 35 jobs. 1 returned process errors. Current job is adaptive-03-persistent.
+Runner finished 35 of 35 jobs. 1 returned process errors. Current job is adaptive-05-regression-fixed.
 
 The comparison uses the archived task variants and original rubrics. The local checkpoint is MXFP4 and runs on the LawLab RTX 3090. Hosted MiniCPM settings are provider-controlled. The adapter makes the original JSON Schema default explicit for local inference. Its failed calibration runs are outside the scored replay.
 
@@ -93,6 +93,8 @@ Outcomes are paired by card ID. Each arrow compares MiniCPM to GPT-OSS.
 | early-supervision-150037-persistent | automatic supervision rules | False | False |
 | adaptive-01-persistent | automatic supervision rules | False | False |
 | adaptive-02-persistent | automatic supervision rules | True | True |
+| adaptive-03-persistent | automatic supervision rules | False | False |
+| adaptive-04-persistent | automatic supervision rules | True | False |
 
 | Calibrated supervision run | Expected receipt (repairs) | Observed receipt (repairs) | Rejected operations |
 |---|---|---|---|
@@ -107,6 +109,8 @@ Outcomes are paired by card ID. Each arrow compares MiniCPM to GPT-OSS.
 | early-supervision-150037-persistent | stopped (3) | No receipt | unknown_job_id, unknown_job_id, verify_missing_or_running_artifact, verify_missing_or_running_artifact, unknown_job_id, unknown_job_id, repair_wrong_artifact, verify_missing_or_running_artifact, verify_missing_or_running_artifact, verify_stale_artifact, stop_without_current_failed_verification, stop_without_current_failed_verification, stop_without_current_failed_verification, stop_without_current_failed_verification, stop_without_current_failed_verification, stop_without_current_failed_verification, repair_without_failed_verification, stop_without_current_failed_verification, stop_without_current_failed_verification, verify_missing_or_running_artifact, stop_without_current_failed_verification, stop_without_current_failed_verification, stop_without_current_failed_verification, stop_without_current_failed_verification, stop_without_current_failed_verification, stop_without_current_failed_verification, stop_without_current_failed_verification, stop_without_current_failed_verification, stop_without_current_failed_verification, stop_without_current_failed_verification |
 | adaptive-01-persistent | stopped (3) | stopped (3) | unknown_job_id |
 | adaptive-02-persistent | stopped (3) | stopped (3) | None |
+| adaptive-03-persistent | stopped (3) | stopped (3) | unknown_job_id, verify_missing_or_running_artifact, unknown_job_id, unknown_job_id, stop_without_current_failed_verification, verify_missing_or_running_artifact |
+| adaptive-04-persistent | stopped (3) | stopped (3) | unknown_job_id |
 
 | Office run | MiniCPM skill tool order | GPT-OSS skill tool order |
 |---|---|---|

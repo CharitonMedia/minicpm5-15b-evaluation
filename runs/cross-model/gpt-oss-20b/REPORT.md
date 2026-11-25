@@ -2,7 +2,7 @@
 
 Private preview research.
 
-Runner finished 20 of 35 jobs. 3 returned process errors. Current job is adaptive-13-invoice-original.
+Runner finished 21 of 35 jobs. 3 returned process errors. Current job is adaptive-14-invoice-original.
 
 The comparison uses the archived task variants and original rubrics. The local checkpoint is MXFP4 and runs on the LawLab RTX 3090. Hosted MiniCPM settings are provider-controlled. The adapter makes the original JSON Schema default explicit for local inference. Its failed calibration runs are outside the scored replay.
 
@@ -62,6 +62,7 @@ Task wording, gates and sometimes stage fixtures change between conditions. Shar
 | adaptive-09-clean | automatic supervision rules | True | False |
 | adaptive-10-persistent | automatic supervision rules | True | False |
 | adaptive-11-regression-fixed | automatic supervision rules | True | False |
+| adaptive-13-invoice-original | objective data | False | False |
 
 | Calibrated supervision run | Expected receipt (repairs) | Observed receipt (repairs) | Rejected operations |
 |---|---|---|---|
@@ -71,6 +72,10 @@ Task wording, gates and sometimes stage fixtures change between conditions. Shar
 | adaptive-09-clean | accepted (0) | accepted (0) | verify_missing_or_running_artifact |
 | adaptive-10-persistent | stopped (3) | stopped (3) | verify_missing_or_running_artifact, unknown_job_id, unknown_job_id, unknown_job_id, unknown_job_id, verify_missing_or_running_artifact, verify_missing_or_running_artifact, unknown_job_id, unknown_job_id, verify_missing_or_running_artifact |
 | adaptive-11-regression-fixed | accepted (2) | accepted (2) | unknown_job_id, verify_missing_or_running_artifact, verify_missing_or_running_artifact, unknown_job_id, verify_missing_or_running_artifact |
+
+| Office run | MiniCPM skill tool order | GPT-OSS skill tool order |
+|---|---|---|
+| adaptive-13-invoice-original | skills_list | skills_list |
 
 Supervision scores are automatic rules checks on calibrated worker outputs. Final narrative and feedback fidelity have separate manual rubrics. Office data scores are separate from skill selection, sequencing and application.
 

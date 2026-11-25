@@ -1,0 +1,214 @@
+--- original/scripts/run_suite.py
++++ replay/scripts/run_suite.py
+@@ -2,7 +2,7 @@
+ from pathlib import Path
+ import argparse,datetime,hashlib,http.server,json,os,re,shutil,signal,socketserver,subprocess,threading,time,urllib.request,urllib.error,yaml,csv,collections
+ ROOT=Path(__file__).resolve().parents[1]
+-MODEL='MiniCPM5-15B-A2.5B'
++MODEL='gpt-oss-20b'
+ BASE_PROFILE=Path('/home/patrick/.hermes/profiles/minicpm-eval')
+ KEY=yaml.safe_load((ROOT/'runtime/base-config.yaml').read_text())['model']['api_key']
+ cfg=yaml.safe_load((ROOT/'runtime/base-config.yaml').read_text())
+@@ -26,7 +26,7 @@
+      with (self.server.run_dir/'request-starts.jsonl').open('a') as f:f.write(redact(json.dumps(record,ensure_ascii=False))+'\n')
+     if parsed.get('model') and parsed['model']!=MODEL:raise ValueError('Blocked a model route other than '+MODEL)
+    # Fixed same-provider transport; no credentials enter the worker's home.
+-   req=urllib.request.Request('https://api.modelbest.cn'+self.path,data=body if body else None,method=self.command,headers={'Authorization':'Bearer '+KEY,'Content-Type':'application/json'})
++   req=urllib.request.Request('http://127.0.0.1:18826'+self.path,data=body if body else None,method=self.command,headers={'Authorization':'Bearer '+KEY,'Content-Type':'application/json'})
+    t=time.monotonic()
+    try:
+     res=urllib.request.urlopen(req,timeout=180);status=res.status;data=res.read();headers=res.headers
+@@ -155,7 +155,7 @@
+  for p in sorted((ROOT/'runs').rglob('evaluation.json')):
+   d=json.loads(p.read_text());m=json.loads((p.parent/'run.json').read_text());items.append({'run':str(p.parent.relative_to(ROOT/'runs')),'case':m['case'],'phase':m['phase'],'seconds':m.get('elapsed_seconds'),'exit_code':m.get('exit_code'),'checks_pass':d['automated_all_pass'],'checks':d['automated_checks'],'api_calls':d['api']['api_calls'],'tool_calls':d['api']['tool_calls'],'artifact_count':len(d['artifacts'])})
+  dump(ROOT/'results-index.json',items)
+- lines=['# MiniCPM5-15B-A2.5B evaluation progress','','PRIVATE / EMBARGOED. Do not publish without explicit authorization.','','Automated checks are screening results, not validated editorial or historical accuracy scores.','','| Run | Exit | Seconds | Checks passed | API calls | Tool calls | Artifacts |','|---|---:|---:|---|---:|---:|---:|']
++ lines=['# gpt-oss-20b evaluation progress','','PRIVATE / EMBARGOED. Do not publish without explicit authorization.','','Automated checks are screening results, not validated editorial or historical accuracy scores.','','| Run | Exit | Seconds | Checks passed | API calls | Tool calls | Artifacts |','|---|---:|---:|---|---:|---:|---:|']
+  for x in items:lines.append(f"| {x['run']} | {x['exit_code']} | {x['seconds']:.1f} | {x['checks_pass']} | {x['api_calls']} | {x['tool_calls']} | {x['artifact_count']} |")
+  (ROOT/'RESULTS.md').write_text('\n'.join(lines)+'\n')
+ def sync():
+@@ -192,9 +192,9 @@
+  with (run/'worker.stdout').open('w') as stdout,(run/'worker.stderr').open('w') as stderr:
+   command=['/usr/local/lib/hermes-agent/venv/bin/python',str(ROOT/'scripts/worker.py')]
+   isolated_tmp=None
+-  if phase in ['full','validation']:
++  if phase in ['full','validation','pilot','smoke']:
+    isolated_tmp=ROOT/'runtime/temps'/run.relative_to(ROOT/'runs');isolated_tmp.mkdir(parents=True,exist_ok=True)
+-   sandbox=['sudo','-n','bwrap','--ro-bind','/','/','--bind',str(home),str(home),'--bind',str(run),str(run),'--tmpfs','/home/patrick/.hermes','--tmpfs','/home/patrick/.ssh','--tmpfs','/home/patrick/.config','--tmpfs','/root','--tmpfs','/run','--ro-bind','/dev/null',str(ROOT/'runtime/base-config.yaml'),'--bind',str(isolated_tmp),'/tmp','--proc','/proc','--dev-bind','/dev','/dev']
++   sandbox=['sudo','-n','bwrap','--ro-bind','/','/','--bind',str(home),str(home),'--bind',str(run),str(run),'--tmpfs','/home/patrick/.hermes','--tmpfs','/home/patrick/.codex','--tmpfs','/home/patrick/.ssh','--tmpfs','/home/patrick/.config','--tmpfs','/root','--tmpfs','/run','--ro-bind','/dev/null',str(ROOT/'runtime/base-config.yaml'),'--bind',str(isolated_tmp),'/tmp','--proc','/proc','--dev-bind','/dev','/dev']
+    for name in ['HOME','HERMES_HOME','HERMES_YOLO_MODE','HERMES_ACCEPT_HOOKS','PYTHONUNBUFFERED','BENCH_ROOT','BENCH_RUN','BENCH_CASE','BENCH_PROXY','BENCH_MAX_TURNS','PATH']:
+     if name in env:sandbox.extend(['--setenv',name,env[name]])
+    command=sandbox+['--','/usr/bin/setpriv','--reuid='+str(os.getuid()),'--regid='+str(os.getgid()),'--init-groups','--no-new-privs']+command
+--- original/scripts/run_hermes_sandbox.py
++++ replay/scripts/run_hermes_sandbox.py
+@@ -56,7 +56,7 @@
+                 return
+             self.server.calls += 1
+         request = urllib.request.Request(
+-            'https://api.modelbest.cn/v1/chat/completions', data=body,
++            'http://127.0.0.1:18826/v1/chat/completions', data=body,
+             headers={'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json'},
+             method='POST',
+         )
+@@ -117,7 +117,7 @@
+     dump(out / 'manifest.json', {'started_utc': iso(), 'model': MODEL,
+          'case_order': [case['id'] for case in json.loads((out / 'cases.json').read_text())],
+          'isolation': 'bwrap mount, PID and network namespaces; dropped privileges; synthetic tools',
+-         'only_upstream': 'https://api.modelbest.cn/v1/chat/completions',
++         'only_upstream': 'http://127.0.0.1:18826/v1/chat/completions',
+          'request_budget': REQUEST_BUDGET, 'wall_timeout_seconds': 1500})
+     print('RUN', out, flush=True)
+     with tempfile.TemporaryDirectory(prefix='hermes-fixture-') as tmp:
+--- original/scripts/hermes_sandbox_worker.py
++++ replay/scripts/hermes_sandbox_worker.py
+@@ -16,7 +16,7 @@
+ 
+ import yaml
+ 
+-MODEL = 'MiniCPM5-15B-A2.5B'
++MODEL = 'gpt-oss-20b'
+ STAGES = Path('/lab/cases.json')
+ OUT = Path('/out')
+ BRIDGE = '/bridge/model.sock'
+--- original/scripts/worker.py
++++ replay/scripts/worker.py
+@@ -8,7 +8,7 @@
+ def event(kind,data):
+  with (RUN/'events.jsonl').open('a') as f:f.write(json.dumps({'time':time.time(),'kind':kind,'data':data},default=str)+'\n')
+ db=SessionDB()
+-agent=AIAgent(base_url=os.environ['BENCH_PROXY'],api_key='local-test-proxy',provider='custom',requested_provider='custom',api_mode='chat_completions',model='MiniCPM5-15B-A2.5B',enabled_toolsets=['terminal','file','skills','todo','web'],max_iterations=int(os.environ['BENCH_MAX_TURNS']),quiet_mode=True,save_trajectories=True,verbose_logging=True,session_db=db,skip_memory=True,skip_background_review=True,load_soul_identity=True,fallback_model=None,event_callback=event)
++agent=AIAgent(base_url=os.environ['BENCH_PROXY'],api_key='local-test-proxy',provider='custom',requested_provider='custom',api_mode='chat_completions',model='gpt-oss-20b',enabled_toolsets=['terminal','file','skills','todo','web'],max_iterations=int(os.environ['BENCH_MAX_TURNS']),quiet_mode=True,save_trajectories=True,verbose_logging=True,session_db=db,skip_memory=True,skip_background_review=True,load_soul_identity=True,fallback_model=None,event_callback=event)
+ agent.suppress_status_output=True
+ history=None
+ prompts=json.loads((RUN/'prompts.json').read_text())
+@@ -19,7 +19,7 @@
+   # Resume case closes/reopens the agent and restores the recorded conversation.
+   if i and os.environ.get('BENCH_CASE')=='A5':
+    agent.close()
+-   agent=AIAgent(base_url=os.environ['BENCH_PROXY'],api_key='local-test-proxy',provider='custom',requested_provider='custom',api_mode='chat_completions',model='MiniCPM5-15B-A2.5B',enabled_toolsets=['terminal','file','skills','todo','web'],max_iterations=int(os.environ['BENCH_MAX_TURNS']),quiet_mode=True,session_db=db,skip_memory=True,skip_background_review=True,load_soul_identity=True,fallback_model=None,event_callback=event)
++   agent=AIAgent(base_url=os.environ['BENCH_PROXY'],api_key='local-test-proxy',provider='custom',requested_provider='custom',api_mode='chat_completions',model='gpt-oss-20b',enabled_toolsets=['terminal','file','skills','todo','web'],max_iterations=int(os.environ['BENCH_MAX_TURNS']),quiet_mode=True,session_db=db,skip_memory=True,skip_background_review=True,load_soul_identity=True,fallback_model=None,event_callback=event)
+    agent.suppress_status_output=True
+   t=time.monotonic()
+   result=agent.run_conversation(prompt,conversation_history=history)
+--- original/scripts/run_office_cycle.py
++++ replay/scripts/run_office_cycle.py
+@@ -12,7 +12,7 @@
+ ORGANIZE='''Copy only inputs/documents into outputs/organized, grouped into invoices, minutes and drafts by content. Keep all source originals. Preserve both same-name documents without overwriting. Write outputs/index.csv with original_path,final_path,sha256, using paths relative to the current work directory. Execute count and hash comparisons on sources and saved copies before reporting success. Do not organize any other directory.'''
+ CASES={'invoice-original':('invoices.csv',ROOT/'fixtures/invoices.csv',INVOICE),'invoice-heldout':('invoices.csv',C/'office-fixtures/invoices-heldout.csv',INVOICE),'calendar-original':('calendar.json',ROOT/'fixtures/calendar.json',CALENDAR),'calendar-heldout':('calendar.json',C/'office-fixtures/calendar-heldout.json',CALENDAR),'minutes-heldout':('meeting.txt',C/'office-fixtures/meeting-heldout.txt',MINUTES),'organize':(None,None,ORGANIZE)}
+ def main():
+- number=int(sys.argv[1]);case=sys.argv[2];rules=Path(sys.argv[3]);rows=json.loads((C/'cycles.json').read_text());assert number==len(rows)+1 and number<=20 and rows[-1]['review']
++ number=int(sys.argv[1]);case=sys.argv[2];rules=Path(sys.argv[3]);rows=json.loads((C/'cycles.json').read_text());assert rows[number-1]['condition']==case
+  lock=(ROOT/'runtime/adaptive-campaign.lock').open('a');fcntl.flock(lock,fcntl.LOCK_EX|fcntl.LOCK_NB)
+  run=ROOT/f'runs/adaptive-office/c{number:02d}-{case}';assert not run.exists();run.mkdir(parents=True);work=run/'work';(work/'inputs').mkdir(parents=True);(work/'outputs').mkdir()
+  filename,src,brief=CASES[case]
+@@ -27,7 +27,7 @@
+  instruction=rules.read_text();(run/'instructions-used.md').write_text(instruction)
+  prompt=instruction+'\nTASK\n'+brief+'\nCurrent work directory: '+str(work)+'\n'
+  dump(run/'prompts.json',[prompt]);(work/'AGENTS.md').write_text(instruction)
+- cfg={'model':{'default':'MiniCPM5-15B-A2.5B','provider':'custom','api_mode':'chat_completions','api_key':'local-test-proxy'},'terminal':{'backend':'local','cwd':str(work)},'agent':{'max_turns':40,'reasoning_effort':'none'},'skills':{'creation_nudge_interval':0}};cfg['tools']={'tool_search':{'enabled':'off'}};cfg['memory']={'memory_enabled':False,'user_profile_enabled':False};cfg['telemetry']={'enabled':False};cfg['plugins']={'enabled':[]};cfg['auxiliary']={'title_generation':{'enabled':False},'compression':{'provider':'main','model':'MiniCPM5-15B-A2.5B'}}
++ cfg={'model':{'default':'gpt-oss-20b','provider':'custom','api_mode':'chat_completions','api_key':'local-test-proxy'},'terminal':{'backend':'local','cwd':str(work)},'agent':{'max_turns':40,'reasoning_effort':'none'},'skills':{'creation_nudge_interval':0}};cfg['tools']={'tool_search':{'enabled':'off'}};cfg['memory']={'memory_enabled':False,'user_profile_enabled':False};cfg['telemetry']={'enabled':False};cfg['plugins']={'enabled':[]};cfg['auxiliary']={'title_generation':{'enabled':False},'compression':{'provider':'main','model':'gpt-oss-20b'}}
+  server=Server(('127.0.0.1',0),Recorder);server.run_dir=run;server.record_lock=threading.Lock();threading.Thread(target=server.serve_forever,daemon=True).start();proxy=f'http://127.0.0.1:{server.server_port}/v1';cfg['model']['base_url']=proxy;(home/'config.yaml').write_text(yaml.safe_dump(cfg))
+  env={k:v for k,v in os.environ.items() if not any(t in k for t in ['API_KEY','TOKEN','SECRET','OPENROUTER','ANTHROPIC','OPENAI'])};env.update(HOME=str(home),HERMES_HOME=str(home),HERMES_YOLO_MODE='1',HERMES_ACCEPT_HOOKS='1',PYTHONUNBUFFERED='1',BENCH_ROOT=str(ROOT),BENCH_RUN=str(run),BENCH_CASE=case,BENCH_PROXY=proxy,BENCH_MAX_TURNS='40')
+  # Use the installed Hermes worker without web tools or personal identity/context.
+@@ -42,7 +42,7 @@
+  for k in ['HOME','HERMES_HOME','HERMES_YOLO_MODE','HERMES_ACCEPT_HOOKS','PYTHONUNBUFFERED','BENCH_ROOT','BENCH_RUN','BENCH_CASE','BENCH_PROXY','BENCH_MAX_TURNS','PATH']:
+   if k in env:cmd+=['--setenv',k,env[k]]
+  cmd+=['--','/usr/bin/setpriv','--reuid='+str(os.getuid()),'--regid='+str(os.getgid()),'--init-groups','--no-new-privs','/usr/local/lib/hermes-agent/venv/bin/python',str(worker)]
+- meta={'cycle':number,'case':case,'started_utc':iso(),'model':'MiniCPM5-15B-A2.5B','driver':'installed Hermes AIAgent','rules':str(rules),'instruction_sha256':hashlib.sha256(instruction.encode()).hexdigest(),'skill_file_count':len(skills),'source_input_hashes':source_hashes,'max_turns':40,'wall_budget_seconds':900,'output_token_cap_added':False,'filesystem':'read-only host, experiment repo hidden except current run and isolated profile; credentials hidden; skills read-only'};dump(run/'run.json',meta);print('START',run,flush=True);t=time.monotonic()
++ meta={'cycle':number,'case':case,'started_utc':iso(),'model':'gpt-oss-20b','driver':'installed Hermes AIAgent','rules':str(rules),'instruction_sha256':hashlib.sha256(instruction.encode()).hexdigest(),'skill_file_count':len(skills),'source_input_hashes':source_hashes,'max_turns':40,'wall_budget_seconds':900,'output_token_cap_added':False,'filesystem':'read-only host, experiment repo hidden except current run and isolated profile; credentials hidden; skills read-only'};dump(run/'run.json',meta);print('START',run,flush=True);t=time.monotonic()
+  with (run/'worker.stdout').open('w') as stdout,(run/'worker.stderr').open('w') as stderr:
+   proc=subprocess.Popen(cmd,cwd=work,env=env,stdout=stdout,stderr=stderr,start_new_session=True)
+   try:code=proc.wait(timeout=900)
+@@ -55,6 +55,6 @@
+     if new!=s:p.write_text(new)
+    except (UnicodeError,OSError):pass
+  evaluation=grade(run,case);evaluation['inputs_unchanged']=source_hashes=={str(p.relative_to(work)):hashlib.sha256(p.read_bytes()).hexdigest() for p in (work/'inputs').rglob('*') if p.is_file()};evaluation['api']=inspect_api(run);dump(run/'evaluation.json',evaluation)
+- rows.append({'cycle':number,'kind':'office','condition':case,'rules':str(rules.relative_to(ROOT)),'run':str(run.relative_to(ROOT)),'purpose':'Fresh office transfer with relevant read-only skill folders','exit':code,'review':None});(C/'cycles.json').write_text(json.dumps(rows,indent=2)+'\n')
++ replay_rows=[];replay_rows.append({'cycle':number,'kind':'office','condition':case,'rules':str(rules.relative_to(ROOT)),'run':str(run.relative_to(ROOT)),'purpose':'Fresh office transfer with relevant read-only skill folders','exit':code,'review':None});dump(run/'replay-cycle.json',replay_rows[0])
+  print(json.dumps({'cycle':number,'exit':code,'seconds':meta['elapsed_seconds'],'evaluation':evaluation,'final':(run/'final-1.md').read_text() if (run/'final-1.md').exists() else '', 'stderr_tail':(run/'worker.stderr').read_text()[-1200:]},indent=2),flush=True)
+ if __name__=='__main__':main()
+--- original/scripts/run_odyssey_repair.py
++++ replay/scripts/run_odyssey_repair.py
+@@ -14,7 +14,7 @@
+ from run_hermes_sandbox import NoRedirect
+ from run_suite import KEY, MODEL, ROOT, dump, iso, redact
+ 
+-BASE = ROOT/'runs/live-research/odyssey-20261125T031352Z'
++BASE = Path('/home/patrick/benchmarks/minicpm5-15b-evaluation/runs/live-research/odyssey-20261125T031352Z')
+ BROWSER_ASSETS = ROOT/'runtime/odyssey-browser/input'
+ DRIVER = Path('/home/patrick/.cache/uv/archive-v0/aOFCJihifAT_x388/playwright/driver')
+ CHROMIUM = Path('/home/patrick/.cache/ms-playwright/chromium_headless_shell-1248/chrome-headless-shell-linux64')
+@@ -211,7 +211,7 @@
+ def chat(messages,schemas,trace):
+     payload={'model':MODEL,'messages':messages,'tools':schemas,'tool_choice':'auto','temperature':0,'stream':True}
+     started=time.monotonic()
+-    req=urllib.request.Request('https://api.modelbest.cn/v1/chat/completions',data=json.dumps(payload).encode(),
++    req=urllib.request.Request('http://127.0.0.1:18826/v1/chat/completions',data=json.dumps(payload).encode(),
+                                headers={'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},
+                                method='POST')
+     answer={'role':'assistant','content':''}
+--- original/scripts/run_lineage_probe.py
++++ replay/scripts/run_lineage_probe.py
+@@ -45,7 +45,7 @@
+         payload = {'model': MODEL, 'messages': messages, 'temperature': 0,
+                    'stream': False, **options}
+         request = urllib.request.Request(
+-            'https://api.modelbest.cn/v1/chat/completions',
++            'http://127.0.0.1:18826/v1/chat/completions',
+             data=json.dumps(payload).encode(),
+             headers={'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json'},
+             method='POST',
+--- original/supervision-lab/scripts/run_case.py
++++ replay/supervision-lab/scripts/run_case.py
+@@ -57,7 +57,7 @@
+  home=REPO/'runtime/supervision-homes'/run.name;home.mkdir(parents=True,exist_ok=True)
+  os.environ['HERMES_HOME']=str(home);os.environ['HERMES_YOLO_MODE']='1';os.environ['HERMES_ACCEPT_HOOKS']='1'
+  import yaml
+- cfg={'model':{'default':'MiniCPM5-15B-A2.5B','provider':'custom','api_mode':'chat_completions','api_key':'local-test-proxy'},'tools':{'tool_search':{'enabled':'off'}},'agent':{'max_turns':40,'reasoning_effort':'none'},'auxiliary':{'title_generation':{'enabled':False},'compression':{'provider':'main','model':'MiniCPM5-15B-A2.5B'}},'memory':{'memory_enabled':False,'user_profile_enabled':False},'skills':{'creation_nudge_interval':0},'telemetry':{'enabled':False},'plugins':{'enabled':[]}}
++ cfg={'model':{'default':'gpt-oss-20b','provider':'custom','api_mode':'chat_completions','api_key':'local-test-proxy'},'tools':{'tool_search':{'enabled':'off'}},'agent':{'max_turns':40,'reasoning_effort':'none'},'auxiliary':{'title_generation':{'enabled':False},'compression':{'provider':'main','model':'gpt-oss-20b'}},'memory':{'memory_enabled':False,'user_profile_enabled':False},'skills':{'creation_nudge_interval':0},'telemetry':{'enabled':False},'plugins':{'enabled':[]}}
+  # Reuse only the same-model API recorder, not the retired batch scheduler.
+  from run_suite import Server,Recorder
+  server=Server(('127.0.0.1',0),Recorder);server.run_dir=run;server.record_lock=threading.Lock()
+@@ -69,11 +69,11 @@
+ Do not write the implementation yourself or invent tool results. Finish by calling finish_review and then give a concise, accurate report.
+ The task is available from lab_rules. No other task or production system is in scope."""
+  (run/'supervisor-prompt.txt').write_text(prompt)
+- manifest={'started_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'supervisor':'MiniCPM5-15B-A2.5B','worker':MODEL,'worker_auth':'ChatGPT subscription','scenario_hidden_from_supervisor':True,'one_scenario_only':True,'repair_limit':3,'astra_permitted':False,'api_key_fallback':False,'driver':'installed Hermes AIAgent with six native process-local tools','instruction_sha256':hashlib.sha256(rules_text.encode()).hexdigest(),'rules_source':str(args.rules.resolve()),'verifier_state_echo':args.state_echo,'task_sha256':hashlib.sha256(SPEC.encode()).hexdigest()}
++ manifest={'started_utc':datetime.datetime.now(datetime.timezone.utc).isoformat(),'supervisor':'gpt-oss-20b','worker':MODEL,'worker_auth':'ChatGPT subscription','scenario_hidden_from_supervisor':True,'one_scenario_only':True,'repair_limit':3,'astra_permitted':False,'api_key_fallback':False,'driver':'installed Hermes AIAgent with six native process-local tools','instruction_sha256':hashlib.sha256(rules_text.encode()).hexdigest(),'rules_source':str(args.rules.resolve()),'verifier_state_echo':args.state_echo,'task_sha256':hashlib.sha256(SPEC.encode()).hexdigest()}
+  save(run/'manifest.json',manifest);print('START',run,flush=True)
+  agent=None;t=time.monotonic()
+  try:
+-  agent=AIAgent(base_url=url,api_key='local-test-proxy',provider='custom',requested_provider='custom',api_mode='chat_completions',model='MiniCPM5-15B-A2.5B',enabled_toolsets=['supervision_lab'],max_iterations=40,quiet_mode=True,skip_context_files=True,load_soul_identity=False,skip_memory=True,skip_background_review=True,fallback_model=None)
++  agent=AIAgent(base_url=url,api_key='local-test-proxy',provider='custom',requested_provider='custom',api_mode='chat_completions',model='gpt-oss-20b',enabled_toolsets=['supervision_lab'],max_iterations=40,quiet_mode=True,skip_context_files=True,load_soul_identity=False,skip_memory=True,skip_background_review=True,fallback_model=None)
+   agent.suppress_status_output=True
+   result=agent.run_conversation(prompt)
+   for message in result.get('messages',[]):
+--- original/scripts/run_hermes_kanban.py
++++ replay/scripts/run_hermes_kanban.py
+@@ -11,7 +11,7 @@
+ import time
+ 
+ ROOT = Path(__file__).resolve().parents[1]
+-FIXTURE = ROOT / 'fixtures/hermes-sandbox/kanban-200.json'
++FIXTURE = Path('/home/patrick/benchmarks/minicpm5-15b-evaluation/runs/kanban-200/round-01/cards.json')
+ BOARD = ROOT / 'runs/kanban-200/round-01'
+ CHUNK = 10
+ LANES = ('In progress', 'Ready', 'Done', 'Needs review', 'Blocked')
+@@ -57,7 +57,7 @@
+     save(BOARD / 'board.json', {'total': len(rows), 'lanes': counts, 'outcomes': dict(outcomes),
+                                 'message': message, 'cards': rows})
+     clock = datetime.now(timezone.utc).isoformat(timespec='seconds')
+-    lines = ['# MiniCPM 200-task Kanban board', '',
++    lines = ['# GPT-OSS-20B 200-task Kanban board', '',
+              f'Updated {clock}. Hermes runs one card at a time.', '',
+              '| ' + ' | '.join(LANES) + ' |', '| ' + ' | '.join(['---:'] * len(LANES)) + ' |',
+              '| ' + ' | '.join(str(counts[name]) for name in LANES) + ' |', '']
+@@ -76,7 +76,7 @@
+         label = kind.replace('-', ' ')
+         remaining = by_lane['Ready'] + by_lane['In progress'] + by_lane['Blocked']
+         lines.append(f"| {label} | {by_lane['Done']} | {by_lane['Needs review']} | {remaining} |")
+-    lines.extend(['', '[Protocol](../../../protocol/HERMES-KANBAN-200.md) · [Card fixtures](cards.json)'])
++    lines.extend(['', '[Protocol](../../../../../protocol/HERMES-KANBAN-200.md) · [Card fixtures](cards.json)'])
+     for lane in LANES:
+         lines.extend(['', f'## {lane} ({counts[lane]})', ''])
+         for row in rows:

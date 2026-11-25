@@ -1,0 +1,41 @@
+# Cross-model replay · GPT-OSS-20B and MiniCPM5-15B-A2.5B
+
+Private preview research.
+
+The comparison uses the archived task variants and original rubrics. The local checkpoint is MXFP4 and runs on the LawLab RTX 3090. Hosted MiniCPM settings are provider-controlled. The adapter makes the original JSON Schema default explicit for local inference. Its failed calibration runs are outside the scored replay.
+
+## Workflow guidance
+
+| Condition | MiniCPM cases | GPT-OSS cases | MiniCPM stages | GPT-OSS stages available |
+|---|---:|---:|---:|---:|
+| workflow-original | 4/10 | 4/10 | 8/14 | 7/14 |
+| workflow-clarifications | 4/6 | Pending | 5/8 | 1/1 |
+| workflow-precise | 7/10 | Pending | 10/14 | Pending |
+| workflow-holdout | 1/2 | Pending | 3/4 | Pending |
+| workflow-submission-checks | 5/5 | Pending | 10/10 | Pending |
+
+Each paired stage uses the same prompt, skill and tool contract.
+
+## 200-card queue
+
+| Outcome | MiniCPM | GPT-OSS so far |
+|---|---:|---:|
+| first pass | 163 | Pending |
+| recovered | 19 | Pending |
+| accepted failed grading | 14 | Pending |
+| unresolved | 4 | Pending |
+| infrastructure error | 0 | Pending |
+
+## Linked Kanban, delegation, office, and repair
+
+| Condition | Check | MiniCPM | GPT-OSS |
+|---|---|---:|---:|
+
+Supervision scores are automatic rules checks on calibrated worker outputs. Final narrative and feedback fidelity have separate manual rubrics. Office data scores are separate from skill selection, sequencing and application.
+
+## Remaining evidence
+
+- Odyssey one-shot artifact report pending.
+- Earlier executed cases reproduce Pending passing mechanical screens so far. MiniCPM passed 6/11.
+
+Per-case outcomes and failure checks appear in [comparison.json](comparison.json). Job state appears in [status.json](status.json).

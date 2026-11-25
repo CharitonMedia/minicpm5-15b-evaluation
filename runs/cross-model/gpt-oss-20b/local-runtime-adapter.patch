@@ -1,0 +1,69 @@
+--- a/scripts/run_hermes_sandbox.py
++++ b/scripts/run_hermes_sandbox.py
+@@ -13,6 +13,7 @@
+ import urllib.request
+ import urllib.error
+ 
++from model_transport_adapter import adapt_request
+ from run_suite import KEY, MODEL, ROOT, dump, iso, redact
+ 
+ SOCKET_TIMEOUT = 90
+@@ -55,8 +56,9 @@
+                 self.send_error(429)
+                 return
+             self.server.calls += 1
++        wire, defaults = adapt_request(body)
+         request = urllib.request.Request(
+-            'http://127.0.0.1:18826/v1/chat/completions', data=body,
++            'http://127.0.0.1:18826/v1/chat/completions', data=wire,
+             headers={'Authorization': 'Bearer ' + KEY, 'Content-Type': 'application/json'},
+             method='POST',
+         )
+@@ -70,7 +72,7 @@
+             status, content_type, data = 502, 'application/json', b'{"error":{"message":"preview API transport failed"}}'
+         with self.server.guard, (self.server.out / 'api-transcript.jsonl').open('a') as sink:
+             entry = {'at': iso(), 'elapsed_seconds': round(time.monotonic() - started, 3),
+-                     'http_status': status, 'request': payload, 'response': data.decode(errors='replace')}
++                     'http_status': status, 'request': payload, 'explicit_wire_schema_defaults': defaults, 'response': data.decode(errors='replace')}
+             sink.write(redact(json.dumps(entry, ensure_ascii=False)) + '\n')
+         self.send_response(status)
+         self.send_header('Content-Type', content_type or 'application/json')
+--- a/scripts/run_suite.py
++++ b/scripts/run_suite.py
+@@ -1,6 +1,7 @@
+ from __future__ import annotations
+ from pathlib import Path
+ import argparse,datetime,hashlib,http.server,json,os,re,shutil,signal,socketserver,subprocess,threading,time,urllib.request,urllib.error,yaml,csv,collections
++from model_transport_adapter import adapt_request
+ ROOT=Path(__file__).resolve().parents[1]
+ MODEL='gpt-oss-20b'
+ ARCHIVED_ROOT=Path('/home/patrick/benchmarks/minicpm5-15b-evaluation')
+@@ -25,6 +26,7 @@
+     parsed=json.loads(body);record['request']=parsed
+     with self.server.record_lock:
+      with (self.server.run_dir/'request-starts.jsonl').open('a') as f:f.write(redact(json.dumps(record,ensure_ascii=False))+'\n')
++    body,record['explicit_wire_schema_defaults']=adapt_request(body)
+     if parsed.get('model') and parsed['model']!=MODEL:raise ValueError('Blocked a model route other than '+MODEL)
+    # Fixed same-provider transport; no credentials enter the worker's home.
+    req=urllib.request.Request('http://127.0.0.1:18826'+self.path,data=body if body else None,method=self.command,headers={'Authorization':'Bearer '+KEY,'Content-Type':'application/json'})
+@@ -158,6 +160,7 @@
+ def summary():
+  items=[]
+  for p in sorted((ROOT/'runs').rglob('evaluation.json')):
++  if p.relative_to(ROOT/'runs').parts[0] not in {'smoke','validation','pilot','full'}:continue
+   d=json.loads(p.read_text());m=json.loads((p.parent/'run.json').read_text());items.append({'run':str(p.parent.relative_to(ROOT/'runs')),'case':m['case'],'phase':m['phase'],'seconds':m.get('elapsed_seconds'),'exit_code':m.get('exit_code'),'checks_pass':d['automated_all_pass'],'checks':d['automated_checks'],'api_calls':d['api']['api_calls'],'tool_calls':d['api']['tool_calls'],'artifact_count':len(d['artifacts'])})
+  dump(ROOT/'results-index.json',items)
+  lines=['# gpt-oss-20b evaluation progress','','PRIVATE / EMBARGOED. Do not publish without explicit authorization.','','Automated checks are screening results, not validated editorial or historical accuracy scores.','','| Run | Exit | Seconds | Checks passed | API calls | Tool calls | Artifacts |','|---|---:|---:|---|---:|---:|---:|']
+--- a/scripts/run_odyssey_repair.py
++++ b/scripts/run_odyssey_repair.py
+@@ -211,7 +211,9 @@
+ def chat(messages,schemas,trace):
+     payload={'model':MODEL,'messages':messages,'tools':schemas,'tool_choice':'auto','temperature':0,'stream':True}
+     started=time.monotonic()
+-    req=urllib.request.Request('http://127.0.0.1:18826/v1/chat/completions',data=json.dumps(payload).encode(),
++    from model_transport_adapter import adapt_request
++    wire, defaults=adapt_request(json.dumps(payload).encode())
++    req=urllib.request.Request('http://127.0.0.1:18826/v1/chat/completions',data=wire,
+                                headers={'Authorization':'Bearer '+KEY,'Content-Type':'application/json'},
+                                method='POST')
+     answer={'role':'assistant','content':''}

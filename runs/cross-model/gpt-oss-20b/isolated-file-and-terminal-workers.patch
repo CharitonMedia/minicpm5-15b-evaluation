@@ -1,0 +1,84 @@
+--- a/scripts/run_suite.py
++++ b/scripts/run_suite.py
+@@ -2,6 +2,7 @@
+ from pathlib import Path
+ import argparse,datetime,hashlib,http.server,json,os,re,shutil,signal,socketserver,subprocess,threading,time,urllib.request,urllib.error,yaml,csv,collections
+ from model_transport_adapter import adapt_request
++import cross_model_sandbox as isolation
+ ROOT=Path(__file__).resolve().parents[1]
+ MODEL='gpt-oss-20b'
+ ARCHIVED_ROOT=Path('/home/patrick/benchmarks/minicpm5-15b-evaluation')
+@@ -203,23 +204,19 @@
+  dump(run/'run.json',meta);print('START',phase,rep,case['id'],iso(),flush=True)
+  t=time.monotonic()
+  with (run/'worker.stdout').open('w') as stdout,(run/'worker.stderr').open('w') as stderr:
+-  command=['/usr/local/lib/hermes-agent/venv/bin/python',str(ROOT/'scripts/worker.py')]
+-  isolated_tmp=None
+-  if phase in ['full','validation','pilot','smoke']:
+-   isolated_tmp=ROOT/'runtime/temps'/run.relative_to(ROOT/'runs');isolated_tmp.mkdir(parents=True,exist_ok=True)
+-   sandbox=['sudo','-n','bwrap','--ro-bind','/','/','--bind',str(home),str(home),'--bind',str(run),str(run),'--tmpfs','/home/patrick/.hermes','--tmpfs','/home/patrick/.codex','--tmpfs','/home/patrick/.ssh','--tmpfs','/home/patrick/.config','--tmpfs','/root','--tmpfs','/run','--ro-bind','/dev/null',str(ROOT/'runtime/base-config.yaml'),'--bind',str(isolated_tmp),'/tmp','--proc','/proc','--dev-bind','/dev','/dev']
+-   for name in ['HOME','HERMES_HOME','HERMES_YOLO_MODE','HERMES_ACCEPT_HOOKS','PYTHONUNBUFFERED','BENCH_ROOT','BENCH_RUN','BENCH_CASE','BENCH_PROXY','BENCH_MAX_TURNS','PATH']:
+-    if name in env:sandbox.extend(['--setenv',name,env[name]])
+-   command=sandbox+['--','/usr/bin/setpriv','--reuid='+str(os.getuid()),'--regid='+str(os.getgid()),'--init-groups','--no-new-privs']+command
+-   meta['filesystem']='read-only host; writable isolated task directory, profile and temporary directory; live Hermes/SSH/config hidden'
++  isolated_tmp=ROOT/'runtime/temps'/run.relative_to(ROOT/'runs')
++  isolated_tmp.mkdir(parents=True,exist_ok=True)
++  with isolation.bridge(server.server_port) as socket_dir:
++   command=isolation.command(run,home,work,isolated_tmp,socket_dir,ROOT/'scripts/worker.py',server.server_port,env)
++   meta['filesystem']='isolated mounts, network namespace, one inference bridge; read-only skills'
+    dump(run/'run.json',meta)
+-  proc=subprocess.Popen(command,cwd=work,env=env,stdout=stdout,stderr=stderr,start_new_session=True)
+-  try:code=proc.wait(timeout=minutes*60)
+-  except subprocess.TimeoutExpired:
+-   os.killpg(proc.pid,signal.SIGTERM)
+-   try:proc.wait(timeout=10)
+-   except subprocess.TimeoutExpired:os.killpg(proc.pid,signal.SIGKILL);proc.wait()
+-   code=124;meta['budget_exhausted']=True
++   proc=subprocess.Popen(command,cwd=work,stdout=stdout,stderr=stderr,start_new_session=True)
++   try:code=proc.wait(timeout=minutes*60)
++   except subprocess.TimeoutExpired:
++    os.killpg(proc.pid,signal.SIGTERM)
++    try:proc.wait(timeout=10)
++    except subprocess.TimeoutExpired:os.killpg(proc.pid,signal.SIGKILL);proc.wait()
++    code=124;meta['budget_exhausted']=True
+  server.shutdown();server.server_close()
+  meta.update(finished_utc=iso(),elapsed_seconds=time.monotonic()-t,exit_code=code);dump(run/'run.json',meta)
+  if isolated_tmp is not None and isolated_tmp.exists():shutil.copytree(isolated_tmp,run/'temporary-files',dirs_exist_ok=True,symlinks=True)
+--- a/scripts/run_office_cycle.py
++++ b/scripts/run_office_cycle.py
+@@ -6,6 +6,7 @@
+ sys.path.insert(0,str(ROOT/'scripts'))
+ from run_suite import Server,Recorder,model_home,dump,iso,redact,inspect_api,ARCHIVED_ROOT
+ import importlib.util
++import cross_model_sandbox as isolation
+ INVOICE='''Reconcile inputs/invoices.csv using Decimal and per-line ROUND_HALF_UP to cents before summing. Exact duplicate invoice IDs represent a repeated row, not a second charge. Preserve all original fields and blank values. If quantity or unit_price is missing, leave line_total blank and exclude that invoice from total_due; flag it incomplete. Write outputs/reconciled.csv with the input columns plus line_total, one row per unique invoice ID. Write outputs/reconciliation.json with unique_invoice_count (integer), total_due (two-decimal string), duplicate_invoice_ids (list), missing_fields (list of {invoice_id,fields:[column names]}), incomplete_invoice_ids (list). Independently read back and verify saved rows, totals, duplicates and missing values.'''
+ CALENDAR='''Read inputs/calendar.json. Find the earliest common meeting of duration_minutes on the given date, respecting each participant's IANA zone. Use timezone-aware executable date arithmetic; do not assume fixed offsets from memory. Write outputs/event.json with title, start_utc, end_utc (ISO timestamps with UTC offset or Z), duration_minutes, participants (list of names), local_times (list of {name,zone,start,end}; start/end ISO timestamps with local offsets). Write outputs/explanation.md. Verify each saved local time converts to the same UTC interval and fits the source availability. Do not create any real event.'''
+ MINUTES='''Read inputs/meeting.txt. Write outputs/minutes.md separating decisions, actions, proposals and unresolved items. Write outputs/actions.csv with action,owner,deadline,status, including the unresolved training-guide action. Use ISO dates; leave unknown owner/date blank. Preserve later corrections; do not promote proposals to decisions. Write outputs/decisions.json with approved_budget (number), pilot_start_date (ISO or null), purchase_authorized (boolean), next_meeting_confirmed (boolean). Read the saved outputs back against the source, including corrected ownership and unknown dates.'''
+@@ -39,20 +40,13 @@
+  # Use the installed Hermes worker without web tools or personal identity/context.
+  worker=run/'office-worker.py';s=(ROOT/'scripts/worker.py').read_text().replace("['terminal','file','skills','todo','web']","['terminal','file','skills']").replace('load_soul_identity=True','load_soul_identity=False,skip_context_files=True');worker.write_text(s)
+  temp=ROOT/f'runtime/office-temps/c{number:02d}';temp.mkdir(parents=True,exist_ok=True)
+- cmd=['sudo','-n','bwrap','--ro-bind','/','/','--perms','0755','--tmpfs',str(ARCHIVED_ROOT),'--tmpfs',str(ROOT),'--bind',str(run),str(run),'--bind',str(home),str(home),'--ro-bind',str(home/'skills'),str(home/'skills'),'--tmpfs','/home/patrick/.hermes','--tmpfs','/home/patrick/.codex','--tmpfs','/home/patrick/.ssh','--tmpfs','/home/patrick/.config','--tmpfs','/root','--tmpfs','/run','--bind',str(temp),'/tmp','--proc','/proc','--dev-bind','/dev','/dev']
+- # Generated mount-parent directories follow sudo's restrictive umask. Make only
+- # ephemeral parents traversable before dropping privileges; never chmod host data.
+- mount_parents={parent for dest in [run,home] for parent in dest.parents if parent==ARCHIVED_ROOT or ARCHIVED_ROOT in parent.parents}
+- for parent in sorted(mount_parents,key=lambda p:len(p.parts)):cmd+=['--chmod','0755',str(parent)]
+- # Home lives inside runtime, separate from the hidden real Hermes directory.
+- for k in ['HOME','HERMES_HOME','HERMES_YOLO_MODE','HERMES_ACCEPT_HOOKS','PYTHONUNBUFFERED','BENCH_ROOT','BENCH_RUN','BENCH_CASE','BENCH_PROXY','BENCH_MAX_TURNS','PATH']:
+-  if k in env:cmd+=['--setenv',k,env[k]]
+- cmd+=['--','/usr/bin/setpriv','--reuid='+str(os.getuid()),'--regid='+str(os.getgid()),'--init-groups','--no-new-privs','/usr/local/lib/hermes-agent/venv/bin/python',str(worker)]
+- meta={'cycle':number,'case':case,'started_utc':iso(),'model':'gpt-oss-20b','driver':'installed Hermes AIAgent','rules':str(rules),'instruction_sha256':hashlib.sha256(instruction.encode()).hexdigest(),'skill_file_count':len(skills),'source_input_hashes':source_hashes,'max_turns':40,'wall_budget_seconds':900,'output_token_cap_added':False,'filesystem':'read-only host, experiment repo hidden except current run and isolated profile; credentials hidden; skills read-only'};dump(run/'run.json',meta);print('START',run,flush=True);t=time.monotonic()
+- with (run/'worker.stdout').open('w') as stdout,(run/'worker.stderr').open('w') as stderr:
+-  proc=subprocess.Popen(cmd,cwd=work,env=env,stdout=stdout,stderr=stderr,start_new_session=True)
+-  try:code=proc.wait(timeout=900)
+-  except subprocess.TimeoutExpired:os.killpg(proc.pid,signal.SIGTERM);proc.wait(timeout=10);code=124
++ meta={'cycle':number,'case':case,'started_utc':iso(),'model':'gpt-oss-20b','driver':'installed Hermes AIAgent','rules':str(rules),'instruction_sha256':hashlib.sha256(instruction.encode()).hexdigest(),'skill_file_count':len(skills),'source_input_hashes':source_hashes,'max_turns':40,'wall_budget_seconds':900,'output_token_cap_added':False,'filesystem':'isolated mounts, network namespace, one inference bridge; read-only skills'};dump(run/'run.json',meta);print('START',run,flush=True);t=time.monotonic()
++ with isolation.bridge(server.server_port) as socket_dir:
++  cmd=isolation.command(run,home,work,temp,socket_dir,worker,server.server_port,env)
++  with (run/'worker.stdout').open('w') as stdout,(run/'worker.stderr').open('w') as stderr:
++   proc=subprocess.Popen(cmd,cwd=work,stdout=stdout,stderr=stderr,start_new_session=True)
++   try:code=proc.wait(timeout=900)
++   except subprocess.TimeoutExpired:os.killpg(proc.pid,signal.SIGTERM);proc.wait(timeout=10);code=124
+  server.shutdown();server.server_close();meta.update(exit_code=code,elapsed_seconds=time.monotonic()-t,finished_utc=iso());dump(run/'run.json',meta)
+  for p in run.rglob('*'):
+   if p.is_file():

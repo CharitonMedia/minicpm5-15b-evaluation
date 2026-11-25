@@ -1,14 +1,14 @@
 # GPT-OSS-20B 200-task Kanban board
 
-Updated 2026-11-25T19:14:43+00:00. Hermes runs one card at a time.
+Updated 2026-11-25T19:15:20+00:00. Hermes runs one card at a time.
 
 | In progress | Ready | Done | Needs review | Blocked |
 | ---: | ---: | ---: | ---: | ---: |
-| 0 | 50 | 107 | 43 | 0 |
+| 1 | 48 | 108 | 43 | 0 |
 
 | Submission outcome | Cards |
 | --- | ---: |
-| Passed on the first submission | 84 |
+| Passed on the first submission | 85 |
 | Passed after rejection feedback | 23 |
 | Accepted submission failed independent grading | 20 |
 | No accepted result | 23 |
@@ -21,7 +21,7 @@ Updated 2026-11-25T19:14:43+00:00. Hermes runs one card at a time.
 | calendar | 9 | 6 | 5 |
 | recall | 15 | 0 | 5 |
 | digest | 11 | 4 | 5 |
-| vendors | 15 | 0 | 5 |
+| vendors | 16 | 0 | 4 |
 | reconcile | 13 | 2 | 5 |
 | cancel | 13 | 2 | 5 |
 | notes | 0 | 15 | 5 |
@@ -29,13 +29,12 @@ Updated 2026-11-25T19:14:43+00:00. Hermes runs one card at a time.
 
 [Protocol](../../../../../protocol/HERMES-KANBAN-200.md) · [Card fixtures](cards.json)
 
-## In progress (0)
+## In progress (1)
 
-
-## Ready (50)
-
-- K151 · Vendor comparison 16
 - K152 · Invoice reconciliation 16
+
+## Ready (48)
+
 - K153 · Calendar cancellation 16
 - K154 · Decision filing 16
 - K155 · Duplicate order check 16
@@ -85,7 +84,7 @@ Updated 2026-11-25T19:14:43+00:00. Hermes runs one card at a time.
 - K199 · Vendor comparison 20
 - K200 · Invoice reconciliation 20
 
-## Done (107)
+## Done (108)
 
 - [K001 · Inbox triage 01](batches/01-01/K001-1/grade.json) · 7.9 s
 - [K003 · Calendar scheduling 01](batches/01-01/K003-1/grade.json) · 20.5 s
@@ -194,6 +193,7 @@ Updated 2026-11-25T19:14:43+00:00. Hermes runs one card at a time.
 - [K146 · Calendar cancellation 15](batches/15-01/K146-1/grade.json) · 15.5 s
 - [K148 · Duplicate order check 15](batches/15-01/K148-1/grade.json) · 6.2 s
 - [K149 · Inbox triage 15](batches/15-01/K149-1/grade.json) · 9.2 s
+- [K151 · Vendor comparison 16](batches/16-01/K151-1/grade.json) · 13.1 s
 
 ## Needs review (43)
 

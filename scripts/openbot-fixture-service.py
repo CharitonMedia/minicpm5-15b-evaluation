@@ -357,8 +357,13 @@ class Handler(BaseHTTPRequestHandler):
             wire['temperature']=0
             wire['messages']=[m for m in wire['messages'] if m['role']=='user']
         elif special=='odyssey-repair':
+            wire.pop('max_tokens',None)
             wire['temperature']=0
-        wire['tools']=[{'type':'function','function':ALL_SCHEMAS[k]} for k in ALL_SCHEMAS if k in aliases]
+        if special=='odyssey-one-shot':
+            wire.pop('tools',None)
+            wire.pop('stream_options',None)
+        else:
+            wire['tools']=[{'type':'function','function':ALL_SCHEMAS[k]} for k in ALL_SCHEMAS if k in aliases]
         for message in wire.get('messages') or []:
             if message.get('role') == 'assistant':
                 replace_tool_names({'message':message}, aliases, reverse=True)

@@ -1,12 +1,10 @@
 # GPT-OSS-20B 200-task Kanban board
 
-Updated 2026-11-25T17:38:34+00:00. Hermes runs one card at a time.
+Updated 2026-11-25T17:50:43+00:00. Hermes runs one card at a time.
 
 | In progress | Ready | Done | Needs review | Blocked |
 | ---: | ---: | ---: | ---: | ---: |
 | 0 | 200 | 0 | 0 | 0 |
-
-The 200 archived cards are ready in the serial replay queue.
 
 | Submission outcome | Cards |
 | --- | ---: |

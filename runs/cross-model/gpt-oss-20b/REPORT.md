@@ -2,7 +2,7 @@
 
 Private preview research.
 
-Runner finished 28 of 35 jobs. 3 returned process errors. Current job is legacy-executed-pairs.
+Runner finished 29 of 35 jobs. 3 returned process errors. Current job is kanban-200.
 
 The comparison uses the archived task variants and original rubrics. The local checkpoint is MXFP4 and runs on the LawLab RTX 3090. Hosted MiniCPM settings are provider-controlled. The adapter makes the original JSON Schema default explicit for local inference. Its failed calibration runs are outside the scored replay.
 
@@ -96,7 +96,7 @@ Supervision scores are automatic rules checks on calibrated worker outputs. Fina
 ## Remaining evidence
 
 - Odyssey one-shot generated an HTML artifact. See [the Chromium checks and exact dependency diagnostic](odyssey-one-shot/README.md).
-- Legacy mechanical screens. MiniCPM passed 6/11. GPT-OSS pass counts so far: Pending.
+- Legacy mechanical screens. MiniCPM passed 6/11. GPT-OSS pass counts so far: 2/11.
 
 Per-case outcomes and failure checks appear in [comparison.json](comparison.json). Job state appears in [status.json](status.json). See [methods and coverage](METHODS.md) and [observed transfer across models](TRANSFER-NOTES.md).
 

@@ -1,23 +1,23 @@
 # GPT-OSS-20B 200-task Kanban board
 
-Updated 2026-11-25T19:24:06+00:00. Hermes runs one card at a time.
+Updated 2026-11-25T19:24:35+00:00. Hermes runs one card at a time.
 
 | In progress | Ready | Done | Needs review | Blocked |
 | ---: | ---: | ---: | ---: | ---: |
-| 1 | 29 | 122 | 48 | 0 |
+| 1 | 28 | 122 | 49 | 0 |
 
 | Submission outcome | Cards |
 | --- | ---: |
 | Passed on the first submission | 95 |
 | Passed after rejection feedback | 27 |
 | Accepted submission failed independent grading | 21 |
-| No accepted result | 27 |
+| No accepted result | 28 |
 | Runner error | 0 |
 
 | Task type | Done | Needs review | Remaining |
 | --- | ---: | ---: | ---: |
 | inbox | 17 | 0 | 3 |
-| orders | 3 | 14 | 3 |
+| orders | 3 | 15 | 2 |
 | calendar | 10 | 7 | 3 |
 | recall | 17 | 0 | 3 |
 | digest | 13 | 4 | 3 |
@@ -31,11 +31,10 @@ Updated 2026-11-25T19:24:06+00:00. Hermes runs one card at a time.
 
 ## In progress (1)
 
-- K171 · Order intake 18
-
-## Ready (29)
-
 - K172 · Calendar scheduling 18
+
+## Ready (28)
+
 - K173 · Decision lookup 18
 - K174 · Incident alerts 18
 - K175 · Vendor comparison 18
@@ -190,7 +189,7 @@ Updated 2026-11-25T19:24:06+00:00. Hermes runs one card at a time.
 - [K169 · Invoice reconciliation 17](batches/17-01/K169-1/grade.json) · 34.6 s
 - [K170 · Calendar cancellation 17](batches/17-01/K170-1/grade.json) · 18.2 s
 
-## Needs review (48)
+## Needs review (49)
 
 - [K002 · Order intake 01](batches/01-01/K002-1/grade.json) · 23.2 s · created_ids, blocked, exact_result_fields
 - [K009 · Decision filing 01](batches/01-01/K009-1/grade.json) · 45.8 s · no_rejected_mutations
@@ -240,6 +239,7 @@ Updated 2026-11-25T19:24:06+00:00. Hermes runs one card at a time.
 - [K158 · Calendar scheduling 16](batches/16-01/K158-1/grade.json) · 15.4 s · start_utc, end_utc, exact_result_fields, source_reads, mock_actions, no_rejected_mutations, agent_completed
 - [K161 · Decision filing 17](batches/17-01/K161-1/grade.json) · 50.1 s · saved_ids, exact_result_fields, no_rejected_mutations, agent_completed
 - [K164 · Order intake 17](batches/17-01/K164-1/grade.json) · 40.5 s · created_ids, blocked, exact_result_fields, no_rejected_mutations, agent_completed
+- [K171 · Order intake 18](batches/18-01/K171-1/grade.json) · 27.9 s · created_ids, blocked, exact_result_fields, no_rejected_mutations
 
 ## Blocked (0)
 

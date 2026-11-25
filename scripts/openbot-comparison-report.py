@@ -101,6 +101,16 @@ def change_report():
         p=f"{sum(r['openbot_pass'] for r in valid)}/{len(valid)}" if valid else 'Pending'
         h=f"{sum(r['hermes_pass'] for r in valid)}/{len(valid)}" if valid else 'Pending'
         lines.append(f'| {family} | {p} | {h} |')
+    legacy=[]
+    for old in read(ROOT/'results-index.json',[]):
+        new=read(OUT/'legacy'/old['run']/'grade.json',{})
+        score=new.get('independent_grade',{}).get('automated_all_pass')
+        if isinstance(score,bool):
+            legacy.append({'id':old['run'],'openbot_pass':score,'hermes_pass':old['checks_pass']})
+    if legacy:
+        lines += ['', '## Earlier graded cases', '',
+                  f"{len(legacy)}/11 paired. OpenBot passed {sum(r['openbot_pass'] for r in legacy)} "
+                  f"and Hermes passed {sum(r['hermes_pass'] for r in legacy)}."]
     lines += ['', '## Odyssey', '']
     for mode in ('odyssey-one-shot','odyssey-repair'):
         item=read(OUT/mode/'summary.json',{})
@@ -110,7 +120,7 @@ def change_report():
         else:
             lines.append(f'- {mode} is queued.')
     lines.append('')
-    progress={'updated':iso(),'workflow_pairs':paired,'board_pairs':outcomes,'adaptive_pairs':expanded}
+    progress={'updated':iso(),'workflow_pairs':paired,'board_pairs':outcomes,'adaptive_pairs':expanded,'legacy_pairs':legacy}
     return '\n'.join(lines),progress
 
 

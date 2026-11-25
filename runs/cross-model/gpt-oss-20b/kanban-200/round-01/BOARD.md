@@ -1,14 +1,14 @@
 # GPT-OSS-20B 200-task Kanban board
 
-Updated 2026-11-25T18:55:30+00:00. Hermes runs one card at a time.
+Updated 2026-11-25T18:55:56+00:00. Hermes runs one card at a time.
 
 | In progress | Ready | Done | Needs review | Blocked |
 | ---: | ---: | ---: | ---: | ---: |
-| 0 | 100 | 72 | 28 | 0 |
+| 1 | 98 | 73 | 28 | 0 |
 
 | Submission outcome | Cards |
 | --- | ---: |
-| Passed on the first submission | 54 |
+| Passed on the first submission | 55 |
 | Passed after rejection feedback | 18 |
 | Accepted submission failed independent grading | 13 |
 | No accepted result | 15 |
@@ -16,7 +16,7 @@ Updated 2026-11-25T18:55:30+00:00. Hermes runs one card at a time.
 
 | Task type | Done | Needs review | Remaining |
 | --- | ---: | ---: | ---: |
-| inbox | 10 | 0 | 10 |
+| inbox | 11 | 0 | 9 |
 | orders | 2 | 8 | 10 |
 | calendar | 7 | 3 | 10 |
 | recall | 10 | 0 | 10 |
@@ -29,13 +29,12 @@ Updated 2026-11-25T18:55:30+00:00. Hermes runs one card at a time.
 
 [Protocol](../../../../../protocol/HERMES-KANBAN-200.md) · [Card fixtures](cards.json)
 
-## In progress (0)
+## In progress (1)
 
-
-## Ready (100)
-
-- K101 · Inbox triage 11
 - K102 · Order intake 11
+
+## Ready (98)
+
 - K103 · Calendar scheduling 11
 - K104 · Decision lookup 11
 - K105 · Incident alerts 11
@@ -135,7 +134,7 @@ Updated 2026-11-25T18:55:30+00:00. Hermes runs one card at a time.
 - K199 · Vendor comparison 20
 - K200 · Invoice reconciliation 20
 
-## Done (72)
+## Done (73)
 
 - [K001 · Inbox triage 01](batches/01-01/K001-1/grade.json) · 7.9 s
 - [K003 · Calendar scheduling 01](batches/01-01/K003-1/grade.json) · 20.5 s
@@ -209,6 +208,7 @@ Updated 2026-11-25T18:55:30+00:00. Hermes runs one card at a time.
 - [K098 · Incident alerts 10](batches/10-01/K098-1/grade.json) · 21.8 s
 - [K099 · Vendor comparison 10](batches/10-01/K099-1/grade.json) · 8.4 s
 - [K100 · Invoice reconciliation 10](batches/10-01/K100-1/grade.json) · 14.5 s
+- [K101 · Inbox triage 11](batches/11-01/K101-1/grade.json) · 6.7 s
 
 ## Needs review (28)
 

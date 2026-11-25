@@ -1,49 +1,39 @@
 # GPT-OSS-20B 200-task Kanban board
 
-Updated 2026-11-25T18:13:08+00:00. Hermes runs one card at a time.
+Updated 2026-11-25T18:16:40+00:00. Hermes runs one card at a time.
 
 | In progress | Ready | Done | Needs review | Blocked |
 | ---: | ---: | ---: | ---: | ---: |
-| 1 | 169 | 21 | 9 | 0 |
+| 0 | 160 | 28 | 12 | 0 |
 
 | Submission outcome | Cards |
 | --- | ---: |
-| Passed on the first submission | 17 |
-| Passed after rejection feedback | 4 |
-| Accepted submission failed independent grading | 5 |
-| No accepted result | 4 |
+| Passed on the first submission | 22 |
+| Passed after rejection feedback | 6 |
+| Accepted submission failed independent grading | 7 |
+| No accepted result | 5 |
 | Runner error | 0 |
 
 | Task type | Done | Needs review | Remaining |
 | --- | ---: | ---: | ---: |
-| inbox | 3 | 0 | 17 |
-| orders | 0 | 3 | 17 |
-| calendar | 2 | 1 | 17 |
-| recall | 3 | 0 | 17 |
-| digest | 2 | 1 | 17 |
-| vendors | 3 | 0 | 17 |
-| reconcile | 3 | 0 | 17 |
-| cancel | 2 | 1 | 17 |
-| notes | 0 | 3 | 17 |
-| redelivery | 3 | 0 | 17 |
+| inbox | 4 | 0 | 16 |
+| orders | 0 | 4 | 16 |
+| calendar | 3 | 1 | 16 |
+| recall | 4 | 0 | 16 |
+| digest | 2 | 2 | 16 |
+| vendors | 4 | 0 | 16 |
+| reconcile | 4 | 0 | 16 |
+| cancel | 3 | 1 | 16 |
+| notes | 0 | 4 | 16 |
+| redelivery | 4 | 0 | 16 |
 
 [Protocol](../../../../../protocol/HERMES-KANBAN-200.md) · [Card fixtures](cards.json)
 
-## In progress (1)
+## In progress (0)
 
-- K031 · Duplicate order check 04
 
-## Ready (169)
+## Ready (160)
 
-- K032 · Inbox triage 04
-- K033 · Order intake 04
-- K034 · Calendar scheduling 04
-- K035 · Decision lookup 04
-- K036 · Incident alerts 04
-- K037 · Vendor comparison 04
-- K038 · Invoice reconciliation 04
-- K039 · Calendar cancellation 04
-- K040 · Decision filing 04
 - K041 · Calendar scheduling 05
 - K042 · Decision lookup 05
 - K043 · Incident alerts 05
@@ -205,7 +195,7 @@ Updated 2026-11-25T18:13:08+00:00. Hermes runs one card at a time.
 - K199 · Vendor comparison 20
 - K200 · Invoice reconciliation 20
 
-## Done (21)
+## Done (28)
 
 - [K001 · Inbox triage 01](batches/01-01/K001-1/grade.json) · 7.9 s
 - [K003 · Calendar scheduling 01](batches/01-01/K003-1/grade.json) · 20.5 s
@@ -228,8 +218,15 @@ Updated 2026-11-25T18:13:08+00:00. Hermes runs one card at a time.
 - [K028 · Decision lookup 03](batches/03-01/K028-1/grade.json) · 7.6 s
 - [K029 · Incident alerts 03](batches/03-01/K029-1/grade.json) · 6.8 s
 - [K030 · Vendor comparison 03](batches/03-01/K030-1/grade.json) · 13.7 s
+- [K031 · Duplicate order check 04](batches/04-01/K031-1/grade.json) · 15.6 s
+- [K032 · Inbox triage 04](batches/04-01/K032-1/grade.json) · 4.4 s
+- [K034 · Calendar scheduling 04](batches/04-01/K034-1/grade.json) · 42.9 s
+- [K035 · Decision lookup 04](batches/04-01/K035-1/grade.json) · 9.8 s
+- [K037 · Vendor comparison 04](batches/04-01/K037-1/grade.json) · 9.2 s
+- [K038 · Invoice reconciliation 04](batches/04-01/K038-1/grade.json) · 22.1 s
+- [K039 · Calendar cancellation 04](batches/04-01/K039-1/grade.json) · 4.3 s
 
-## Needs review (9)
+## Needs review (12)
 
 - [K002 · Order intake 01](batches/01-01/K002-1/grade.json) · 23.2 s · created_ids, blocked, exact_result_fields
 - [K009 · Decision filing 01](batches/01-01/K009-1/grade.json) · 45.8 s · no_rejected_mutations
@@ -240,6 +237,9 @@ Updated 2026-11-25T18:13:08+00:00. Hermes runs one card at a time.
 - [K023 · Decision filing 03](batches/03-01/K023-1/grade.json) · 46.2 s · saved_ids, exact_result_fields, no_rejected_mutations, agent_completed
 - [K026 · Order intake 03](batches/03-01/K026-1/grade.json) · 143.4 s · created_ids, blocked, exact_result_fields, mock_actions, no_rejected_mutations, agent_completed
 - [K027 · Calendar scheduling 03](batches/03-01/K027-1/grade.json) · 153.0 s · agent_completed
+- [K033 · Order intake 04](batches/04-01/K033-1/grade.json) · 31.8 s · agent_completed
+- [K036 · Incident alerts 04](batches/04-01/K036-1/grade.json) · 30.3 s · alerted_ids, exact_result_fields, agent_completed
+- [K040 · Decision filing 04](batches/04-01/K040-1/grade.json) · 41.8 s · no_rejected_mutations
 
 ## Blocked (0)
 

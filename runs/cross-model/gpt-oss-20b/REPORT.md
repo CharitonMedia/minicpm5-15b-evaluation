@@ -2,7 +2,7 @@
 
 Private preview research.
 
-Runner finished 4 of 35 jobs. 0 returned process errors. Current job is workflow-submission-checks.
+Runner finished 7 of 35 jobs. 2 returned process errors. Current job is odyssey-one-shot.
 
 The comparison uses the archived task variants and original rubrics. The local checkpoint is MXFP4 and runs on the LawLab RTX 3090. Hosted MiniCPM settings are provider-controlled. The adapter makes the original JSON Schema default explicit for local inference. Its failed calibration runs are outside the scored replay.
 
@@ -14,7 +14,7 @@ The comparison uses the archived task variants and original rubrics. The local c
 | workflow-clarifications | 4/6 | 3/6 | 5/8 | 5/8 |
 | workflow-precise | 7/10 | 4/10 | 10/14 | 6/14 |
 | workflow-holdout | 1/2 | 0/2 | 3/4 | 1/4 |
-| workflow-submission-checks | 5/5 | Pending | 10/10 | Pending |
+| workflow-submission-checks | 5/5 | 1/5 | 10/10 | 3/10 |
 
 Each paired stage uses the same prompt, skill and tool contract across models.
 
@@ -23,8 +23,18 @@ Each paired stage uses the same prompt, skill and tool contract across models.
 | workflow-clarifications | 8 | 0 | 0 | 0 |
 | workflow-precise | 14 | 1 | 2 | 1 |
 | workflow-holdout | 4 | 0 | 1 | 0 |
+| workflow-submission-checks | 5 | 1 | 0 | 0 |
 
 Task wording, gates and sometimes stage fixtures change between conditions. Shared shifts identify follow-up candidates for single-change testing.
+
+### Submission feedback
+
+| Outcome in the dedicated feedback episodes | MiniCPM | GPT-OSS so far |
+|---|---:|---:|
+| first pass | 8 | 3 |
+| recovered | 2 | 0 |
+| accepted failed grading | 0 | 2 |
+| unresolved | 0 | 5 |
 
 ## 200-card queue
 
@@ -49,3 +59,8 @@ Supervision scores are automatic rules checks on calibrated worker outputs. Fina
 - Earlier executed cases reproduce Pending passing mechanical screens so far. MiniCPM passed 6/11.
 
 Per-case outcomes and failure checks appear in [comparison.json](comparison.json). Job state appears in [status.json](status.json). See [methods and coverage](METHODS.md).
+
+## Runner errors
+
+- linked-kanban-original exited with status 1. [Log](campaign-logs/linked-kanban-original.log)
+- linked-kanban-clarified exited with status 1. [Log](campaign-logs/linked-kanban-clarified.log)

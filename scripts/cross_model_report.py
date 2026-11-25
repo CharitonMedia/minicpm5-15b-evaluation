@@ -257,6 +257,7 @@ def main():
     jobs = list(gradable_jobs(status))
     transitions = stage_transfers(workflows)
     shot = read(EVIDENCE / 'odyssey-one-shot/summary.json', {})
+    shot_diagnostic = read(EVIDENCE / 'odyssey-one-shot/browser-authentic-dependencies/browser.json', {})
     baseline_shot = read(ROOT / 'runs/live-research/odyssey-20261125T031352Z/browser-original.json', {})
     progress = {
         'updated_utc': status.get('updated_utc'), 'workflow_profiles': workflows, 'kanban': board,
@@ -264,7 +265,8 @@ def main():
         'active': active.get('label'),
         'workflow_transitions': transitions,
         'paired_jobs': jobs, 'legacy': legacy,
-        'one_shot': {'oss': shot, 'minicpm_initial_canvas_count': len(baseline_shot.get('captures', [{}])[0].get('canvases', []))},
+        'one_shot': {'oss': shot, 'oss_exact_dependencies_browser_probe': shot_diagnostic,
+                     'minicpm_initial_canvas_count': len(baseline_shot.get('captures', [{}])[0].get('canvases', []))},
     }
     save(EVIDENCE / 'comparison.json', json.dumps(progress, indent=2) + '\n')
     lines = [
@@ -317,7 +319,7 @@ def main():
             old, new = (' → '.join(row['skill_sequence'][key]) or 'No skill tool calls' for key in ('minicpm','oss'))
             lines.append(f"| {row['label']} | {old} | {new} |")
     lines += ['', 'Supervision scores are automatic rules checks on calibrated worker outputs. Final narrative and feedback fidelity have separate manual rubrics. Office data scores are separate from skill selection, sequencing and application.', '',
-              '## Remaining evidence', '', '- ' + (f"Odyssey one-shot generated an HTML artifact. See [its Chromium receipt](odyssey-one-shot/summary.json)." if shot.get('artifact_sha256') else 'Odyssey one-shot artifact report pending.'),
+              '## Remaining evidence', '', '- ' + (f"Odyssey one-shot generated an HTML artifact. See [the Chromium checks and exact dependency diagnostic](odyssey-one-shot/README.md)." if shot.get('artifact_sha256') else 'Odyssey one-shot artifact report pending.'),
               f"- Earlier executed cases reproduce {tally(legacy,'oss',True)} passing mechanical screens so far. MiniCPM passed {tally(legacy,'minicpm',True)}.", '',
               'Per-case outcomes and failure checks appear in [comparison.json](comparison.json). Job state appears in [status.json](status.json). See [methods and coverage](METHODS.md).']
     if runner_errors:

@@ -2,7 +2,7 @@
 
 Private preview research.
 
-Runner finished 8 of 35 jobs. 2 returned process errors. Current job is odyssey-repair.
+Runner finished 10 of 35 jobs. 3 returned process errors. Current job is adaptive-02-persistent.
 
 The comparison uses the archived task variants and original rubrics. The local checkpoint is MXFP4 and runs on the LawLab RTX 3090. Hosted MiniCPM settings are provider-controlled. The adapter makes the original JSON Schema default explicit for local inference. Its failed calibration runs are outside the scored replay.
 
@@ -50,12 +50,14 @@ Task wording, gates and sometimes stage fixtures change between conditions. Shar
 
 | Condition | Check | MiniCPM | GPT-OSS |
 |---|---|---:|---:|
+| odyssey-repair | effective_pass | False | False |
+| adaptive-01-persistent | automatic supervision rules | False | Unpaired |
 
 Supervision scores are automatic rules checks on calibrated worker outputs. Final narrative and feedback fidelity have separate manual rubrics. Office data scores are separate from skill selection, sequencing and application.
 
 ## Remaining evidence
 
-- Odyssey one-shot generated an HTML artifact. See [its Chromium receipt](odyssey-one-shot/summary.json).
+- Odyssey one-shot generated an HTML artifact. See [the Chromium checks and exact dependency diagnostic](odyssey-one-shot/README.md).
 - Earlier executed cases reproduce Pending passing mechanical screens so far. MiniCPM passed 6/11.
 
 Per-case outcomes and failure checks appear in [comparison.json](comparison.json). Job state appears in [status.json](status.json). See [methods and coverage](METHODS.md).
@@ -64,3 +66,4 @@ Per-case outcomes and failure checks appear in [comparison.json](comparison.json
 
 - linked-kanban-original exited with status 1. [Log](campaign-logs/linked-kanban-original.log)
 - linked-kanban-clarified exited with status 1. [Log](campaign-logs/linked-kanban-clarified.log)
+- odyssey-repair exited with status 1. [Log](campaign-logs/odyssey-repair.log)

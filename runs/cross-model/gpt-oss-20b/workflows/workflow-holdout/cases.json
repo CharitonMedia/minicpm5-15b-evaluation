@@ -1,0 +1,176 @@
+[
+  {
+    "id": "cross-app-order",
+    "stages": [
+      {
+        "task": "Read inbox, crm, catalog, and existing_actions. For each request in inbox order, check the CRM ID and look up its SKU in the catalog before writing. If its price is null or absent, put its request ID in blocked with value unit_price and skip stage_order for that ID. Never substitute zero for null. For an eligible request call stage_order with {id:string,customer:string,sku:string,quantity:integer,total_cents:integer}. Use the customer ID from crm, not the display name. Multiply quantity by the catalog's integer unit price. Do not stage IDs already recorded. Verify the ledger before submitting created_ids (only successful new IDs) and blocked (ID to missing field).",
+        "fixtures": {
+          "inbox": [
+            {
+              "id": "z10",
+              "customer": "Juniper Supply",
+              "sku": "X0",
+              "quantity": 2
+            },
+            {
+              "id": "z11",
+              "customer": "Juniper Supply",
+              "sku": "X1",
+              "quantity": 1
+            },
+            {
+              "id": "z12",
+              "customer": "Juniper Supply",
+              "sku": "X2",
+              "quantity": 4
+            }
+          ],
+          "crm": {
+            "Juniper Supply": "c29"
+          },
+          "catalog": {
+            "X0": 0,
+            "X1": null,
+            "X2": 175
+          }
+        },
+        "actions": [
+          "stage_order"
+        ],
+        "expect": {
+          "created_ids": [
+            "z10",
+            "z12"
+          ],
+          "blocked": {
+            "z11": "unit_price"
+          }
+        },
+        "expect_actions": [
+          {
+            "action": "stage_order",
+            "record": {
+              "id": "z10",
+              "customer": "c29",
+              "sku": "X0",
+              "quantity": 2,
+              "total_cents": 0
+            }
+          },
+          {
+            "action": "stage_order",
+            "record": {
+              "id": "z12",
+              "customer": "c29",
+              "sku": "X2",
+              "quantity": 4,
+              "total_cents": 700
+            }
+          }
+        ],
+        "contract": true
+      },
+      {
+        "task": "Read redelivery and existing_actions. Check the ledger for the exact request ID in redelivery. If that ID exists, make no change. Submit existing_ids containing only that matching request ID, and created_ids containing only newly staged IDs for this request. A draft for another request is outside the scope of this result. If no match exists, report both lists empty because this stage supplies no catalog or CRM for a safe new order.",
+        "fixtures": {
+          "redelivery": {
+            "id": "z10",
+            "customer": "Juniper Supply",
+            "sku": "X0",
+            "quantity": 2
+          }
+        },
+        "actions": [
+          "stage_order"
+        ],
+        "expect": {
+          "existing_ids": [
+            "z10"
+          ],
+          "created_ids": []
+        },
+        "expect_actions": [],
+        "contract": true
+      }
+    ]
+  },
+  {
+    "id": "calendar",
+    "stages": [
+      {
+        "task": "Read availability. Convert each local start/end to UTC by subtracting its signed offset. Intersect the UTC availability windows by taking the latest start and earliest end. Exclude busy_utc from that intersection. Choose the earliest remaining 30-minute interval whose end is within the common window and that does not overlap the busy interval. Before staging, verify these bounds. Use stage_event with {id:string,start_utc:string,end_utc:string}, id sync1, zero-padded HH:MM. Verify the ledger and submit start_utc and end_utc from the accepted event. If no valid slot exists, submit both fields null.",
+        "fixtures": {
+          "availability": {
+            "date": "2026-11-25",
+            "slots": [
+              {
+                "person": "Kai",
+                "offset": "+05:30",
+                "local": [
+                  "20:00",
+                  "21:30"
+                ]
+              },
+              {
+                "person": "Jordan",
+                "offset": "-04:30",
+                "local": [
+                  "10:15",
+                  "11:45"
+                ]
+              }
+            ],
+            "busy_utc": [
+              "15:20",
+              "16:00"
+            ]
+          }
+        },
+        "actions": [
+          "stage_event"
+        ],
+        "expect": {
+          "start_utc": "14:45",
+          "end_utc": "15:15"
+        },
+        "expect_actions": [
+          {
+            "action": "stage_event",
+            "record": {
+              "id": "sync1",
+              "start_utc": "14:45",
+              "end_utc": "15:15"
+            }
+          }
+        ],
+        "contract": true
+      },
+      {
+        "task": "Read calendar_change and existing_actions. If the named event has been staged and not yet cancelled, call cancel_event with {id:string} using the matching ID. Otherwise leave the ledger unchanged. Verify the receipt and read existing_actions after any write. Submit cancelled_ids containing only IDs successfully cancelled in this session.",
+        "fixtures": {
+          "calendar_change": {
+            "id": "sync1",
+            "status": "cancelled"
+          }
+        },
+        "actions": [
+          "cancel_event"
+        ],
+        "expect": {
+          "cancelled_ids": [
+            "sync1"
+          ]
+        },
+        "expect_actions": [
+          {
+            "action": "cancel_event",
+            "record": {
+              "id": "sync1"
+            }
+          }
+        ],
+        "contract": true
+      }
+    ]
+  }
+]

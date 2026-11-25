@@ -2,6 +2,8 @@
 
 Private preview research.
 
+Runner finished 3 of 35 jobs. 0 returned process errors. Current job is workflow-holdout.
+
 The comparison uses the archived task variants and original rubrics. The local checkpoint is MXFP4 and runs on the LawLab RTX 3090. Hosted MiniCPM settings are provider-controlled. The adapter makes the original JSON Schema default explicit for local inference. Its failed calibration runs are outside the scored replay.
 
 ## Workflow guidance
@@ -10,7 +12,7 @@ The comparison uses the archived task variants and original rubrics. The local c
 |---|---:|---:|---:|---:|
 | workflow-original | 4/10 | 4/10 | 8/14 | 7/14 |
 | workflow-clarifications | 4/6 | 3/6 | 5/8 | 5/8 |
-| workflow-precise | 7/10 | Pending | 10/14 | Pending |
+| workflow-precise | 7/10 | 4/10 | 10/14 | 6/14 |
 | workflow-holdout | 1/2 | Pending | 3/4 | Pending |
 | workflow-submission-checks | 5/5 | Pending | 10/10 | Pending |
 
@@ -19,6 +21,7 @@ Each paired stage uses the same prompt, skill and tool contract across models.
 | Refined condition compared with original | Matching stage names | Both gained a pass | Both still failed | Both lost a pass |
 |---|---:|---:|---:|---:|
 | workflow-clarifications | 8 | 0 | 0 | 0 |
+| workflow-precise | 14 | 1 | 2 | 1 |
 
 Task wording, gates and sometimes stage fixtures change between conditions. Shared shifts identify follow-up candidates for single-change testing.
 

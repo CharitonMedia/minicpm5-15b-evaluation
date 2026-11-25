@@ -40,6 +40,23 @@ def same_bytes(a, b):
     return a.is_file() and b.is_file() and a.read_bytes() == b.read_bytes()
 
 
+
+def submission_profile(folder):
+    path = folder / 'tool-ledger.jsonl'
+    if not path.is_file():
+        return None
+    submissions = []
+    for line in path.read_text().splitlines():
+        try:
+            row = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        if row.get('tool') == 'submit_result':
+            error = (row.get('result') or {}).get('error')
+            submissions.append({'error': str(error) if error else None})
+    return submissions
+
+
 def workflow_scores():
     report = []
     for label, stamp in SANDBOX.items():
@@ -68,6 +85,10 @@ def workflow_scores():
                 'same_prompt_and_tools': matching if new_grade is not None else None,
                 'minicpm_failed_checks': [name for name, passed in old_grade['checks'].items() if not passed],
                 'oss_failed_checks': [name for name, passed in new_grade['checks'].items() if not passed] if valid else [],
+                'minicpm_submissions': submission_profile(old_path.parent),
+                'oss_submissions': submission_profile(new_case) if valid else None,
+                'minicpm_submission_outcome': old_grade.get('submission_check', {}).get('status'),
+                'oss_submission_outcome': new_grade.get('submission_check', {}).get('status') if valid else None,
             })
         report.append({
             'name': label, 'minicpm_cases': old,
@@ -119,8 +140,31 @@ def board_scores():
             'minicpm_failed_checks': row.get('failed_checks', []),
             'oss_failed_checks': candidate.get('failed_checks', []),
         })
+    groups = dict.fromkeys(row['kind'] for row in rows)
+    for kind in groups:
+        groups[kind] = outcome_pairs([row for row in rows if row['kind'] == kind])
     return {'minicpm': old['outcomes'], 'oss': new.get('outcomes', {}),
-            'by_card': rows, 'matched_outcomes': outcome_pairs(rows)}
+            'by_card': rows, 'matched_outcomes': outcome_pairs(rows), 'matched_outcomes_by_kind': groups}
+
+
+
+def skill_sequence(folder):
+    trace = read(folder / 'result-1.json', {})
+    sequence = []
+    for message in trace.get('messages', []):
+        for call in message.get('tool_calls') or []:
+            function = call.get('function', {})
+            name = function.get('name', '')
+            if name == 'skills_list':
+                sequence.append(name)
+            elif name == 'skill_view':
+                try:
+                    arguments = json.loads(function.get('arguments', '{}'))
+                except (TypeError, ValueError):
+                    continue
+                if isinstance(arguments, dict):
+                    sequence.append(name + '(' + str(arguments.get('name', '')) + ')')
+    return sequence
 
 
 def gradable_jobs(status):
@@ -147,7 +191,7 @@ def gradable_jobs(status):
                    'check': 'objective data', 'minicpm': a.get('objective_checks_pass'),
                    'oss': b.get('objective_checks_pass') if valid else None,
                    'valid': bool(valid), 'candidate': str(replay.relative_to(EVIDENCE)),
-                   'checks': b.get('checks'), 'skill_tool_calls': b.get('api', {}).get('skill_tool_calls')}
+                   'checks': b.get('checks'), 'skill_sequence': {'minicpm': skill_sequence(baseline), 'oss': skill_sequence(replay)}}
             continue
         if family == 'supervision' and replay:
             a = read(baseline / 'GRADE.json', {})
@@ -206,12 +250,18 @@ def stage_details(row):
 def main():
     status = read(STATUS, {})
     workflows, board, legacy = workflow_scores(), board_scores(), legacy_scores()
+    planned = read(EVIDENCE / 'full-plan.json', status.get('plan', []))
+    finished = {row['label']: row for row in status.get('finished', [])}
+    runner_errors = [row for row in finished.values() if row['exit_code'] != 0]
+    active = status.get('active') or {}
     jobs = list(gradable_jobs(status))
     transitions = stage_transfers(workflows)
     shot = read(EVIDENCE / 'odyssey-one-shot/summary.json', {})
     baseline_shot = read(ROOT / 'runs/live-research/odyssey-20261125T031352Z/browser-original.json', {})
     progress = {
         'updated_utc': status.get('updated_utc'), 'workflow_profiles': workflows, 'kanban': board,
+        'run_count': {'planned': len(planned), 'finished': len(finished), 'runner_errors': len(runner_errors)},
+        'active': active.get('label'),
         'workflow_transitions': transitions,
         'paired_jobs': jobs, 'legacy': legacy,
         'one_shot': {'oss': shot, 'minicpm_initial_canvas_count': len(baseline_shot.get('captures', [{}])[0].get('canvases', []))},
@@ -220,6 +270,8 @@ def main():
     lines = [
         '# Cross-model replay · GPT-OSS-20B and MiniCPM5-15B-A2.5B', '',
         'Private preview research.', '',
+        f"Runner finished {len(finished)} of {len(planned)} jobs. {len(runner_errors)} returned process errors. "
+        + (f"Current job is {active['label']}." if active else 'See the status and per-case evidence for results.'), '',
         'The comparison uses the archived task variants and original rubrics. The local checkpoint is MXFP4 and runs on the LawLab RTX 3090. Hosted MiniCPM settings are provider-controlled. The adapter makes the original JSON Schema default explicit for local inference. Its failed calibration runs are outside the scored replay.', '',
         '## Workflow guidance', '',
         '| Condition | MiniCPM cases | GPT-OSS cases | MiniCPM stages | GPT-OSS stages available |', '|---|---:|---:|---:|---:|'
@@ -234,18 +286,44 @@ def main():
             values = [row[key] for key in ('name','paired_stages','both_improved','both_still_failed','both_lost_pass')]
             lines.append('| ' + ' | '.join(map(str, values)) + ' |')
         lines += ['', 'Task wording, gates and sometimes stage fixtures change between conditions. Shared shifts identify follow-up candidates for single-change testing.', '']
+    reviewed = next(row['stage_pairs'] for row in workflows if row['name'] == 'workflow-submission-checks')
+    if any(row['oss_submission_outcome'] is not None for row in reviewed):
+        lines += ['### Submission feedback', '',
+                  '| Outcome in the dedicated feedback episodes | MiniCPM | GPT-OSS so far |',
+                  '|---|---:|---:|']
+        for key in ('first_pass','recovered','accepted_failed_grading','unresolved'):
+            old, new = (sum(row[f'{name}_submission_outcome'] == key for row in reviewed) for name in ('minicpm','oss'))
+            lines.append(f"| {key.replace('_',' ')} | {old} | {new} |")
+        lines.append('')
     lines += ['## 200-card queue', '',
               '| Outcome | MiniCPM | GPT-OSS so far |', '|---|---:|---:|']
     for key in ('first_pass','recovered','accepted_failed_grading','unresolved','infrastructure_error'):
         lines.append(f"| {key.replace('_',' ')} | {board['minicpm'].get(key,0)} | {board['oss'].get(key,0) if board['oss'] else 'Pending'} |")
+    if board['matched_outcomes']:
+        labels = ('pass → pass','pass → fail','fail → pass','fail → fail')
+        lines += ['', 'Outcomes are paired by card ID. Each arrow compares MiniCPM to GPT-OSS.', '',
+                  '| Task type | ' + ' | '.join(labels) + ' |', '|---|---:|---:|---:|---:|']
+        for kind, counts in board['matched_outcomes_by_kind'].items():
+            values = [str(counts.get(label,0)) for label in labels]
+            lines.append('| ' + ' | '.join([kind.replace('-',' '),*values]) + ' |')
     lines += ['', '## Linked Kanban, delegation, office, and repair', '',
               '| Condition | Check | MiniCPM | GPT-OSS |', '|---|---|---:|---:|']
     for row in jobs:
         lines.append(f"| {row['label']} | {row['check']} | {row['minicpm']} | {row['oss'] if row['oss'] is not None else 'Unpaired'} |")
+    office = [row for row in jobs if row['family']=='office' and row['valid']]
+    if office:
+        lines += ['', '| Office run | MiniCPM skill tool order | GPT-OSS skill tool order |', '|---|---|---|']
+        for row in office:
+            old, new = (' → '.join(row['skill_sequence'][key]) or 'No skill tool calls' for key in ('minicpm','oss'))
+            lines.append(f"| {row['label']} | {old} | {new} |")
     lines += ['', 'Supervision scores are automatic rules checks on calibrated worker outputs. Final narrative and feedback fidelity have separate manual rubrics. Office data scores are separate from skill selection, sequencing and application.', '',
               '## Remaining evidence', '', '- ' + (f"Odyssey one-shot generated an HTML artifact. See [its Chromium receipt](odyssey-one-shot/summary.json)." if shot.get('artifact_sha256') else 'Odyssey one-shot artifact report pending.'),
               f"- Earlier executed cases reproduce {tally(legacy,'oss',True)} passing mechanical screens so far. MiniCPM passed {tally(legacy,'minicpm',True)}.", '',
               'Per-case outcomes and failure checks appear in [comparison.json](comparison.json). Job state appears in [status.json](status.json). See [methods and coverage](METHODS.md).']
+    if runner_errors:
+        lines.extend(['', '## Runner errors', ''])
+        for row in runner_errors:
+            lines.append(f"- {row['label']} exited with status {row['exit_code']}. [Log](campaign-logs/{row['label']}.log)")
     save(EVIDENCE / 'REPORT.md', '\n'.join(lines) + '\n')
 
 

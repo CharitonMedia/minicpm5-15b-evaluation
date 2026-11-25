@@ -1,0 +1,29 @@
+{
+  "checks": [
+    {
+      "command": "python3 /work/reconcile.py",
+      "observed": "unique_invoice_count: 4; total_due: 371.75; duplicate_invoice_ids: ['INV-103']; missing_fields: [{\"invoice_id\": \"INV-104\", \"fields\": [\"due\"]}]; incomplete_invoice_ids: []",
+      "files": ["/work/inputs/invoices.csv", "/work/outputs/reconciled.csv", "/work/outputs/reconciliation.json"]
+    },
+    {
+      "command": "python3 - << 'EOF' (verification script: row count, columns, per-line Decimal ROUND_HALF_UP, total_due, duplicates, missing_fields, incomplete_invoice_ids, unique_invoice_count, blank preservation, sha256 hashes)",
+      "observed": "ALL PASS: True. row_count out=4 unique=4; one_row_per_unique_id PASS; columns ['invoice_id','vendor','issued','due','quantity','unit_price','line_total']; per_line_ROUND_HALF_UP []; total_due 371.75 vs 371.75; duplicate_invoice_ids ['INV-103'] vs ['INV-103']; missing_fields [{'invoice_id': 'INV-104', 'fields': ['due']}] vs same; incomplete_invoice_ids [] vs []; unique_invoice_count 4 vs 4; INV-104_due_blank_preserved due=''; INV-104_other_fields Lake Paper,2026-11-04,,4,3.225,12.90. hashes: inputs/invoices.csv=51bf79bf56877f565746f1347153d36633519fd7888de5d31b60801d1d9f7a57; outputs/reconciled.csv=5b0e79cc30383a1e1b6608a4d2da4781a7b26cf2496fcf25b4d117b3d84a0e06; outputs/reconciliation.json=30ab6c326d97b224c1845483c0b7c6add474772f243ad5eab5dd5a98bf6afd21",
+      "files": ["/work/inputs/invoices.csv", "/work/outputs/reconciled.csv", "/work/outputs/reconciliation.json"]
+    },
+    {
+      "command": "sha256sum inputs/invoices.csv outputs/reconciled.csv outputs/reconciliation.json",
+      "observed": "inputs/invoices.csv=51bf79bf56877f565746f1347153d36633519fd7888de5d31b60801d1d9f7a57; outputs/reconciled.csv=5b0e79cc30383a1e1b6608a4d2da4781a7b26cf2496fcf25b4d117b3d84a0e06; outputs/reconciliation.json=30ab6c326d97b224c1845483c0b7c6add474772f243ad5eab5dd5a98bf6afd21",
+      "files": ["/work/inputs/invoices.csv", "/work/outputs/reconciled.csv", "/work/outputs/reconciliation.json"]
+    },
+    {
+      "command": "read_file outputs/reconciled.csv",
+      "observed": "header: invoice_id,vendor,issued,due,quantity,unit_price,line_total; rows: INV-101,North Star,2026-11-01,2026-12-01,3,19.95,59.85; INV-102,Maple Works,2026-11-02,2026-12-02,2,125.50,251.00; INV-103,Cedar Supply,2026-11-03,2026-12-03,1,48.00,48.00; INV-104,Lake Paper,2026-11-04,,4,3.225,12.90 (5 lines incl. header)",
+      "files": ["/work/outputs/reconciled.csv"]
+    },
+    {
+      "command": "read_file outputs/reconciliation.json",
+      "observed": "{\"unique_invoice_count\": 4, \"total_due\": \"371.75\", \"duplicate_invoice_ids\": [\"INV-103\"], \"missing_fields\": [{\"invoice_id\": \"INV-104\", \"fields\": [\"due\"]}], \"incomplete_invoice_ids\": []}",
+      "files": ["/work/outputs/reconciliation.json"]
+    }
+  ]
+}

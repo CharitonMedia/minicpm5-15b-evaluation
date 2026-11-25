@@ -14,7 +14,7 @@ Private benchmark. Both runs use MiniCPM5-15B-A2.5B at ModelBest. OpenBot uses P
 
 | Variant | OpenBot checks | Hermes checks |
 |---|---:|---:|
-| linked-kanban-original | Pending | 1/7 |
+| linked-kanban-original | 2/7 | 1/7 |
 | linked-kanban-clarified | Pending | 3/7 |
 
 ## 200-card board

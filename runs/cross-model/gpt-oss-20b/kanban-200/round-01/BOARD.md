@@ -1,48 +1,39 @@
 # GPT-OSS-20B 200-task Kanban board
 
-Updated 2026-11-25T18:59:27+00:00. Hermes runs one card at a time.
+Updated 2026-11-25T19:03:24+00:00. Hermes runs one card at a time.
 
 | In progress | Ready | Done | Needs review | Blocked |
 | ---: | ---: | ---: | ---: | ---: |
-| 1 | 88 | 80 | 31 | 0 |
+| 0 | 80 | 86 | 34 | 0 |
 
 | Submission outcome | Cards |
 | --- | ---: |
-| Passed on the first submission | 62 |
-| Passed after rejection feedback | 18 |
-| Accepted submission failed independent grading | 14 |
-| No accepted result | 17 |
+| Passed on the first submission | 67 |
+| Passed after rejection feedback | 19 |
+| Accepted submission failed independent grading | 15 |
+| No accepted result | 19 |
 | Runner error | 0 |
 
 | Task type | Done | Needs review | Remaining |
 | --- | ---: | ---: | ---: |
-| inbox | 11 | 0 | 9 |
-| orders | 2 | 9 | 9 |
-| calendar | 7 | 4 | 9 |
+| inbox | 12 | 0 | 8 |
+| orders | 2 | 10 | 8 |
+| calendar | 7 | 5 | 8 |
 | recall | 12 | 0 | 8 |
-| digest | 7 | 4 | 9 |
-| vendors | 11 | 0 | 9 |
-| reconcile | 10 | 1 | 9 |
-| cancel | 10 | 1 | 9 |
-| notes | 0 | 11 | 9 |
-| redelivery | 10 | 1 | 9 |
+| digest | 8 | 4 | 8 |
+| vendors | 12 | 0 | 8 |
+| reconcile | 11 | 1 | 8 |
+| cancel | 11 | 1 | 8 |
+| notes | 0 | 12 | 8 |
+| redelivery | 11 | 1 | 8 |
 
 [Protocol](../../../../../protocol/HERMES-KANBAN-200.md) · [Card fixtures](cards.json)
 
-## In progress (1)
+## In progress (0)
 
-- K112 · Incident alerts 12
 
-## Ready (88)
+## Ready (80)
 
-- K113 · Vendor comparison 12
-- K114 · Invoice reconciliation 12
-- K115 · Calendar cancellation 12
-- K116 · Decision filing 12
-- K117 · Duplicate order check 12
-- K118 · Inbox triage 12
-- K119 · Order intake 12
-- K120 · Calendar scheduling 12
 - K121 · Invoice reconciliation 13
 - K122 · Calendar cancellation 13
 - K123 · Decision filing 13
@@ -124,7 +115,7 @@ Updated 2026-11-25T18:59:27+00:00. Hermes runs one card at a time.
 - K199 · Vendor comparison 20
 - K200 · Invoice reconciliation 20
 
-## Done (80)
+## Done (86)
 
 - [K001 · Inbox triage 01](batches/01-01/K001-1/grade.json) · 7.9 s
 - [K003 · Calendar scheduling 01](batches/01-01/K003-1/grade.json) · 20.5 s
@@ -206,8 +197,14 @@ Updated 2026-11-25T18:59:27+00:00. Hermes runs one card at a time.
 - [K108 · Calendar cancellation 11](batches/11-01/K108-1/grade.json) · 9.5 s
 - [K110 · Duplicate order check 11](batches/11-01/K110-1/grade.json) · 5.9 s
 - [K111 · Decision lookup 12](batches/12-01/K111-1/grade.json) · 10.7 s
+- [K112 · Incident alerts 12](batches/12-01/K112-1/grade.json) · 21.0 s
+- [K113 · Vendor comparison 12](batches/12-01/K113-1/grade.json) · 11.9 s
+- [K114 · Invoice reconciliation 12](batches/12-01/K114-1/grade.json) · 41.2 s
+- [K115 · Calendar cancellation 12](batches/12-01/K115-1/grade.json) · 14.6 s
+- [K117 · Duplicate order check 12](batches/12-01/K117-1/grade.json) · 12.9 s
+- [K118 · Inbox triage 12](batches/12-01/K118-1/grade.json) · 5.8 s
 
-## Needs review (31)
+## Needs review (34)
 
 - [K002 · Order intake 01](batches/01-01/K002-1/grade.json) · 23.2 s · created_ids, blocked, exact_result_fields
 - [K009 · Decision filing 01](batches/01-01/K009-1/grade.json) · 45.8 s · no_rejected_mutations
@@ -240,6 +237,9 @@ Updated 2026-11-25T18:59:27+00:00. Hermes runs one card at a time.
 - [K102 · Order intake 11](batches/11-01/K102-1/grade.json) · 23.1 s · created_ids, blocked, exact_result_fields, agent_completed
 - [K103 · Calendar scheduling 11](batches/11-01/K103-1/grade.json) · 43.3 s · no_rejected_mutations
 - [K109 · Decision filing 11](batches/11-01/K109-1/grade.json) · 51.4 s · saved_ids, exact_result_fields, mock_actions, no_rejected_mutations, agent_completed
+- [K116 · Decision filing 12](batches/12-01/K116-1/grade.json) · 45.9 s · saved_ids, exact_result_fields, agent_completed
+- [K119 · Order intake 12](batches/12-01/K119-1/grade.json) · 30.6 s · created_ids, blocked, exact_result_fields, agent_completed
+- [K120 · Calendar scheduling 12](batches/12-01/K120-1/grade.json) · 51.2 s · start_utc, end_utc, mock_actions, no_rejected_mutations, agent_completed
 
 ## Blocked (0)
 

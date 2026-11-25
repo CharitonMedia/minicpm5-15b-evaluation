@@ -1,24 +1,24 @@
 # OpenBot Kanban verification holdout
 
-0 of 20 pairs completed. Results use the same model and independent grader.
+5 of 20 pairs completed. Results use the same model and independent grader.
 
 | Run | Passes on completed pairs |
 |---|---:|
-| Archived Hermes | 0/0 |
-| OpenBot, original instructions | 0/0 |
-| OpenBot, verification guide | 0/0 |
+| Archived Hermes | 5/5 |
+| OpenBot, original instructions | 5/5 |
+| OpenBot, verification guide | 5/5 |
 
 0 cards changed from fail to pass. 0 changed from pass to fail.
 
-Corrected seeded board control: 0 passes on 0 of 75 affected cards replayed.
+Corrected seeded board control: 2 passes on 2 of 75 affected cards replayed.
 
 | Card | Task | Preloaded history | Hermes | OpenBot control | OpenBot with guide |
 |---|---|---|---|---|---|
-| K103 | calendar | No | Pass | Pass | Pending |
-| K158 | calendar | No | Pass | Pending | Pending |
-| K139 | cancel | Yes | Pass | Pending | Pending |
-| K184 | cancel | Yes | Pass | Pending | Pending |
-| K174 | digest | No | Pass | Pending | Pending |
+| K103 | calendar | No | Pass | Pass | Pass |
+| K158 | calendar | No | Pass | Pass | Pass |
+| K139 | cancel | Yes | Pass | Pass | Pass |
+| K184 | cancel | Yes | Pass | Pass | Pass |
+| K174 | digest | No | Pass | Pass | Pass |
 | K181 | digest | Yes | Pass | Pending | Pending |
 | K180 | inbox | No | Pass | Pending | Pending |
 | K118 | inbox | No | Pass | Pending | Pending |

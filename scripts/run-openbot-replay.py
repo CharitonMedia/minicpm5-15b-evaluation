@@ -43,6 +43,31 @@ def desktop(expression, params):
     return json.loads(call.stdout)
 
 
+
+def free_thread_slots(force=False):
+    expression="""async ({id,force}) => {
+      const api=window.openbot.agent;
+      const snapshot=async()=> (await api.listTasks(id,'local')).tasks
+        .filter(t=>t.agentId===id && t.state!=='closed');
+      let open=await snapshot();
+      let archived=0;
+      if (force || open.length>=40) {
+        for(const t of open.filter(t=>t.state==='idle'&&!t.activeTurnId&&t.outcome)){
+          await api.closeTask({agentId:id,taskId:t.id},'local');
+          archived++;
+        }
+        open=await snapshot();
+      }
+      return {open:open.length,archived};
+    }"""
+    result=desktop(expression,{'id':AGENT['id'],'force':force})
+    if result['archived']:
+        print('ARCHIVED_THREADS',result,flush=True)
+    if result['open']>=50:
+        raise RuntimeError('OpenBot still has 50 open benchmark threads after archiving completed work')
+    return result
+
+
 def wait_turn(task,seconds=240):
     script="""async (p) => {
       const snap=await window.openbot.agent.listTasks(p.agentId,'local');
@@ -60,6 +85,7 @@ def wait_turn(task,seconds=240):
 
 
 def episode(stage, history, path, prompt, dry=False, phase=None, special=None, seconds=240):
+    free_thread_slots()
     out=RESULTS/path
     out.mkdir(parents=True,exist_ok=True)
     (out/'prompt.txt').write_text(prompt)
@@ -256,10 +282,13 @@ def extended():
 
 def main():
     parser=argparse.ArgumentParser()
-    parser.add_argument('mode',choices=['probe','smoke','campaign','extended'])
+    parser.add_argument('mode',choices=['probe','smoke','campaign','extended','archive'])
     args=parser.parse_args()
     with (RUNTIME/'campaign.lock').open('a') as handle:
         fcntl.flock(handle,fcntl.LOCK_EX|fcntl.LOCK_NB)
+        if args.mode=='archive':
+            print(json.dumps(free_thread_slots(force=True)))
+            return
         if args.mode=='extended':
             extended()
             return

@@ -1,4 +1,5 @@
 """Pair live OpenBot replay scores with the archived same-model Hermes scores."""
+from collections import Counter
 import json
 from pathlib import Path
 
@@ -76,6 +77,12 @@ def change_report():
                   f"{len(outcomes)}/200 cards paired. On these cards OpenBot passed "
                   f"{sum(r['openbot_pass'] for r in outcomes)} and Hermes passed "
                   f"{sum(r['hermes_pass'] for r in outcomes)}.", ''])
+    if outcomes:
+        counts=Counter(row['openbot_outcome'] for row in outcomes)
+        lines.extend(['| OpenBot outcome | Count |','|---|---:|'])
+        for key in ('first_pass','recovered','accepted_failed_grading','unresolved'):
+            lines.append(f"| {key.replace('_',' ')} | {counts[key]} |")
+        lines.append('')
     cycles=read(ROOT/'protocol/adaptive-20261124/cycles.json',[])
     expanded=[]
     for item in cycles:

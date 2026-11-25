@@ -5,6 +5,7 @@ import json
 import re
 from pathlib import Path
 import subprocess
+import sys
 import time
 import urllib.request
 import uuid
@@ -271,6 +272,8 @@ def main():
 
 def publish():
     try:
+        subprocess.run([sys.executable,str(ROOT/'scripts/openbot-comparison-report.py')],
+                       cwd=ROOT,check=False,timeout=45)
         result=subprocess.run(['bash',str(ROOT/'scripts/push-private.sh')],cwd=ROOT,check=False,timeout=110)
         if result.returncode:
             print('PRIVATE SYNC FAILED',result.returncode,flush=True)

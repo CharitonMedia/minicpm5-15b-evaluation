@@ -350,6 +350,8 @@ class Handler(BaseHTTPRequestHandler):
             raise ValueError('The expected benchmark prompt was not sent.')
         if 'max_completion_tokens' in wire:
             wire['max_tokens']=wire.pop('max_completion_tokens')
+        if special:
+            wire['max_tokens']=65536
         if special=='odyssey-one-shot':
             wire.pop('max_tokens',None)
             wire['temperature']=0

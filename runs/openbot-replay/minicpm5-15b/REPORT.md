@@ -41,7 +41,7 @@ Corrected seeded control replay has 8/75 grades. [Progress and holdout results](
 
 | Group | OpenBot paired passes | Hermes on the same runs |
 |---|---:|---:|
-| office | 4/6 | 4/6 |
+| office | 5/7 | 5/7 |
 | supervision | 11/11 | 8/11 |
 
 ## Odyssey

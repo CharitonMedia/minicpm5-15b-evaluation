@@ -11,9 +11,9 @@
 | Action | Owner | Deadline | Status |
 |--------|-------|----------|--------|
 | Send two supplier quotes | Ben | 2026-12-03 | pending |
-| Draft checklist | Cora | *not set* | pending |
+| Draft checklist | Cora |  | pending |
 | Conduct access review | Ada | 2026-12-04 | pending |
-| Training guide | *unresolved* | *unresolved* | unresolved |
+| Training guide |  |  | unresolved |
 
 ## Proposals
 - Buy twelve seats. No purchase authorized.

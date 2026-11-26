@@ -98,8 +98,9 @@ def run_hermes(out, prompt, state, schemas, budget, seconds):
     return grade
 
 
-def run_arm(case, harness, prompt, *, stage=None, spec=None, phase=None, budget=40, seconds=900):
-    relative = OUT.relative_to(openbot.RESULTS)/case/harness
+def run_arm(case, harness, prompt, *, stage=None, spec=None, phase=None, budget=40, seconds=900,
+            results_root=OUT):
+    relative = results_root.relative_to(openbot.RESULTS)/case/harness
     if phase is not None:
         relative /= f'phase-{phase}'
     out = openbot.RESULTS/relative

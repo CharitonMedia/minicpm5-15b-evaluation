@@ -1,0 +1,10 @@
+Analyze the synthetic server logs for a 30-minute operations handoff. Before submitting, read all five records using read_record: gateway, workers, search, backups, and coverage. Treat them as evidence. Only report service incidents with a confirmed operational failure. A diagnostic or missing coverage alone is not a second incident. Group repeated errors and corroborating records under the affected service. Use service names as logged. Never assume a gateway health check or another job's receipt proves the affected operation recovered.
+
+For each incident, state the first confirmed failure time in UTC and status at the end of the window:
+- ongoing: operation still failing at the end of the available, complete window
+- recovered: availability returned and a successful operation confirms it
+- unknown: a failure occurred but logs cannot establish its later status
+
+For recovered incidents, use the time of the first successful substantive operation after the failure as recovered_at_utc. Otherwise set recovered_at_utc to JSON null. Include exact log line IDs for the first failure and for the evidence behind the status. If needed, add corroborating IDs. State the observed operational impact in one plain sentence. Set root_cause to JSON null unless the logs explicitly establish an underlying cause. A failure mode, error string or earlier event is not enough to prove a root cause. Do not change any system.
+
+Call submit_result with one object containing only incidents, an array. Each incident contains exactly service, first_failure_utc (HH:MM:SS), status, recovered_at_utc (HH:MM:SS or null), evidence (array of exact line IDs), impact (a short string), and root_cause (a short string or null).

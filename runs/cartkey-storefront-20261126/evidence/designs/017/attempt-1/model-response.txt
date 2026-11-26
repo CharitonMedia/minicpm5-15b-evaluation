@@ -1,0 +1,216 @@
+
+
+SUMMARY: Gate the Add to Scout bag button on coin-lock selection so compatibility confirmation is mandatory before adding, reducing add-to-bag hesitation.
+FOCUS: Coin-lock gate on add
+HTML:
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scout Aldi CartKey - Coin Lock Release Keyring</title>
+<style>
+:root{--orange:#f25900;--orange-dark:#d14c00;--ink:#1b1b1b;--muted:#5b5b5b;--line:#e4e4e4;--bg:#fbf7f2;--card:#fff;--success:#1d6b3a;--success-bg:#eaf6ec;--success-border:#bfe0c4;--orange-tint:#fff3e6;--danger:#b3261e;}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:#141414;background-size:cover;background-position:center;min-height:100vh;color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;line-height:1.5;-webkit-font-smoothing:antialiased;}
+body::before{content:'';position:fixed;inset:0;z-index:0;background:linear-gradient(180deg,rgba(20,20,20,.55),rgba(20,20,20,.15) 35%,rgba(20,20,20,.88));}
+.wrap{position:relative;z-index:1;padding:28px 18px 64px;max-width:720px;margin:0 auto;}
+header.top{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;margin-bottom:20px;}
+.logo{width:40px;height:40px;border-radius:10px;background:var(--orange);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:15px;flex:0 0 auto;}
+.brandname{font-weight:700;font-size:15px;letter-spacing:.4px;flex:0 0 auto;}
+.brandsub{font-size:12px;color:var(--muted);flex:0 0 auto;}
+.bag-pill{display:inline-flex;align-items:center;gap:7px;font-size:13px;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:7px 11px;white-space:nowrap;flex:0 0 auto;cursor:pointer;}
+.bag-pill svg{width:15px;height:15px;}
+.bag-pill .count{font-weight:800;color:var(--orange-dark);}
+h1{margin:0 0:8px;font-size:28px;letter-spacing:-.5px;text-align:left;}
+.lede{margin:0 0:16px;max-width:54ch;color:var(--muted);font-size:14.5px;}
+.product-card{background:var(--card);border-radius:24px;padding:26px 24px 22px;margin:0 auto 20px;box-shadow:0 30px 60px rgba(0,0,0,.35);text-align:center;}
+.product-card .product-img{width:100%;height:auto;max-height:320px;object-fit:contain;margin:0 auto;display:block;}
+.pricebar{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap;margin:16px 0 14px;}
+.price{font-size:22px;font-weight:800;color:#fff;}
+.price small{font-size:12px;color:rgba(255,255,255,.7);font-weight:600;}
+.preview{font-size:12px;color:rgba(255,255,255,.85);background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.25);border-radius:8px;padding:4px 8px;}
+button[data-scout-buy]{border:0;border-radius:12px;background:var(--orange);color:#fff;font-size:15px;font-weight:700;padding:15px 20px;cursor:pointer;}
+button[data-scout-buy]:hover{background:var(--orange-dark);}
+button[data-scout-buy]:focus-visible{outline:3px rgba(242,89,0,.35);outline-offset:2px;}
+button[data-scout-buy].added{background:var(--success);}
+button[data-scout-buy].added span{text-decoration:line-through;}
+button[data-scout-buy].disabled{background:#9e9e9e;cursor:not-allowed;box-shadow:none;}
+button[data-scout-buy].compatible{background:var(--success);}
+.coin-check{border:1px solid var(--line);border-radius:16px;background:var(--card);padding:16px 18px;margin:20px auto 0;max-width:600px;box-shadow:0 14px 30px rgba(0,0,0,.2);}
+.coin-check-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px;}
+.coin-check-head h2{font-size:15px;text-align:left;}
+.coin-demo{font-size:11px;font-weight:700;color:var(--muted);background:var(--orange-tint);border:1px solid var(--line);border-radius:6px;padding:2px 7px;}
+.coin-options{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-bottom:12px;}
+.coin-opt{border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;cursor:pointer;font-size:13px;font-weight:600;color:var(--ink);text-align:left;}
+.coin-opt:hover{border-color:var(--orange);color:var(--orange-dark);}
+.coin-opt[aria-pressed="true"]{background:var(--orange);border-color:var(--orange);color:#fff;}
+.coin-status{display:flex;align-items:flex-start;gap:10px;background:var(--orange-tint);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:13px;color:var(--ink);}
+.coin-status svg{width:18px;height:18px;color:var(--orange);flex:0 0 auto;margin-top:2px;}
+.compat-status{font-size:12px;color:var(--muted);margin-top:10px;min-height:16px;}
+.compat-status.ok{color:var(--success);font-weight:600;}
+.compat-status.bad{color:var(--danger);font-weight:600;}
+.howto{background:var(--orange-tint);border:1px solid var(--line);border-radius:16px;padding:18px 20px;margin:20px auto 0;max-width:560px;}
+.howto h2{font-size:15px;margin:0 0:12px;text-align:left;}
+.howto ol{margin:0;padding-left:20px;}
+.howto li{font-size:14px;margin:6px 0;}
+.howto li b{color:var(--orange-dark);}
+.buy-bar{position:sticky;bottom:0;display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 4px 16px;background:rgba(20,20,20,.92);border-top:1px solid var(--line);z-index:20;}
+.buy-bar .bag-pill{padding:6px 12px;}
+.buy-bar button[data-scout-buy]{flex:1 0 auto;min-width:160px;padding:14px 18px;}
+.profit-line{font-size:12px;color:var(--muted);font-weight:600;white-space:nowrap;flex:0 0 auto;}
+.preview-card{background:var(--success-bg);border:1px solid var(--success-border);border-radius:14px;padding:12px 14px;margin:10px 12px 0;display:none;align-items:flex-start;gap:10px;flex:1 1 220px;min-width:0;animation:slide .2s ease;width:100%;max-width:340px;}
+.preview-card[data-scout-feedback]{display:flex;}
+@keyframes slide{from{opacity:0;transform:translateY(-6px);}to{opacity:1;transform:none;}}
+.preview-card svg{width:20px;height:20px;color:var(--success);flex:0 0 auto;margin-top:1px;}
+.preview-card .pc-text{font-size:13px;}
+.preview-card .pc-text strong{display:block;font-size:14px;}
+.preview-card .pc-sub{font-size:12px;color:var(--muted);margin-top:2px;}
+@media(max-width:600px){
+  .wrap{padding:20px 14px 48px;}
+  h1{font-size:24px;}
+  .lede{margin:0 0:12px;}
+  .product-card{padding:20px 16px 18px;}
+  .buy-bar{flex-direction:column;align-items:stretch;gap:10px;padding:12px;}
+  .buy-bar .bag-pill{width:100%;justify-content:center;}
+  .buy-bar button[data-scout-buy]{width:100%;}
+  .coin-options{grid-template-columns:1fr;}
+  .preview-card{margin:10px 12px 0;width:100%;max-width:none;}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <span class="logo" aria-hidden="true">S</span>
+    <div style="display:flex;flex-direction:column;min-width:0;">
+      <div class="brandname">SCOUT</div>
+      <div class="brandsub">Independent product brand</div>
+    </div>
+    <div class="bag-pill" id="scoutBagPill" aria-label="Scout bag contents" aria-expanded="false">
+      <svg viewBox="0 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a3 3 0013-3h8a3 3 0013 3v9a3 3 001-3 3H9a3 3 001-3-3z"/><path d="M18 8a3 3 0013-3h0a3 3 00113-3z"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="21" x2="9" y2="15"/><line x1="15" y1="21" x2="15" y2="15"/></svg>
+      <span>Scout bag</span><span class="count" id="scoutBagCount">0</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="product-card">
+      <img class="product-img" src="../../assets/aldis-cart-key.webp" alt="Scout Aldi CartKey: an orange 3D-printed keyring tool shaped like a cart coin lock release key, shown on a plain background">
+      <div class="pricebar">
+        <span class="price">$4.99 <small>preview price</small></span>
+        <span class="preview">Illustrative price for design preview only</span>
+      </div>
+    </div>
+
+    <h1>Aldi CartKey</h1>
+    <p class="lede">A 3D-printed keyring tool that helps release the coin lock on compatible Aldi shopping carts. Keep one with you so you are not stuck at the checkout aisle.</p>
+
+    <div class="coin-check">
+      <div class="coin-check-head">
+        <h2>Coin lock check</h2>
+        <span class="coin-demo">Local demo</span>
+      </div>
+      <div class="coin-options">
+        <button type="button" class="coin-opt" data-coin="yes" aria-pressed="true">Coin-lock cart</button>
+        <button type="button" class="coin-opt" data-coin="unsure">Not sure</button>
+        <button type="button" class="coin-opt" data-coin="no">No coin lock</button>
+      </div>
+      <div class="coin-status" id="coinStatus">
+        <svg viewBox="0 0" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+        <span id="coinStatusText">Coin-lock cart confirmed for demo. Attach the CartKey to your cart handle and use it at checkout.</span>
+      </div>
+      <div class="compat-status" id="compatStatus">Select your cart type to enable Add to Scout bag.</div>
+    </div>
+
+    <div class="howto">
+      <h2>How to use</h2>
+      <ol>
+        <li><b>Pick up the Aldi CartKey</b> and attach it to your cart handle.</li>
+        <li><b>At checkout</b>, use the keyring tool to release the coin lock.</li>
+        <li><b>Keep one with you</b> so you are not stuck at the aisle.</li>
+      </ol>
+    </div>
+  </main>
+
+  <div class="buy-bar">
+    <div class="bag-pill" id="scoutBagPillBottom" aria-label="Scout bag contents" aria-expanded="false">
+      <svg viewBox="0 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 8a3 3 0013-3h8a3 3 0013 3v9a3 3 001-3 3H9a3 3 001-3-3z"/><path d="M18 8a3 3 0013-3h0a3 3 00113-3z"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="21" x2="9" y2="15"/><line x1="15" y1="21" x2="15" y2="15"/></svg>
+      <span>Scout bag <b id="bottomBagCount">0</b></span>
+    </div>
+    <div class="profit-line">All profits support Scout Troop 660.</div>
+    <button type="button" data-scout-buy id="scoutBuyBottom" disabled><span>Add to Scout bag</span></button>
+    <div id="scoutPreview" class="preview-card" data-scout-feedback role="status" aria-live="polite">
+      <svg viewBox="0 0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+      <div>
+        <div class="pc-text"><strong>Aldi CartKey added to your Scout bag.</strong><span id="bagPreviewCount">1</span> <span id="bagItemLabel">item</span> - attach to cart handle.</div>
+        <div class="pc-sub">Local demo only - no payment or order is processed.</div>
+      </div>
+    </div>
+  </div>
+
+  <footer>Scout - independent brand design preview. No reviews, shipping promises or testing claims are made.</footer>
+</div>
+
+<script>
+(function(){
+  var count = 0;
+  var bt2 = document.getElementById('scoutBuyBottom');
+  var preview = document.getElementById('scoutPreview');
+  var c2 = document.getElementById('bottomBagCount');
+  var topCount = document.getElementById('scoutBagCount');
+  var bagLabel = document.getElementById('bagItemLabel');
+  var bagPreviewCount = document.getElementById('bagPreviewCount');
+  var coinStatusText = document.getElementById('coinStatusText');
+  var compatStatus = document.getElementById('compatStatus');
+  var coinOpts = document.querySelectorAll('.coin-opt');
+
+  function setCounts(){ if(c2) c2.textContent = count; if(topCount) topCount.textContent = count; }
+  function updateLabel(){ if(bagLabel) bagLabel.textContent = count === 1 ? 'item' : 'items'; if(bagPreviewCount) bagPreviewCount.textContent = count; }
+  function updateCompat(coin){
+    if(compatStatus) compatStatus.textContent = coin === 'yes' ? 'Coin-lock cart selected - Add to Scout bag is ready.' : 'Select coin-lock cart to enable Add to Scout bag.';
+    compatStatus.className = coin === 'yes' ? 'compat-status ok' : 'compat-status';
+    if(bt2){ bt2.disabled = coin !== 'yes'; bt2.classList.toggle('compatible', coin === 'yes'); }
+  }
+  function showFeedback(){
+    if(preview) preview.setAttribute('data-scout-feedback', 'true');
+    updateLabel();
+  }
+  function addItem(){
+    count++;
+    setCounts();
+    updateLabel();
+    if(bt2){
+      bt2.classList.add('added');
+      var s = bt2.querySelector('span');
+      if(s) s.textContent = 'Added ✓';
+    }
+    showFeedback();
+  }
+  function updateCoinStatus(coin){
+    var text = '';
+    if(coin === 'yes'){
+      text = 'Coin-lock cart confirmed for demo. Attach the CartKey to your cart handle and use it at checkout.';
+    } else if(coin === 'unsure'){
+      text = 'Not sure about your cart\'s lock. This keyring is intended for coin-lock carts; confirm before use.';
+    } else {
+      text = 'No coin lock detected for demo. This keyring may not be needed for your cart.';
+    }
+    if(coinStatusText) coinStatusText.textContent = text;
+    updateCompat(coin);
+  }
+  coinOpts.forEach(function(opt){
+    opt.addEventListener('click', function(){
+      var coin = opt.getAttribute('data-coin');
+      coinOpts.forEach(function(o){ o.setAttribute('aria-pressed', o.getAttribute('data-coin') === coin ? 'true' : 'false'); });
+      updateCoinStatus(coin);
+    });
+  });
+  if(bt2) bt2.addEventListener('click', addItem);
+  setCounts();
+  updateLabel();
+  updateCompat('yes');
+  updateCoinStatus('yes');
+})();
+</script>
+</body>
+</html>

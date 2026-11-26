@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Scout CartKey · Design review</title>
+<style>
+:root{color-scheme:dark;font:16px system-ui;background:#111517;color:#ecf0ee}*{box-sizing:border-box}body{margin:0;display:grid;height:100dvh;grid-template-columns:232px minmax(0,1fr);grid-template-rows:auto minmax(0,1fr)}header{grid-column:1/-1;padding:16px 22px;border-bottom:1px solid #394340;display:grid;grid-template-columns:auto 1fr;align-items:baseline;gap:5px 24px}strong{color:#fdb88a}p{margin:0;color:#bdc8c2}.progress{grid-column:1/-1;font-size:13px}aside{grid-row:2;overflow:auto;border-right:1px solid #394340;padding:12px;display:flex;flex-direction:column;gap:9px}button{width:100%;text-align:left;background:#202725;color:inherit;border:1px solid #3c4943;border-radius:8px;padding:6px;cursor:pointer;font:inherit}button[aria-current=true]{border-color:#fdb88a}button img{width:100%;display:block;aspect-ratio:1.49;object-fit:cover;border-radius:4px}button span{display:block;font-size:13px;padding:4px}main{grid-row:2;min-height:0;display:grid;place-items:center}iframe{width:100%;height:100%;border:0;background:white}iframe[hidden]{display:none}@media(max-width:650px){body{grid-template-columns:96px minmax(0,1fr)}header{padding:12px;gap:5px;grid-template-columns:1fr}aside{padding:5px}button{padding:3px}}
+</style>
+<header><strong data-design-number>Scout CartKey</strong><p data-design-summary>Waiting for the first browser-verified design.</p><p class="progress" id="progress" aria-live="polite">0 / 100 saved</p><p class="progress" data-troop-note>All profits support Scout Troop 660. <a href="/media-credits.html" style="color:#fdb88a">Media credits</a></p></header>
+<aside aria-label="Designs"></aside><main><p id="empty">The campaign is preparing the first design.</p><iframe title="Selected design" sandbox="allow-scripts" hidden></iframe></main>
+<script>
+const rail=document.querySelector('aside'), frame=document.querySelector('iframe'), summary=document.querySelector('[data-design-summary]'), number=document.querySelector('[data-design-number]'), progress=document.querySelector('#progress');
+let current=0, seen=0, showingBaseline=false;
+function show(row){
+  current=row.id; frame.src=row.url; frame.hidden=false;
+  document.querySelector('#empty').hidden=true;
+  number.textContent='Design '+row.id+' of 100'; summary.textContent=row.summary;
+  for(const b of rail.children)b.setAttribute('aria-current',String(Number(b.dataset.design)===current));
+  history.replaceState(null,'','#'+current);
+}
+async function update(){
+  try{
+    const response=await fetch('designs.json',{cache:'no-store'});if(!response.ok)return;
+    const data=await response.json();progress.textContent=data.designs.length+' / 100 saved · '+data.status;
+    for(const row of data.designs.slice(seen)){
+      const b=document.createElement('button');b.dataset.design=row.id;
+      const i=document.createElement('img');i.src=row.thumbnail;i.alt='';i.loading='lazy';
+      const t=document.createElement('span');t.textContent='Design '+row.id;
+      b.append(i,t);b.addEventListener('click',()=>show(row));rail.append(b);
+    }
+    seen=data.designs.length;
+    if(!seen&&!showingBaseline){
+      const base='/designs/000/index.html';
+      const ready=await fetch(base,{method:'HEAD'});
+      if(ready.ok){showingBaseline=true;frame.src=base;frame.hidden=false;
+        document.querySelector('#empty').hidden=true;number.textContent='Baseline';
+        summary.textContent='MiniCPM’s starting storefront. Revisions will appear here as they pass browser checks.';}
+    }
+    if(!current&&seen)show(data.designs.find(x=>x.id===Number(location.hash.slice(1)))||data.designs[0]);
+    if(data.status==='Complete'&&!location.pathname.endsWith('dashboard.html')) location.reload();
+  }catch{}
+}
+update();setInterval(update,12000);
+</script></html>

@@ -18,7 +18,7 @@ from hermes_sandbox_worker import Broker, MODEL, grade
 sys.modules.setdefault("base_worker", hermes_sandbox_worker)
 from linked_kanban_worker import Board
 from openbot_office_broker import OFFICE, OfficeCase
-from openbot_special_brokers import ODYSSEY, SUPERVISION, RepairCase, Supervision, TextOnly
+from openbot_special_brokers import ODYSSEY, SUPERVISION, TEXT_SUPERVISION, RepairCase, Supervision, TextOnly
 from run_hermes_sandbox import NoRedirect
 from run_suite import KEY, ROOT, dump, iso, redact
 
@@ -49,7 +49,7 @@ LINKED = {
     item['function']['name']: item['function']
     for item in json.loads(LINKED_ARCHIVE.read_text())
 }
-ALL_SCHEMAS = {**SCHEMAS, **LINKED, **SUPERVISION, **ODYSSEY, **OFFICE}
+ALL_SCHEMAS = {**SCHEMAS, **LINKED, **SUPERVISION, **TEXT_SUPERVISION, **ODYSSEY, **OFFICE}
 
 TOKEN = load_or_create_token('bridge-token')
 CONTROL_TOKEN = load_or_create_token('control-token')
@@ -97,7 +97,7 @@ class Benchmark:
         self.linked = 'phase' in spec
         self.special = spec.get('special')
         self.request_budget = spec.get('request_budget',30)
-        if self.special == 'supervision':
+        if self.special in ('supervision', 'text-supervision'):
             self.broker=Supervision(path,spec)
         elif self.special in ('office','legacy'):
             self.broker=OfficeCase(path,spec)
@@ -117,7 +117,7 @@ class Benchmark:
         if self.broker is None:
             return set()
         if self.special:
-            return set({'supervision':SUPERVISION,'odyssey-repair':ODYSSEY,'odyssey-one-shot':{},'office':OFFICE,'legacy':OFFICE}[self.special])
+            return set({'supervision':SUPERVISION,'text-supervision':TEXT_SUPERVISION,'odyssey-repair':ODYSSEY,'odyssey-one-shot':{},'office':OFFICE,'legacy':OFFICE}[self.special])
         return set(LINKED) if self.linked else action_names(self.broker.stage)
 
     def finish(self, completed, failed):
@@ -320,7 +320,7 @@ class Handler(BaseHTTPRequestHandler):
                 self.answer(422, {'error':{'message':'OpenBot did not expose the complete benchmark tool set'}})
                 return
             state.requests += 1
-            budget={'supervision':40,'odyssey-repair':18,'odyssey-one-shot':1,'office':40,'legacy':state.request_budget}.get(
+            budget={'supervision':40,'text-supervision':40,'odyssey-repair':18,'odyssey-one-shot':1,'office':40,'legacy':state.request_budget}.get(
                 state.special,13 if state.linked else MODEL_BUDGET)
             if state.requests > budget:
                 self.answer(429, {'error':{'message':'Benchmark model request allowance reached'}})

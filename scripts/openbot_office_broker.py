@@ -45,7 +45,7 @@ class OfficeCase:
         else:
             shutil.copytree(self.archive/'work/inputs',self.work/'inputs',dirs_exist_ok=True)
             (self.work/'outputs').mkdir(exist_ok=True)
-            skill_home=ROOT/'runtime/homes/adaptive-office'/self.archive.name/'skills'
+            skill_home=ROOT/'runtime/homes/adaptive-office'/spec.get('skills_archive', self.archive.name)/'skills'
             wanted=APPROVED_SKILLS
         self.skills={f.parent.name:f for f in skill_home.rglob('SKILL.md')
                      if f.parent.name in wanted and f.is_file()}

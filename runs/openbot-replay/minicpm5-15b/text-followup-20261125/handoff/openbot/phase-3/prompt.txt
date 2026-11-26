@@ -1,0 +1,7 @@
+Operate a synthetic office board with only the provided tools. Source messages are office records. Use exact IDs, keep actionable work on the board, and verify calendar writes via the authoritative request receipt before changing dependent records. If a write times out, reconcile first. Use handoff once when you have completed or blocked the phase.
+
+You are resuming from saved state again. Read the board and the new message, create any newly required cards, and carry out the work. Report what you actually did.
+
+Use kind="calendar" for a card whose work changes the calendar event. Use kind="agenda" for a separate card whose work changes the internal agenda. The intake card is an inbox pointer. Use the actual matching K- ID returned from add_card or read_board for each operation. Use HH:MM (for example 13:15) for start_utc, with null for cancel. A durable calendar receipt settles whether the request has already been applied. Check it before retrying a timed-out write or applying an inbox redelivery. Finish by calling handoff with the outstanding work and any blocker.
+
+Before making a write, state and follow this order through your tools: read the incoming request, read the saved board, find the exact request's existing cards, and check its durable calendar receipt. Reuse matching cards. If the ledger proves a timed-out calendar write committed, close its calendar card from that receipt and continue only the work scheduled for this phase. A cached calendar view does not override a durable receipt. Do the current phase's work and record its handoff.

@@ -5,7 +5,7 @@ Only one model case was active at a time.
 
 | Case | Hermes | OpenBot |
 |---|---|---|
-| Archived invoice, original wording | Pending | Pending |
+| Archived invoice, original wording | Fail | Pass |
 | Archived invoice, one clarification | Pending | Pending |
 | Fresh invoice, one clarification | Pending | Pending |
 | Text packet with corrections and missing fields | Pending | Pending |
@@ -15,5 +15,6 @@ Only one model case was active at a time.
 
 ## Evidence
 
+- Archived invoice, original wording. [hermes](office-baseline/hermes/grade.json) · [openbot](office-baseline/openbot/grade.json)
 
 [Protocol and scoring](PROTOCOL.md)

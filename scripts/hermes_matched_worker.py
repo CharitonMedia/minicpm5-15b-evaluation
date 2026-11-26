@@ -59,8 +59,13 @@ def main():
                                  'tools': list(settings['tools']), 'includes': []}
     actual = get_tool_definitions(enabled_toolsets=[toolset], quiet_mode=True)
     assert {tool['function']['name'] for tool in actual} == settings['tools'].keys()
-    assert all(tool['function']['parameters']==settings['tools'][tool['function']['name']]['parameters']
-               for tool in actual)
+    for tool in actual:
+        fn = tool['function']
+        seen = dict(fn['parameters'])
+        expected = dict(settings['tools'][fn['name']]['parameters'])
+        seen.setdefault('required', [])
+        expected.setdefault('required', [])
+        assert seen == expected, (fn['name'], seen, expected)
     probe = registry.dispatch(next(iter(settings['tools'])), {}, benchmark_probe=True)
     assert json.loads(probe) == {'benchmark_probe': True}, probe
     write_json(out/'tool-schemas.json', actual)

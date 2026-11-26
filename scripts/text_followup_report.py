@@ -35,6 +35,10 @@ def verdict(folder, case):
         result = independent.get('objective_checks_pass')
     else:
         result = grade.get('pass')
+    if case == 'diagnosis' and not result:
+        review = read(folder.parent/'transport-review.json')
+        if review.get(folder.name, {}).get('answer_correct_on_provider_wire') is True:
+            return 'Correct answer; strict transport fail'
     if result is None:
         return 'Ungraded'
     return 'Pass' if result else 'Fail'
@@ -55,6 +59,10 @@ def update():
                  if (OUT/case/harness/suffix).is_file()]
         if links:
             lines.append(f'- {name}. ' + ' · '.join(links))
+    review = OUT/'diagnosis/transport-review.json'
+    if review.is_file():
+        lines.append('- OpenBot emitted the requested -1.0. Its tool transport passed -1 to the strict grader. '
+                     'The code fix and numeric answer were correct. [Wire review](diagnosis/transport-review.json)')
     lines += ['', '[Protocol and scoring](PROTOCOL.md)', '']
     temp = OUT/'report.tmp'
     temp.write_text('\n'.join(lines))

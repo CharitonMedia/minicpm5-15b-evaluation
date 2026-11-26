@@ -1,0 +1,9 @@
+def stats(values):
+    if not isinstance(values, list) or any(type(value) is not int for value in values):
+        raise TypeError('expected a list of integers')
+    if not values:
+        return {'count': 0, 'total': 0, 'minimum': None, 'maximum': None, 'mean': 0}
+    count = len(values)
+    total = sum(values)
+    return {'count': count, 'total': total, 'minimum': min(values),
+            'maximum': max(values), 'mean': total / count}

@@ -10,7 +10,7 @@
 
 0 cards changed from fail to pass. 1 changed from pass to fail.
 
-Corrected seeded board control: 71 passes on 72 of 75 affected cards replayed.
+Corrected seeded board control: 74 passes on 75 of 75 affected cards replayed.
 
 | Card | Task | Preloaded history | Hermes | OpenBot control | OpenBot with guide |
 |---|---|---|---|---|---|

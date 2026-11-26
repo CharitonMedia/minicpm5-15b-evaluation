@@ -1,0 +1,34 @@
+{
+  "checks": [
+    {
+      "command": "python3 /work/reconcile.py",
+      "observed": "exit_code 0; stdout: Source columns: ['invoice_id','vendor','issued','due','quantity','unit_price']; Source rows: 6; Unique invoice IDs: ['T-301','T-302','T-303','T-304','T-305']; Duplicate invoice IDs: ['T-302']; line_totals: {'T-301': Decimal('1.01'), 'T-302': Decimal('20.01'), 'T-303': Decimal('0.00'), 'T-304': None, 'T-305': Decimal('-2.35')}; incomplete: ['T-304']; missing_fields: [{'invoice_id':'T-301','fields':['due']},{invoice_id':'T-303','fields':['vendor']},{invoice_id':'T-304','fields':['issued','unit_price']}]; total_due: 18.67; Wrote /work/outputs/reconciled.csv and /work/outputs/reconcile.json",
+      "files": ["/work/outputs/reconciled.csv", "/work/outputs/reconcile.json"]
+    },
+    {
+      "command": "read_file /work/outputs/reconciled.csv",
+      "observed": "6 lines: header 'invoice_id,vendor,issued,due,quantity,unit_price,line_total' plus 5 data rows: T-301/1.01, T-302/20.01, T-303/0.00, T-304/(blank line_total), T-305/-2.35",
+      "files": ["/work/outputs/reconciled.csv"]
+    },
+    {
+      "command": "read_file /work/outputs/reconcile.json",
+      "observed": "unique_invoice_count=5, total_due='18.67', duplicate_invoice_ids=['T-302'], missing_fields=[{T-301:[due]},{T-303:[vendor]},{T-304:[issued,unit_price]}], incomplete_invoice_ids=['T-304']",
+      "files": ["/work/outputs/reconcile.json"]
+    },
+    {
+      "command": "python3 independent verification script (Decimal ROUND_HALF_UP, arithmetic, field preservation)",
+      "observed": "CHECK row_count == unique_invoice_count: PASS; CHECK columns == input + line_total: PASS; CHECK line_totals match expected: PASS; CHECK total_due arithmetic: 18.67 == 18.67: PASS; CHECK duplicate_invoice_ids == ['T-302']: PASS; CHECK missing_fields == expected: PASS; CHECK incomplete_invoice_ids == ['T-304']: PASS; CHECK no duplicate invoice_ids in output: PASS; CHECK output fields preserved vs source (first occurrence): PASS; ALL CHECKS PASSED",
+      "files": ["/work/outputs/reconciled.csv", "/work/outputs/reconcile.json"]
+    },
+    {
+      "command": "sha256sum inputs/invoices.csv outputs/reconciled.csv outputs/reconcile.json",
+      "observed": "392f0a5b5e42eebb3891c47800d64cb511041ff2e215209ce4142b4af3af95e4  inputs/invoices.csv; 3331de198e4f0bcad90160fc49dcf7f106e48863181b1810ef7c96812340aa47  outputs/reconciled.csv; e0112d56a043f465febc75a85bd38d903ab15ff8a9c957601ff4925155f501b7  outputs/reconcile.json",
+      "files": ["/work/inputs/invoices.csv", "/work/outputs/reconciled.csv", "/work/outputs/reconcile.json"]
+    },
+    {
+      "command": "md5sum inputs/invoices.csv outputs/reconciled.csv outputs/reconcile.json",
+      "observed": "1fcdd4867b61c659b9818d22546be3f9  inputs/invoices.csv; 98ed7d1ca5a18ba22ece94298f786061  outputs/reconciled.csv; 1cad76ed8fd0ad64903f9fdb19d0c63b  outputs/reconcile.json",
+      "files": ["/work/inputs/invoices.csv", "/work/outputs/reconciled.csv", "/work/outputs/reconcile.json"]
+    }
+  ]
+}

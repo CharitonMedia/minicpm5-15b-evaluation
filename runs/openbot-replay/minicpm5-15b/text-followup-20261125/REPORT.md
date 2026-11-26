@@ -7,7 +7,7 @@ Only one model case was active at a time.
 |---|---|---|
 | Archived invoice, original wording | Fail | Pass |
 | Archived invoice, one clarification | Pass | Pass |
-| Fresh invoice, one clarification | Pending | Pending |
+| Fresh invoice, one clarification | Pass | Fail |
 | Text packet with corrections and missing fields | Pending | Pending |
 | Code and failing log diagnosis | Pending | Pending |
 | Sol repair with independent regression checks | Pending | Pending |
@@ -17,5 +17,6 @@ Only one model case was active at a time.
 
 - Archived invoice, original wording. [hermes](office-baseline/hermes/grade.json) · [openbot](office-baseline/openbot/grade.json)
 - Archived invoice, one clarification. [hermes](office-clarified/hermes/grade.json) · [openbot](office-clarified/openbot/grade.json)
+- Fresh invoice, one clarification. [hermes](office-transfer/hermes/grade.json) · [openbot](office-transfer/openbot/grade.json)
 
 [Protocol and scoring](PROTOCOL.md)

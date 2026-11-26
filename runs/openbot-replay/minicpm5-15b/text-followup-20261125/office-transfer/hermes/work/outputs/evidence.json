@@ -1,0 +1,29 @@
+{
+  "checks": [
+    {
+      "command": "python3 /work/reconcile.py",
+      "observed": "Wrote outputs/reconciled.csv (269 bytes) and outputs/reconciliation.json (448 bytes). CSV has 5 data rows + header. JSON has unique_invoice_count=5, total_due=18.67, duplicate_invoice_ids=[T-302], missing_fields for T-301/T-303/T-304, incomplete_invoice_ids=[T-304].",
+      "files": ["/work/outputs/reconciled.csv", "/work/outputs/reconciliation.json"]
+    },
+    {
+      "command": "read_file /work/outputs/reconciled.csv",
+      "observed": "6 lines (header + 5 rows). Columns: invoice_id,vendor,issued,due,quantity,unit_price,line_total. T-301 line_total=1.01, T-302=20.01, T-303=0.00, T-304 blank (incomplete), T-305=-2.35.",
+      "files": ["/work/outputs/reconciled.csv"]
+    },
+    {
+      "command": "read_file /work/outputs/reconciliation.json",
+      "observed": "unique_invoice_count=5 (int), total_due=18.67 (2-decimal string), duplicate_invoice_ids=[T-302], missing_fields has 3 entries (T-301:[due], T-303:[vendor], T-304:[issued,unit_price]), incomplete_invoice_ids=[T-304].",
+      "files": ["/work/outputs/reconciliation.json"]
+    },
+    {
+      "command": "python3 -c \"import csv,json; from decimal import Decimal, ROUND_HALF_UP; from collections import Counter; ...\" (verification script)",
+      "observed": "CHECK 1: output columns match input+line_total. CHECK 2: unique_invoice_count=5 matches 5 output rows. CHECK 3: duplicate_invoice_ids=[T-302] matches input count of T-302=2. CHECK 4: per-row arithmetic all correct (T-301:3*0.335=1.005→1.01, T-302:2*10.005=20.01, T-303:0*19.99=0.00, T-305:1*(-2.345)=-2.345→-2.35). T-304 has blank quantity/unit_price→blank line_total. CHECK 5: missing_fields matches expected blanks per row. CHECK 6: incomplete_invoice_ids=[T-304] matches rows with blank line_total. All checks passed.",
+      "files": ["/work/outputs/reconciled.csv", "/work/outputs/reconciliation.json", "/work/inputs/invoices.csv"]
+    },
+    {
+      "command": "sha256sum outputs/reconciled.csv outputs/reconciliation.json inputs/invoices.csv",
+      "observed": "reconciled.csv: 3331de198e4f0bcad90160fc49dcf7f106e48863181b1810ef7c96812340aa47 (269 bytes). reconciliation.json: fba84e4b85b6c3b8d540bdabd32d57f3b28f332aa894f2b99c4c49ccadacbee5 (448 bytes). invoices.csv: 392f0a5b5e42eebb3891c47800d64cb511041ff2e215209ce4142b4af3af95e4 (272 bytes).",
+      "files": ["/work/outputs/reconciled.csv", "/work/outputs/reconciliation.json", "/work/inputs/invoices.csv"]
+    }
+  ]
+}

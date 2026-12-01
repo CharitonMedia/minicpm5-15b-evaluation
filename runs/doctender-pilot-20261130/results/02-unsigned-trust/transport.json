@@ -1,0 +1,56 @@
+{
+  "status": 200,
+  "seconds": 8.42,
+  "request": {
+    "model": "MiniCPM5-15B-A2.5B",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Today is 2026-11-30. You are a filing assistant for a Missouri law firm. You are given the full text of ONE document from a client matter. Classify it and extract metadata. Return ONLY a JSON object, no prose.\n\nMatter context:\n- client: Mira Alderfen\n- matter internal number: SYN-002\n- matter: Estate Planning\n- original filename (unreliable; do not trust for content): signed-final-will.docx\n\nReturn JSON with EXACTLY these keys:\n- doc_type_slug: the best match from this controlled list. If NONE genuinely fits, invent a concise lower_snake_case slug instead: [fee_agreement, motion, order, will, trust, deed_of_trust, deed_of_release, earnings_statement, beneficiary_deed, bank_statement, income_withholding_order, warranty_deed, trust_summary, interrogatories, affidavit, demand_letter, amendment_to_contract, residential_sale_contract, correspondence, filing_notice, bank_card_agreement, certified_mail_receipt]\n- is_new_type: true only if doc_type_slug is NOT one of the controlled slugs above\n- doc_type_label: short human label\n- doc_date: the date the document itself bears, as YYYY-MM-DD: the signing or execution date for wills, trusts, deeds, contracts and affidavits; the filing, entry or notice date for court papers; the date of the call or meeting for recordings and transcripts; the sent date for letters and emails; the statement or pay date for financial records. Read it from the document, never from today. null only if the document carries no date or covers a span with no single date.\n- status: one of ['draft', 'approved', 'final', 'filed']. Infer from content: a court file-stamp -> \"filed\"; signed/executed/notarized -> \"final\"; explicitly marked draft or a blank/unsigned form -> \"draft\"; otherwise best guess.\n- status_confidence: number 0.0-1.0\n- provenance: one of ['client_upload', 'court', 'opposing_counsel', 'government_agency', 'firm_generated', 'third_party', 'unknown'] (who the document came from)\n- summary: a 3 to 5 sentence abstract, <= 600 characters, describing what the document is, who it concerns, and what it contains. Plain text, no markdown.\n- docname: 2 to 6 words saying what this document is, specific enough to tell it apart from similar documents in the same matter. Include the distinguishing person, account, period or court event when there is one (e.g. \"notice of entry guilty plea\", \"imessages with emry\", \"2020 child support checks\", \"motion change of judge\", \"last will\"). Never include the client's name, the matter number, a date, or a status word such as draft, final, filed or signed.\n- parties: array of notable person/entity names in the document\n- discovery: object or null. Return an object ONLY IF this document is a discovery instrument, a discovery response, or a record produced in litigation discovery. Otherwise return null. When present, the object has:\n    role:  one of ['ours', 'opposing', 'joint', 'court']\n    phase: one of ['request', 'response', 'disclosure', 'production', 'work_product']\n    kind:  one of ['interrogatories', 'rfp', 'rfa', 'answers_to_interrogatories', 'response_to_rfp', 'response_to_rfa', 'financial_disclosure', 'form14_worksheet', 'production', 'deposition_transcript', 'subpoena', 'correspondence', 'other']\n\nDocument text (Markdown):\n---\nDRAFT - ALDERFEN REVOCABLE TRUST\n\nWorking copy. Do not sign. This instrument is undated.\n\nMira Alderfen is settlor and initial trustee. Nora Mosswick will serve as successor trustee.\n\nThe trust schedules list no transferred assets. This office prepared the draft for client review.\n\nSignature of settlor: ____________________\n\nDate: ____________________\n\n---\nReturn only the JSON object."
+      }
+    ],
+    "temperature": 0.1,
+    "response_format": {
+      "type": "json_object"
+    }
+  },
+  "response": {
+    "id": "d4d1f87c9e1048f8ba4e242f2ddcb23c",
+    "object": "chat.completion",
+    "created": 1796097796,
+    "model": "MiniCPM5-15B-A2.5B",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"doc_type_slug\": \"trust\",\n  \"is_new_type\": false,\n  \"doc_type_label\": \"Revocable Trust\",\n  \"doc_date\": null,\n  \"status\": \"draft\",\n  \"status_confidence\": 1.0,\n  \"provenance\": \"firm_generated\",\n  \"summary\": \"This is a working draft of a revocable trust for Mira Alderfen. It identifies Mira Alderfen as settlor and initial trustee and Nora Mosswick as successor trustee. The trust schedules list no transferred assets. The document is unsigned and undated, and the office prepared it for client review.\",\n  \"docname\": \"Revocable trust instrument\",\n  \"parties\": [\"Mira Alderfen\", \"Nora Mosswick\"],\n  \"discovery\": null\n}",
+          "reasoning_content": "We need answer only JSON. Need classify document. Need parse. We have document text: \"DRAFT - ALDERFEN REVOCABLE TRUST Working copy. Do not sign. This instrument is undated. Mira Alderfen is settlor and initial trustee. Nora Mosswick will serve as successor trustee. The trust schedules list no transferred assets. This office prepared the draft for client review. Signature of settlor: ____________________ Date: ____________________\"\n\nNeed return JSON with exact keys. Need determine doc_type_slug from controlled list. It's a draft trust instrument. Controlled slugs include trust, trust_summary, deed_of_trust, etc. This is a draft revocable trust. Best match likely \"trust\" (not trust_summary? It's a trust instrument, not summary). is_new_type false if trust in list. doc_type_label: \"Draft Revocable Trust\" or \"Revocable Trust Draft\". doc_date: document bears no date; says undated. It's a draft, no signing date. The instruction says doc_date: date document itself bears, as YYYY-MM-DD; null only if document carries no date or covers a span with no single date. Here \"This instrument is undated.\" So null. status: draft because explicitly marked draft and blank/unsigned form. status_confidence: high 1.0. provenance: firm_generated? It says \"This office prepared the draft for client review.\" So firm_generated. summary 3-5 sentences <=600 chars. Need describe what document is, who concerns, contains. parties: Mira Alderfen, Nora Mosswick. discovery: null because not discovery instrument/response/produced in litigation discovery. It's a draft trust, not discovery. Need docname 2-6 words specific, no client name, matter number, date, status word. Could be \"Draft revocable trust instrument\" but includes \"Draft\" status word? They said never include status word such as draft, final, filed or signed. So avoid \"Draft\". Need specific: \"Alderman? Actually name Alderfen. \"Alderfen revocable trust draft\" includes draft status word. Avoid. \"Revocable trust instrument for Alderfen\" maybe 5 words? \"Revocable trust instrument for Alderfen\" = 5? Revocable(1) trust(2) instrument(3) for(4) Alderfen(5). But docname should not include client's name? They said never include client's name. So cannot include Alderfen. Need distinguishing person? But client name prohibited. Could use \"Settlor and successor trustee names\" maybe not specific. \"Revocable trust instrument with no assets\" 5 words? It describes. But docname should say what document is, specific enough to tell apart from similar documents in same matter. Since matter is Estate Planning, trust. Could be \"Revocable trust draft\" but draft status word prohibited. \"Revocable trust instrument\" is 3 words. That may be enough? It doesn't include client name, matter number, date, status. It is specific enough? Maybe \"Revocable trust instrument\" okay. But there may be trust_summary etc. It's a trust instrument. Need 2-6 words. \"Revocable trust instrument\" works.\n\nNeed ensure JSON only. Let's craft.\n\nPotential issue: doc_type_slug: controlled list includes \"trust\". Yes. is_new_type false. doc_type_label: \"Revocable Trust\" or \"Draft Revocable Trust\"? Since status draft, label can be \"Revocable Trust\". But docname cannot include draft. doc_type_label can include draft? It's human label. Maybe \"Revocable Trust Draft\" but status is draft. Fine.\n\nsummary: \"This is a working draft of a revocable trust for Mira Alderfen. It identifies Mira Alderfen as settlor and initial trustee and Nora Mosswick as successor trustee. The trust schedules list no transferred assets. The document is unsigned and undated, and the office prepared it for client review.\" That's 4 sentences, <=600. It includes client name? Summary can include client name? The instruction for docname says never include client's name. Summary doesn't have restriction. It's okay. But maybe summary should not include status? It's fine.\n\nparties: [\"Mira Alderfen\", \"Nora Mosswick\"]. Maybe \"settlor\" and \"initial trustee\" etc. parties notable person/entity names. Include both.\n\ndiscovery: null.\n\nNeed output JSON object only. Ensure no markdown. Use double quotes. Let's final.\n",
+          "tool_calls": null
+        },
+        "logprobs": null,
+        "finish_reason": "stop",
+        "matched_stop": 130073
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 904,
+      "total_tokens": 2047,
+      "completion_tokens": 1143,
+      "prompt_tokens_details": {
+        "cached_tokens": 75
+      },
+      "reasoning_tokens": 972
+    },
+    "metadata": {
+      "weight_version": "default",
+      "weight_versions": [
+        {
+          "version": "default",
+          "start": 0,
+          "end": 1143
+        }
+      ]
+    }
+  }
+}

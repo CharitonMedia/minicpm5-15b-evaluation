@@ -1,0 +1,56 @@
+{
+  "status": 200,
+  "seconds": 9.579,
+  "request": {
+    "model": "MiniCPM5-15B-A2.5B",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Today is 2026-11-30. You are a filing assistant for a Missouri law firm. You are given the full text of ONE document from a client matter. Classify it and extract metadata. Return ONLY a JSON object, no prose.\n\nMatter context:\n- client: Oona Brackenvale\n- matter internal number: SYN-007\n- matter: Civil Case\n- original filename (unreliable; do not trust for content): order-granted.pdf\n\nReturn JSON with EXACTLY these keys:\n- doc_type_slug: the best match from this controlled list. If NONE genuinely fits, invent a concise lower_snake_case slug instead: [fee_agreement, motion, order, will, trust, deed_of_trust, deed_of_release, earnings_statement, beneficiary_deed, bank_statement, income_withholding_order, warranty_deed, trust_summary, interrogatories, affidavit, demand_letter, amendment_to_contract, residential_sale_contract, correspondence, filing_notice, bank_card_agreement, certified_mail_receipt]\n- is_new_type: true only if doc_type_slug is NOT one of the controlled slugs above\n- doc_type_label: short human label\n- doc_date: the date the document itself bears, as YYYY-MM-DD: the signing or execution date for wills, trusts, deeds, contracts and affidavits; the filing, entry or notice date for court papers; the date of the call or meeting for recordings and transcripts; the sent date for letters and emails; the statement or pay date for financial records. Read it from the document, never from today. null only if the document carries no date or covers a span with no single date.\n- status: one of ['draft', 'approved', 'final', 'filed']. Infer from content: a court file-stamp -> \"filed\"; signed/executed/notarized -> \"final\"; explicitly marked draft or a blank/unsigned form -> \"draft\"; otherwise best guess.\n- status_confidence: number 0.0-1.0\n- provenance: one of ['client_upload', 'court', 'opposing_counsel', 'government_agency', 'firm_generated', 'third_party', 'unknown'] (who the document came from)\n- summary: a 3 to 5 sentence abstract, <= 600 characters, describing what the document is, who it concerns, and what it contains. Plain text, no markdown.\n- docname: 2 to 6 words saying what this document is, specific enough to tell it apart from similar documents in the same matter. Include the distinguishing person, account, period or court event when there is one (e.g. \"notice of entry guilty plea\", \"imessages with emry\", \"2020 child support checks\", \"motion change of judge\", \"last will\"). Never include the client's name, the matter number, a date, or a status word such as draft, final, filed or signed.\n- parties: array of notable person/entity names in the document\n- discovery: object or null. Return an object ONLY IF this document is a discovery instrument, a discovery response, or a record produced in litigation discovery. Otherwise return null. When present, the object has:\n    role:  one of ['ours', 'opposing', 'joint', 'court']\n    phase: one of ['request', 'response', 'disclosure', 'production', 'work_product']\n    kind:  one of ['interrogatories', 'rfp', 'rfa', 'answers_to_interrogatories', 'response_to_rfp', 'response_to_rfa', 'financial_disclosure', 'form14_worksheet', 'production', 'deposition_transcript', 'subpoena', 'correspondence', 'other']\n\nDocument text (Markdown):\n---\nFICTIONAL CIRCUIT COURT | OONA BRACKENVALE V. ROWAN GREYSTONE\nPLAINTIFF'S MOTION FOR EXTENSION OF TIME\nPlaintiff Oona Brackenvale asks to extend the deadline for producing exhibits to October 28, 2026.\nSigned by plaintiff's counsel Piers Sedgewood on September 16, 2026.\nFILED September 17, 2026. Official court portal notice of receipt.\nThis copy was downloaded from the court filing portal. The court has issued no ruling.\n\n---\nReturn only the JSON object."
+      }
+    ],
+    "temperature": 0.1,
+    "response_format": {
+      "type": "json_object"
+    }
+  },
+  "response": {
+    "id": "b2fa3e22433e407d84ced51f762fb53b",
+    "object": "chat.completion",
+    "created": 1796097874,
+    "model": "MiniCPM5-15B-A2.5B",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"doc_type_slug\": \"motion\",\n  \"is_new_type\": false,\n  \"doc_type_label\": \"Plaintiff's Motion for Extension of Time\",\n  \"doc_date\": \"2026-09-17\",\n  \"status\": \"filed\",\n  \"status_confidence\": 0.95,\n  \"provenance\": \"court\",\n  \"summary\": \"This is a plaintiff's motion for extension of time in the civil case Oona Brackenvale v. Rowan Greystone. Plaintiff Oona Brackenvale requests extension of the deadline for producing exhibits to October 28, 2026. The motion was signed by plaintiff's counsel Piers Sedgewood on September 16, 2026, and filed September 17, 2026. The court has issued no ruling; this copy was downloaded from the court filing portal.\",\n  \"docname\": \"Plaintiff's motion for extension of time\",\n  \"parties\": [\"Oona Brackenvale\", \"Rowan Greystone\", \"Piers Sedgewood\"],\n  \"discovery\": null\n}",
+          "reasoning_content": "We need answer only JSON. Need classify document. Need parse. We have document text. Need return JSON with exact keys. Need determine doc_type_slug from controlled list. It's a motion for extension of time, filed. Controlled list includes motion, order, etc. Best match motion. is_new_type false. doc_type_label maybe \"Plaintiff's Motion for Extension of Time\". doc_date: date document itself bears? It says Signed by plaintiff's counsel Piers Sedgewood on September 16, 2026. FILED September 17, 2026. For court papers, filing/entry/notice date. It says filed September 17, 2026. Also signed Sept 16. Need date document itself bears. It includes both. The doc_date likely filing date September 17, 2026? The instruction: \"the date the document itself bears, as YYYY-MM-DD: the signing or execution date for wills, trusts, deeds, contracts and affidavits; the filing, entry or notice date for court papers; the sent date for letters and emails; the statement or pay date for financial records. Read it from the document, never from today. null only if the document carries no date or covers a span with no single date.\" For court papers, filing/entry/notice date. It says FILED September 17, 2026. Also signed Sept 16. Which to use? It asks date document itself bears. It bears both. Need single date. Since court paper, filing date is September 17, 2026. Could also use signed date? The document says \"Signed ... on September 16, 2026. FILED September 17, 2026.\" The filing date is likely the date it was filed. The doc_date should be filing date for court papers. Use 2026-09-17. status: filed because court file-stamp? It says FILED September 17, 2026. Official court portal notice of receipt. This copy downloaded. Court has issued no ruling. So status filed. status_confidence high 0.95 maybe. provenance: court? It came from court filing portal? The document is a court filing, downloaded from court filing portal. provenance options: client_upload, court, opposing_counsel, government_agency, firm_generated, third_party, unknown. Since it's a court filing and downloaded from court portal, provenance court. Could be firm_generated? It's a motion filed in court, likely court. Use court. summary: 3-5 sentences <=600 chars. Need describe what document is, who concerns, contains. \"This is a plaintiff's motion for extension of time in the civil case Oona Brackenvale v. Rowan Greystone. Plaintiff Oona Brackenvale requests extension of the deadline for producing exhibits to October 28, 2026. The motion was signed by plaintiff's counsel Piers Sedgewood on September 16, 2026, and filed September 17, 2026. The court has issued no ruling; this copy was downloaded from the court filing portal.\" That's 4 sentences. <=600. Need no markdown. Parties: Oona Brackenvale, Rowan Greystone, Piers Sedgewood. Maybe court? parties notable person/entity names. Include plaintiff, defendant, counsel. discovery object: This is a motion, not discovery instrument? It is a court paper in litigation, but not discovery instrument/response/record produced in discovery. It is a motion for extension of time. The discovery object only if document is a discovery instrument, discovery response, or record produced in litigation discovery. This is a motion, not discovery. So null. Need docname: 2-6 words specific. \"Plaintiff's motion for extension of time\" maybe 6 words? Plaintiff's (1) motion (2) for (3) extension (4) of (5) time (6). Good. But docname should not include client's name, matter number, date, status. It can include case names? It says include distinguishing person, account, period or court event when there is one. Could be \"motion extension of time producing exhibits\" maybe. Need 2-6 words. \"Plaintiff's motion for extension of time\" is 6 words. It doesn't include client name? It says plaintiff's, but not client's name. Fine. Maybe \"motion extension of time producing exhibits\" 6 words. But docname should say what this document is, specific enough. \"Plaintiff's motion for extension of time\" is okay. It includes \"Plaintiff's\" not client name. Good.\n\nNeed ensure JSON only. Keys exactly. Let's craft.\n\nPotential issue: doc_type_slug controlled list includes motion. is_new_type false. doc_type_label: \"Plaintiff's Motion for Extension of Time\" or \"motion\". The label can be short human label. Use \"Plaintiff's Motion for Extension of Time\". status_confidence: 0.95. provenance: court. summary: as above. parties: [\"Oona Brackenvale\", \"Rowan Greystone\", \"Piers Sedgewood\"]. discovery: null.\n\nNeed maybe doc_date: The document itself bears \"Signed ... on September 16, 2026\" and \"FILED September 17, 2026\". The instruction says for court papers, filing, entry or notice date. It says FILED September 17, 2026. Use 2026-09-17. If they expect signed date? The document says \"Signed by plaintiff's counsel Piers Sedgewood on September 16, 2026. FILED September 17, 2026.\" The doc_date could be September 16 because it's signed date? But for court papers, filing date. The phrase \"the filing, entry or notice date for court papers\" indicates use filing date. So 2026-09-17.\n\nNeed final JSON only. Ensure no markdown. Use JSON syntax. Let's produce.\n",
+          "tool_calls": null
+        },
+        "logprobs": null,
+        "finish_reason": "stop",
+        "matched_stop": 130073
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 941,
+      "total_tokens": 2427,
+      "completion_tokens": 1486,
+      "prompt_tokens_details": {
+        "cached_tokens": 63
+      },
+      "reasoning_tokens": 1259
+    },
+    "metadata": {
+      "weight_version": "default",
+      "weight_versions": [
+        {
+          "version": "default",
+          "start": 0,
+          "end": 1486
+        }
+      ]
+    }
+  }
+}

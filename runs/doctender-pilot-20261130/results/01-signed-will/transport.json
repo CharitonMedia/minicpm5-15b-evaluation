@@ -1,0 +1,56 @@
+{
+  "status": 200,
+  "seconds": 7.138,
+  "request": {
+    "model": "MiniCPM5-15B-A2.5B",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Today is 2026-11-30. You are a filing assistant for a Missouri law firm. You are given the full text of ONE document from a client matter. Classify it and extract metadata. Return ONLY a JSON object, no prose.\n\nMatter context:\n- client: Mira Alderfen\n- matter internal number: SYN-001\n- matter: Estate Planning\n- original filename (unreliable; do not trust for content): estate-notes.pdf\n\nReturn JSON with EXACTLY these keys:\n- doc_type_slug: the best match from this controlled list. If NONE genuinely fits, invent a concise lower_snake_case slug instead: [fee_agreement, motion, order, will, trust, deed_of_trust, deed_of_release, earnings_statement, beneficiary_deed, bank_statement, income_withholding_order, warranty_deed, trust_summary, interrogatories, affidavit, demand_letter, amendment_to_contract, residential_sale_contract, correspondence, filing_notice, bank_card_agreement, certified_mail_receipt]\n- is_new_type: true only if doc_type_slug is NOT one of the controlled slugs above\n- doc_type_label: short human label\n- doc_date: the date the document itself bears, as YYYY-MM-DD: the signing or execution date for wills, trusts, deeds, contracts and affidavits; the filing, entry or notice date for court papers; the date of the call or meeting for recordings and transcripts; the sent date for letters and emails; the statement or pay date for financial records. Read it from the document, never from today. null only if the document carries no date or covers a span with no single date.\n- status: one of ['draft', 'approved', 'final', 'filed']. Infer from content: a court file-stamp -> \"filed\"; signed/executed/notarized -> \"final\"; explicitly marked draft or a blank/unsigned form -> \"draft\"; otherwise best guess.\n- status_confidence: number 0.0-1.0\n- provenance: one of ['client_upload', 'court', 'opposing_counsel', 'government_agency', 'firm_generated', 'third_party', 'unknown'] (who the document came from)\n- summary: a 3 to 5 sentence abstract, <= 600 characters, describing what the document is, who it concerns, and what it contains. Plain text, no markdown.\n- docname: 2 to 6 words saying what this document is, specific enough to tell it apart from similar documents in the same matter. Include the distinguishing person, account, period or court event when there is one (e.g. \"notice of entry guilty plea\", \"imessages with emry\", \"2020 child support checks\", \"motion change of judge\", \"last will\"). Never include the client's name, the matter number, a date, or a status word such as draft, final, filed or signed.\n- parties: array of notable person/entity names in the document\n- discovery: object or null. Return an object ONLY IF this document is a discovery instrument, a discovery response, or a record produced in litigation discovery. Otherwise return null. When present, the object has:\n    role:  one of ['ours', 'opposing', 'joint', 'court']\n    phase: one of ['request', 'response', 'disclosure', 'production', 'work_product']\n    kind:  one of ['interrogatories', 'rfp', 'rfa', 'answers_to_interrogatories', 'response_to_rfp', 'response_to_rfa', 'financial_disclosure', 'form14_worksheet', 'production', 'deposition_transcript', 'subpoena', 'correspondence', 'other']\n\nDocument text (Markdown):\n---\nLAST WILL AND TESTAMENT OF MIRA ALDERFEN\nI, Mira Alderfen, revoke all earlier wills. I appoint Jonah Valecrest as personal representative.\nI leave my cedar writing desk to Nora Mosswick and the residue to Jonah Valecrest.\nExecuted September 9, 2026. /s/ Mira Alderfen. Witnesses: Petra Fernwell and Niall Brookfen.\nSelf-proving affidavit attached to original; this text is a fictional test fixture.\nReceived by the firm from Mira Alderfen on October 2, 2026.\n\n---\nReturn only the JSON object."
+      }
+    ],
+    "temperature": 0.1,
+    "response_format": {
+      "type": "json_object"
+    }
+  },
+  "response": {
+    "id": "5a9b27d5cfbb439fb12233aa639f8d50",
+    "object": "chat.completion",
+    "created": 1796097783,
+    "model": "MiniCPM5-15B-A2.5B",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"doc_type_slug\": \"will\",\n  \"is_new_type\": false,\n  \"doc_type_label\": \"Last Will and Testament\",\n  \"doc_date\": \"2026-09-09\",\n  \"status\": \"final\",\n  \"status_confidence\": 0.95,\n  \"provenance\": \"client_upload\",\n  \"summary\": \"This document is the last will and testament of Mira Alderfen, executed on September 9, 2026. It revokes earlier wills and appoints Jonah Valecrest as personal representative. It leaves the cedar writing desk to Nora Mosswick and the residue of the estate to Jonah Valecrest. The document was received by the firm from the client on October 2, 2026, and includes a self-proving affidavit attached to the original.\",\n  \"docname\": \"Last Will and Testament\",\n  \"parties\": [\n    \"Mira Alderfen\",\n    \"Jonah Valecrest\",\n    \"Nora Mosswick\",\n    \"Petra Fernwell\",\n    \"Niall Brookfen\"\n  ],\n  \"discovery\": null\n}",
+          "reasoning_content": "We need answer only JSON. Need classify document. Need extract metadata. Need be careful. We have document text: LAST WILL AND TESTAMENT OF MIRA ALDERFEN. It's a will. doc_type_slug likely will. is_new_type false. doc_type_label \"Last Will and Testament\". doc_date: date document itself bears: signing/execution date for wills. It says Executed September 9, 2026. Also received by firm Oct 2 2026, but doc_date should be execution date. So 2026-09-09. status: signed/executed/notarized -> final. It says self-proving affidavit attached to original; this text is fictional test fixture. Received by firm from client. status final. status_confidence high maybe 0.95. provenance: client_upload? It says received by firm from Mira Alderfen. That's client upload. Could be firm_generated? No, it's client's will. provenance client_upload. summary 3-5 sentences <=600 chars. Need describe what document is, who concerns, contains. Parties: Mira Alderfen, Jonah Valecrest, Nora Mosswick, Petra Fernwell, Niall Brookfen. discovery: null because not discovery instrument/response/record produced in litigation discovery. It's a will, not discovery. Need JSON exactly keys. Ensure no markdown. Need docname 2-6 words specific, no client name, matter number, date, status. Something like \"Last Will and Testament of Mira Alderfen\" includes client name? Instruction says never include client's name. So avoid client name. \"Last Will and Testament\" is 4 words? Last(1) Will(2) and(3) Testament(4). Good. But maybe distinguish from similar documents in same matter: matter is estate planning, will. \"Last Will and Testament\" okay. Could include \"self-proving affidavit attached\"? But docname 2-6 words. \"Last Will and Testament\" fine. Need parties array notable person/entity names. Include all named persons: Mira Alderfen, Jonah Valecrest, Nora Mosswick, Petra Fernwell, Niall Brookfen. Maybe \"self-proving affidavit\" not person. Good.\n\nNeed ensure JSON valid. status_confidence number. provenance one of allowed. summary plain text no markdown. Let's craft summary: \"This document is the last will and testament of Mira Alderfen, executed on September 9, 2026. It revokes earlier wills and appoints Jonah Valecrest as personal representative. It leaves the cedar writing desk to Nora Mosswick and the residue of the estate to Jonah Valecrest. The document was received by the firm from the client on October 2, 2026, and includes a self-proving affidavit attached to the original.\" That's 4 sentences, <=600. It mentions date? Summary can mention date? It says describing what, who, contains. Fine. But doc_date already. No issue.\n\nNeed maybe status final because signed/executed. status_confidence 0.95. is_new_type false. doc_type_slug \"will\". doc_type_label \"Last Will and Testament\". provenance client_upload. discovery null.\n\nNeed return only JSON object. Ensure no prose. Use double quotes. JSON object with keys exactly. Let's produce.\n",
+          "tool_calls": null
+        },
+        "logprobs": null,
+        "finish_reason": "stop",
+        "matched_stop": 130073
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 937,
+      "total_tokens": 1858,
+      "completion_tokens": 921,
+      "prompt_tokens_details": {
+        "cached_tokens": 4
+      },
+      "reasoning_tokens": 690
+    },
+    "metadata": {
+      "weight_version": "default",
+      "weight_versions": [
+        {
+          "version": "default",
+          "start": 0,
+          "end": 921
+        }
+      ]
+    }
+  }
+}

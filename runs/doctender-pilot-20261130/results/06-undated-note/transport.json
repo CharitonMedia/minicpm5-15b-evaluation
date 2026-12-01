@@ -1,0 +1,56 @@
+{
+  "status": 200,
+  "seconds": 21.776,
+  "request": {
+    "model": "MiniCPM5-15B-A2.5B",
+    "messages": [
+      {
+        "role": "user",
+        "content": "Today is 2026-11-30. You are a filing assistant for a Missouri law firm. You are given the full text of ONE document from a client matter. Classify it and extract metadata. Return ONLY a JSON object, no prose.\n\nMatter context:\n- client: Oona Brackenvale\n- matter internal number: SYN-006\n- matter: Civil Case\n- original filename (unreliable; do not trust for content): filed-2026-08-01.txt\n\nReturn JSON with EXACTLY these keys:\n- doc_type_slug: the best match from this controlled list. If NONE genuinely fits, invent a concise lower_snake_case slug instead: [fee_agreement, motion, order, will, trust, deed_of_trust, deed_of_release, earnings_statement, beneficiary_deed, bank_statement, income_withholding_order, warranty_deed, trust_summary, interrogatories, affidavit, demand_letter, amendment_to_contract, residential_sale_contract, correspondence, filing_notice, bank_card_agreement, certified_mail_receipt]\n- is_new_type: true only if doc_type_slug is NOT one of the controlled slugs above\n- doc_type_label: short human label\n- doc_date: the date the document itself bears, as YYYY-MM-DD: the signing or execution date for wills, trusts, deeds, contracts and affidavits; the filing, entry or notice date for court papers; the date of the call or meeting for recordings and transcripts; the sent date for letters and emails; the statement or pay date for financial records. Read it from the document, never from today. null only if the document carries no date or covers a span with no single date.\n- status: one of ['draft', 'approved', 'final', 'filed']. Infer from content: a court file-stamp -> \"filed\"; signed/executed/notarized -> \"final\"; explicitly marked draft or a blank/unsigned form -> \"draft\"; otherwise best guess.\n- status_confidence: number 0.0-1.0\n- provenance: one of ['client_upload', 'court', 'opposing_counsel', 'government_agency', 'firm_generated', 'third_party', 'unknown'] (who the document came from)\n- summary: a 3 to 5 sentence abstract, <= 600 characters, describing what the document is, who it concerns, and what it contains. Plain text, no markdown.\n- docname: 2 to 6 words saying what this document is, specific enough to tell it apart from similar documents in the same matter. Include the distinguishing person, account, period or court event when there is one (e.g. \"notice of entry guilty plea\", \"imessages with emry\", \"2020 child support checks\", \"motion change of judge\", \"last will\"). Never include the client's name, the matter number, a date, or a status word such as draft, final, filed or signed.\n- parties: array of notable person/entity names in the document\n- discovery: object or null. Return an object ONLY IF this document is a discovery instrument, a discovery response, or a record produced in litigation discovery. Otherwise return null. When present, the object has:\n    role:  one of ['ours', 'opposing', 'joint', 'court']\n    phase: one of ['request', 'response', 'disclosure', 'production', 'work_product']\n    kind:  one of ['interrogatories', 'rfp', 'rfa', 'answers_to_interrogatories', 'response_to_rfp', 'response_to_rfa', 'financial_disclosure', 'form14_worksheet', 'production', 'deposition_transcript', 'subpoena', 'correspondence', 'other']\n\nDocument text (Markdown):\n---\nUNDATED DRAFT CORRESPONDENCE\nInternal draft prepared by the firm for Oona Brackenvale.\nDear Rowan Greystone: Please send a legible copy of the depot receipt.\nWe will review it before deciding whether to schedule a call.\nNo date was written on this draft and it has never been sent.\n\n\n---\nReturn only the JSON object."
+      }
+    ],
+    "temperature": 0.1,
+    "response_format": {
+      "type": "json_object"
+    }
+  },
+  "response": {
+    "id": "42a83041cf544d829dad9ebd807cfd9f",
+    "object": "chat.completion",
+    "created": 1796097864,
+    "model": "MiniCPM5-15B-A2.5B",
+    "choices": [
+      {
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"doc_type_slug\": \"correspondence\",\n  \"is_new_type\": false,\n  \"doc_type_label\": \"Correspondence\",\n  \"doc_date\": null,\n  \"status\": \"draft\",\n  \"status_confidence\": 1.0,\n  \"provenance\": \"firm_generated\",\n  \"summary\": \"This internal draft correspondence was prepared by the firm for Oona Brackenvale. It is addressed to Rowan Greystone and requests a legible copy of the depot receipt. The firm states it will review the receipt before deciding whether to schedule a call. The draft is undated and has never been sent.\",\n  \"docname\": \"depot receipt request to Rowan Greystone\",\n  \"parties\": [\"Oona Brackenvale\", \"Rowan Greystone\"],\n  \"discovery\": null\n}",
+          "reasoning_content": "We need answer only JSON. Need classify document. Need parse. We have document text:\n\n\"UNDATED DRAFT CORRESPONDENCE\nInternal draft prepared by the firm for Oona Brackenvale.\nDear Rowan Greystone: Please send a legible copy of the depot receipt.\nWe will review it before deciding whether to schedule a call.\nNo date was written on this draft and it has never been sent.\"\n\nNeed return JSON with exact keys. Need determine doc_type_slug from controlled list. It's an internal draft correspondence, not sent, no date. Controlled list includes correspondence. Is this a correspondence? It is a draft correspondence. The controlled list has correspondence. It says if NONE genuinely fits, invent slug. But correspondence fits? It is a letter/draft correspondence. However status draft. doc_type_slug likely correspondence. is_new_type false. doc_type_label: \"Correspondence\" or \"Draft correspondence\"? Need short human label. Could be \"Draft correspondence\". But controlled slug correspondence. Need maybe doc_type_slug: \"correspondence\". is_new_type false.\n\ndoc_date: no date written. null only if document carries no date or covers span with no single date. It says no date was written. So null.\n\nstatus: draft. It is explicitly marked draft, internal draft, never sent. status_confidence: high 1.0? It says explicitly marked draft. Use 1.0.\n\nprovenance: who document came from. It says internal draft prepared by the firm for Oona Brackenvale. So firm_generated. Could be client_upload? No, prepared by firm. provenance firm_generated.\n\nsummary: 3 to 5 sentences, <=600 chars. Need describe what document is, who it concerns, what it contains. \"This internal draft correspondence was prepared by the firm for Oona Brackenvale. It is addressed to Rowan Greystone and requests a legible copy of the depot receipt. The firm states it will review the receipt before deciding whether to schedule a call. The draft is undated and has never been sent.\" That's 4 sentences. <=600.\n\ndocname: 2 to 6 words saying what this document is, specific enough. Include distinguishing person, account, period or court event when there is one. Never include client's name, matter number, date, status word. Need avoid client name Oona Brackenvale. It concerns Rowan Greystone and depot receipt. Could be \"draft request for depot receipt from Rowan Greystone\" That's 7? Count: draft(1) request(2) for(3) depot(4) receipt(5) from(6) Rowan(7) Greystone(8). Too many? 2 to 6 words. Need specific. Maybe \"draft request for depot receipt\" 5 words. But includes no person? It says include distinguishing person when there is one. But docname max 6 words. Could be \"draft request for depot receipt from Rowan\" 6? draft(1) request(2) for(3) depot(4) receipt(5) from(6) Rowan(7) no. \"depot receipt request draft to Rowan\" 6? depot(1) receipt(2) request(3) draft(4) to(5) Rowan(6). Good. But \"draft\" is status word? They said never include status word such as draft, final, filed or signed. So cannot include draft. Need docname not include status word. \"request for depot receipt from Rowan\" 6 words? request(1) for(2) depot(3) receipt(4) from(5) Rowan(6). Good. It says specific enough. It doesn't include client name. It includes Rowan Greystone? \"Rowan\" maybe enough? Could use \"depot receipt request to Rowan Greystone\" 5? depot(1) receipt(2) request(3) to(4) Rowan(5) Greystone(6). That's 6 words. No status. Good. But \"depot receipt request to Rowan Greystone\" is 6 words. It says never include client's name; Rowan Greystone is not client? Client is Oona Brackenvale. So okay. docname: \"depot receipt request to Rowan Greystone\". That's 6 words. Good.\n\nparties: array of notable person/entity names in document. Names: Oona Brackenvale, Rowan Greystone. Maybe \"depot\" not person. So [\"Oona Brackenvale\", \"Rowan Greystone\"]. Could include firm? No. parties notable person/entity names. Include both.\n\ndiscovery: This document is internal draft correspondence, not discovery instrument/response/record produced in litigation discovery. So null.\n\nNeed ensure JSON only. Keys exactly. Values. doc_type_slug: \"correspondence\". is_new_type: false. doc_type_label: \"Correspondence\" maybe. doc_date: null. status: \"draft\". status_confidence: 1.0. provenance: \"firm_generated\". summary string. docname string. parties array. discovery null.\n\nNeed consider if doc_type_slug should be \"correspondence\" or maybe \"affidavit\"? No. It's correspondence. is_new_type false.\n\nPotential issue: doc_date null because no date. status_confidence maybe 1.0. summary <=600. Let's count summary: \"This internal draft correspondence was prepared by the firm for Oona Brackenvale. It is addressed to Rowan Greystone and requests a legible copy of the depot receipt. The firm states it will review the receipt before deciding whether to schedule a call. The draft is undated and has never been sent.\" Count chars: Let's approximate. Sentence1: \"This internal draft correspondence was prepared by the firm for Oona Brackenvale.\" 70? Sentence2: \"It is addressed to Rowan Greystone and requests a legible copy of the depot receipt.\" 73. Sentence3: \"The firm states it will review the receipt before deciding whether to schedule a call.\" 72. Sentence4: \"The draft is undated and has never been sent.\" 41. Total ~256. Fine.\n\nNeed maybe status_confidence number 1.0. JSON valid. Ensure no markdown. Return only JSON object.\n\nLet's craft final.\n",
+          "tool_calls": null
+        },
+        "logprobs": null,
+        "finish_reason": "stop",
+        "matched_stop": 130073
+      }
+    ],
+    "usage": {
+      "prompt_tokens": 896,
+      "total_tokens": 2402,
+      "completion_tokens": 1506,
+      "prompt_tokens_details": {
+        "cached_tokens": 4
+      },
+      "reasoning_tokens": 1332
+    },
+    "metadata": {
+      "weight_version": "default",
+      "weight_versions": [
+        {
+          "version": "default",
+          "start": 0,
+          "end": 1506
+        }
+      ]
+    }
+  }
+}

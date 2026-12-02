@@ -1,5 +1,9 @@
 # MiniCPM5-15B-A2.5B evaluation
 
+[Hosted evaluation paper](docs/EVALUATION-PAPER.md) · Methods, scored results, the CartKey archives, and the 64K–256K context study.
+
+[Local recipe test plan](docs/LOCAL-RECIPE-PLAN.md) · Release verification and the LawLab comparison for llama.cpp and vLLM.
+
 [CartKey storefront design test](runs/cartkey-storefront-20261126/REPORT.md) · 29 saved revisions, visual review findings and a runnable archive.
 
 [CartKey model-directed run](runs/cartkey-model-directed-20261201/REPORT.md) · 100 rounds, 99 saved revisions plus baseline 0, and the dashboard archive.

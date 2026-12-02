@@ -29,3 +29,7 @@ The run supports assigning MiniCPM storefront implementation when the design dir
 During the late run, the median interval attributable to an ordinary API response was about 76 seconds over 20 calls. The median local processing interval from response to saved design or retry was about 1.34 seconds. ModelBest reported two large reasoning outliers, at 517,017 and 410,309 tokens. The latter yielded no usable storefront. A further response was still streaming during revision 30. Patrick stopped the run at 29 saved revisions. These event-log timings describe this run on the preview endpoint.
 
 [Assignment](harness/assignment.txt) · [Replay and verification instructions](REPRODUCE.md) · [Campaign event log](evidence/campaign.jsonl)
+
+## Follow-up with model-directed revisions
+
+MiniCPM later completed 100 revision rounds from a fresh baseline and saved 99 storefront revisions plus baseline 0. GPT-6.2 Sol and Playwright provided feedback, and MiniCPM chose when to move on. The [follow-up report and runnable archive](../cartkey-model-directed-20261201/REPORT.md) include the dashboard and saved versions.

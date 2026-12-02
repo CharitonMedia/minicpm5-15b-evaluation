@@ -2,6 +2,8 @@
 
 [CartKey storefront design test](runs/cartkey-storefront-20261126/REPORT.md) · 29 saved revisions, visual review findings and a runnable archive.
 
+[CartKey model-directed run](runs/cartkey-model-directed-20261201/REPORT.md) · 100 rounds, 99 saved revisions plus baseline 0, and the dashboard archive.
+
 ## Latest completed adaptive campaign
 
 [Twenty attempted cycles: full report](protocol/adaptive-20261124/REPORT.md) · [Findings](protocol/adaptive-20261124/CONCLUSIONS.md) · [Candidate requirement](protocol/adaptive-20261124/REQUIREMENT.md). Nineteen live model trials; one infrastructure-invalid launch. Final supervision candidate passed 5/5 operational cases; latest office data passed 4/4, but sequencing and citation compliance remain imperfect. All evidence stays private. The older suite below remains retired.

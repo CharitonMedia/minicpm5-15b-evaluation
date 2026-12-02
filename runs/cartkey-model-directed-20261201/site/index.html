@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Scout CartKey design review</title>
+<style>
+:root{color-scheme:dark;font:16px system-ui;background:#141817;color:#edf2ed}*{box-sizing:border-box}body{margin:0;height:100dvh;display:grid;grid-template: auto minmax(0,1fr) / 220px minmax(0,1fr)}header{grid-column:1/-1;border-bottom:1px solid #414945;padding:14px 18px;display:grid;gap:5px}strong{color:#fbc29e}p{margin:0}small,a,#progress{color:#c6d0c8}aside{overflow:auto;padding:10px;border-right:1px solid #414945}button{display:block;width:100%;margin-bottom:8px;background:#242d28;color:inherit;border:1px solid #4a5750;border-radius:6px;text-align:left;padding:7px;font:inherit;cursor:pointer}button[aria-current=true]{border-color:#fbc29e}button img{width:100%;display:block;aspect-ratio:1.55;object-fit:cover;margin-bottom:5px}button span{display:block}main{display:grid;grid-template-rows:auto minmax(0,1fr);min-height:0}#review{padding:8px 14px;color:#ffcdab;background:#262a25}#review[hidden],iframe[hidden]{display:none}iframe{width:100%;height:100%;border:0;background:white;grid-row:2}#empty{grid-row:2;padding:20px}@media(max-width:660px){body{grid-template-columns:104px minmax(0,1fr)}header{padding:9px 12px}aside{padding:5px}button{font-size:13px}}
+</style>
+</head>
+<body>
+<header>
+<strong data-design-number>Scout CartKey</strong>
+<p data-design-summary>Waiting for MiniCPM to finish baseline 0.</p>
+<p id="progress" aria-live="polite"></p>
+<small>All profits support Scout Troop 660. <a href="/media-credits.html">Media credits</a></small>
+</header>
+<aside aria-label="Design versions"></aside>
+<main><p id="review" hidden></p><p id="empty">The selected website will appear here.</p>
+<iframe title="Selected design" sandbox="allow-scripts" hidden></iframe></main>
+<script>
+const rail=document.querySelector('aside');
+const iframe=document.querySelector('iframe');
+const title=document.querySelector('[data-design-number]');
+const summary=document.querySelector('[data-design-summary]');
+const review=document.querySelector('#review');
+const empty=document.querySelector('#empty');
+const progress=document.querySelector('#progress');
+let selected=null;
+const rendered=new Map();
+function select(row){
+  selected=row.id;
+  title.textContent=row.id ? 'Design '+row.id+' of 100' : 'Baseline 0';
+  summary.textContent=row.summary;
+  review.textContent=[row.reason,row.review_note].filter(Boolean).join(' ');
+  review.hidden=!review.textContent;
+  iframe.hidden=!row.url;
+  empty.hidden=Boolean(row.url);
+  if(row.url) iframe.src=row.url;
+  else {
+    iframe.removeAttribute('src');
+    empty.textContent='MiniCPM moved on without a complete website for this round.';
+  }
+  for(const button of rail.children) button.setAttribute('aria-current',String(Number(button.dataset.design)===row.id));
+  history.replaceState(null,'','#'+row.id);
+}
+async function update(){
+  try {
+    const response=await fetch('/designs.json',{cache:'no-store'});
+    if(!response.ok) return;
+    const data=await response.json();
+    progress.textContent=data.designs.length+' / 100 rounds finished · '+data.saved+' websites saved · '+data.status;
+    const rows=[data.baseline,...data.designs].filter(Boolean);
+    for(const row of rows){
+      if(rendered.has(row.id))continue;
+      const button=document.createElement('button');
+      button.dataset.design=row.id;
+      button.type='button';
+      if(row.thumbnail){
+        const image=document.createElement('img');
+        image.src=row.thumbnail;
+        image.alt='';
+        image.loading='lazy';
+        button.append(image);
+      }
+      const label=document.createElement('span');
+      label.textContent=row.id ? 'Design '+row.id : 'Baseline 0';
+      button.append(label);
+      if(!row.url){
+        const note=document.createElement('small');
+        note.textContent='No website saved';
+        button.append(note);
+      }
+      button.addEventListener('click',()=>select(row));
+      rail.append(button);
+      rendered.set(row.id,row);
+    }
+    if(selected===null&&rows.length){
+      const hash=location.hash.slice(1);
+      select((hash&&rendered.get(Number(hash)))||rows[0]);
+    }
+  }catch{}
+}
+update();
+setInterval(update,5000);
+</script>
+</body>
+</html>

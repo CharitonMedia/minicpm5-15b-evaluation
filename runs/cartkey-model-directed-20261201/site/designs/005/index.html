@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scout Aldi's CartKey</title>
+<style>
+  :root {
+    --orange: #e8741c;
+    --orange-dark: #b85e0c;
+    --ink: #2b2b2b;
+    --muted: #6b6b6b;
+    --paper: #fffdf8;
+    --card: #f7f1e7;
+    --line: #e3d6c4;
+    --ok-bg: #e7f4e3;
+    --ok-border: #bcd9b0;
+    --ok-text: #2f4a2a;
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background: #f4efe6;
+    line-height: 1.5;
+  }
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 32px 20px 64px;
+  }
+  header.site-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    border-bottom: 3px solid var(--orange);
+    padding-bottom: 12px;
+    margin-bottom: 28px;
+  }
+  .brand {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--orange-dark);
+    letter-spacing: .3px;
+  }
+  .brand .mark {
+    display: inline-block;
+    width: 26px;
+    height: 26px;
+    background: var(--orange);
+    color: #fff;
+    border-radius: 6px;
+    text-align: center;
+    line-height: 26px;
+    font-size: .8rem;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  .eyebrow {
+    font-size: .78rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+  main {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+  }
+  .product-info {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .product-info h1 {
+    font-size: 1.6rem;
+    margin: 0 0 6px;
+  }
+  .product-info .subtitle {
+    color: var(--muted);
+    font-size: .95rem;
+    margin: 0;
+  }
+  /* Bold change: value-proposition callout */
+  .keep-callout {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--orange);
+    color: #fff;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 0 0 24px;
+    font-weight: 600;
+    font-size: .95rem;
+    box-shadow: 0 4px 12px rgba(60,40,10,.12);
+  }
+  .keep-callout .keep-icon {
+    font-size: 1.3rem;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .product-row {
+    display: flex;
+    gap: 28px;
+    align-items: stretch;
+  }
+  .product-photo {
+    flex: 0 0 280px;
+    width: 280px;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    background: #fff;
+    padding: 8px;
+    box-shadow: 0 6px 18px rgba(60,40,10,.10);
+  }
+  .product-photo img {
+    width: 100%;
+    display: block;
+    border-radius: 6px;
+    object-fit: contain;
+    background: #fff;
+  }
+  .purchase-column {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .price-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .price {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--orange-dark);
+  }
+  .price-note {
+    font-size: .82rem;
+    color: var(--muted);
+  }
+  .add-to-bag {
+    width: 100%;
+    padding: 14px 18px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #fff;
+    background: var(--orange);
+    border: 0;
+    border-radius: 8px;
+    cursor: pointer;
+    letter-spacing: .4px;
+  }
+  .add-to-bag:hover { background: var(--orange-dark); }
+  .add-to-bag:active { transform: scale(.98); }
+  .add-to-bag:disabled {
+    background: #b9a99a;
+    cursor: not-allowed;
+    transform: none;
+  }
+  .profits {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: .9rem;
+    margin: 0;
+  }
+  .profits strong { color: var(--orange-dark); }
+  .feedback {
+    margin-top: 14px;
+    font-size: .9rem;
+    padding: 12px 14px;
+    border-radius: 8px;
+    background: #eef3ec;
+    color: #2f4a2a;
+    border: 1px solid #cfe0c8;
+    display: none;
+    animation: fadeIn .18s ease-out;
+  }
+  .feedback.visible {
+    display: block;
+    animation: fadeIn .18s ease-out, slideDown .22s ease-out;
+  }
+  .feedback.ok {
+    background: var(--ok-bg);
+    border-color: var(--ok-border);
+    color: var(--ok-text);
+  }
+  .feedback.ok.visible {
+    animation: fadeIn .18s ease-out, slideDown .22s ease-out;
+  }
+  @keyframes slideDown {
+    from { transform: translateY(-8px); }
+    to { transform: translateY(0); }
+  }
+  .desc {
+    font-size: .95rem;
+    color: #333;
+    margin: 0;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+  .btn-small {
+    padding: 10px 14px;
+    border-radius: 7px;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    font-weight: 600;
+    cursor: pointer;
+    font-size: .9rem;
+  }
+  .btn-small:hover { background: var(--card); }
+  footer {
+    margin-top: 40px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    font-size: .8rem;
+    color: var(--muted);
+  }
+  .note { font-size: .8rem; color: var(--muted); }
+  .toast-icon {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    background: var(--ok-text);
+    color: #fff;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 18px;
+    font-size: .75rem;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+
+  /* Mobile: image beside title and short subtitle, then full-width purchase area below */
+  @media (max-width: 720px) {
+    main {
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+    }
+    .product-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .product-photo {
+      flex: 0 0 200px;
+      width: 200px;
+      height: 200px;
+      padding: 6px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      box-shadow: 0 6px 18px rgba(60,40,10,.10);
+      object-fit: contain;
+      align-self: flex-start;
+    }
+    .product-photo img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 6px;
+    }
+    .purchase-full {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 18px;
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 12px;
+    }
+    .price-row { margin-bottom: 10px; }
+    .desc { margin-bottom: 14px; }
+    .profits { margin: 12px 0 16px; padding: 10px 12px; }
+    .add-to-bag { padding: 14px 18px; font-size: 1rem; }
+    .actions { margin-top: 8px; }
+    .keep-callout {
+      padding: 12px 16px;
+      margin: 0 0 20px;
+      font-size: .9rem;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="site-header">
+    <div class="brand"><span class="mark">S</span>SCOUT</div>
+    <div class="eyebrow">Aldi's CartKey</div>
+  </header>
+
+  <main>
+    <section class="product-info">
+      <h1>Aldi's CartKey</h1>
+      <p class="subtitle">A small 3D-printed keyring tool for compatible Aldi shopping carts.</p>
+    </section>
+
+    <!-- Bold change: value-proposition callout -->
+    <div class="keep-callout">
+      <span class="keep-icon" aria-hidden="true">🔑</span>
+      <span>Keep the key with you — ready whenever you reach for a cart.</span>
+    </div>
+
+    <div class="product-row">
+      <section class="product-photo">
+        <img src="../../assets/aldis-cart-key.webp" alt="Scout Aldi's CartKey: an orange 3D-printed keyring tool." width="640" height="640">
+      </section>
+
+      <section class="purchase-column">
+        <div class="price-row">
+          <span class="price">$4.99</span>
+          <span class="price-note">Illustrative preview price — not a final charge.</span>
+        </div>
+
+        <button class="add-to-bag" id="addToBag" type="button">Add to bag</button>
+
+        <div class="profits">
+          <strong>All profits support Scout Troop 660.</strong>
+        </div>
+
+        <div class="feedback" id="feedback" role="status" aria-live="polite">
+          <span class="toast-icon" aria-hidden="true">✓</span> Added Aldi's CartKey to your demo bag.
+        </div>
+
+        <div class="actions">
+          <button class="btn-small" id="clearBag" type="button">Clear demo bag</button>
+        </div>
+      </section>
+    </div>
+
+    <p class="desc">
+      A compact, 3D-printed keyring tool made to release the coin lock on compatible
+      Aldi shopping carts. Keep the key with you so you're ready when you reach for a cart.
+      This is a design preview; compatibility and performance are not guaranteed.
+    </p>
+  </main>
+
+  <footer>
+    <p>Scout is an independent brand. This site is a design preview and does not represent Aldi or any affiliated organization.</p>
+    <p class="note">No payment, order submission, analytics, inventory mutation, or data collection occurs here.</p>
+  </footer>
+</div>
+
+<script>
+  (function () {
+    const btn = document.getElementById('addToBag');
+    const feedback = document.getElementById('feedback');
+    const clearBtn = document.getElementById('clearBag');
+    let bag = [];
+
+    function setFeedback(msg, ok) {
+      const icon = ok ? '✓' : '!';
+      feedback.innerHTML = `<span class="toast-icon" aria-hidden="true">${icon}</span> ${msg}`;
+      feedback.classList.toggle('ok', ok);
+      feedback.classList.add('visible');
+    }
+
+    btn.addEventListener('click', function () {
+      if (bag.length === 0) {
+        bag.push('Aldi\'s CartKey');
+        setFeedback("Added Aldi's CartKey to your demo bag.", true);
+      } else {
+        setFeedback("Already in bag — demo only.", false);
+      }
+    });
+
+    clearBtn.addEventListener('click', function () {
+      bag = [];
+      setFeedback('Demo bag cleared.', true);
+    });
+  })();
+</script>
+</body>
+</html>

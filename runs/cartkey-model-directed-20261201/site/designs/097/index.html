@@ -1,0 +1,982 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scout Aldi's CartKey</title>
+<style>
+  :root {
+    --orange: #e8741c;
+    --orange-dark: #b85e0c;
+    --ink: #2b2b2b;
+    --muted: #6b6b6b;
+    --paper: #fffdf8;
+    --card: #f7f1e7;
+    --line: #e3d6c4;
+    --ok-bg: #d9f0d9;
+    --ok-border: #6fae6f;
+    --ok-text: #1f3d1f;
+    --warn-bg: #fff4e5;
+    --warn-border: #e6b85c;
+    --warn-text: #7a4a12;
+    --btn-bg: #b8540c;
+    --btn-border: var(--orange-dark);
+    --success-bg: #2f7d4f;
+    --success-border: #256b3a;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    color: var(--ink);
+    background: #f4efe6;
+    line-height: 1.5;
+  }
+  .wrap {
+    max-width: 960px;
+    margin: 0 auto;
+    padding: 32px 20px 64px;
+  }
+  header.site-header {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    border-bottom: 3px solid var(--orange);
+    padding-bottom: 12px;
+    margin-bottom: 28px;
+  }
+  .brand {
+    font-size: 1.35rem;
+    font-weight: 700;
+    color: var(--orange-dark);
+    letter-spacing: .3px;
+  }
+  .brand .mark {
+    display: inline-block;
+    width: 26px;
+    height: 26px;
+    background: var(--orange);
+    color: #fff;
+    border-radius: 6px;
+    text-align: center;
+    line-height: 26px;
+    font-size: .8rem;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  .eyebrow {
+    font-size: .78rem;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--muted);
+    margin-top: 6px;
+  }
+  main {
+    display: flex;
+    flex-direction: column;
+    gap: 20px;
+  }
+  .product-info {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+  .product-info h1 {
+    font-size: 1.6rem;
+    margin: 0 0 6px;
+  }
+  .product-info .subtitle {
+    color: var(--muted);
+    font-size: .95rem;
+    margin: 0;
+  }
+  .keep-callout {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--orange);
+    color: #fff;
+    border-radius: 8px;
+    padding: 14px 18px;
+    margin: 0;
+    font-weight: 600;
+    font-size: .95rem;
+    box-shadow: 0 4px 12px rgba(60,40,10,.12);
+  }
+  .keep-callout .keep-icon {
+    font-size: 1.3rem;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .product-row {
+    display: flex;
+    gap: 26px;
+    align-items: stretch;
+  }
+  .product-photo {
+    flex: 0 0 340px;
+    width: 340px;
+    height: 340px;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 10px;
+    box-shadow: 0 8px 22px rgba(60,40,10,.12);
+    overflow: hidden;
+    margin: 0 0 8px;
+    position: relative;
+    cursor: pointer;
+    touch-action: manipulation;
+  }
+  .product-photo img {
+    width: 100%;
+    height: 100%;
+    display: block;
+    border-radius: 6px;
+    object-fit: cover;
+    object-position: 45% 40%;
+    background: #fff;
+    transition: transform .2s ease-out, box-shadow .18s ease-out;
+  }
+  .product-photo.zooming img {
+    transform: scale(1.45);
+    box-shadow: 0 8px 20px rgba(60,40,10,.22);
+  }
+  .zoom-strip {
+    position: absolute;
+    bottom: 8px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: rgba(60,40,10,.82);
+    color: #fff;
+    font-size: .62rem;
+    font-weight: 700;
+    letter-spacing: .5px;
+    text-align: center;
+    padding: 4px 8px;
+    border-radius: 0 0 10px 10px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    pointer-events: none;
+    z-index: 2;
+  }
+  .product-photo.zooming .zoom-strip {
+    background: rgba(184,84,12,.92);
+    color: #fff;
+  }
+  .purchase-column {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    margin-left: auto;
+  }
+  .price-row {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
+  .price {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--orange-dark);
+    white-space: nowrap;
+  }
+  .price-note {
+    font-size: .82rem;
+    color: var(--muted);
+    white-space: nowrap;
+    flex-shrink: 0;
+    min-width: 0;
+  }
+  .compat-badge {
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .4px;
+    color: var(--warn-text);
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    border-radius: 999px;
+    padding: 5px 11px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background .15s ease-out, color .15s ease-out, border-color .15s ease-out;
+  }
+  .demo-badge {
+    font-size: .72rem;
+    font-weight: 700;
+    letter-spacing: .5px;
+    color: var(--warn-text);
+    background: var(--warn-bg);
+    border: 1px solid var(--warn-border);
+    border-radius: 999px;
+    padding: 5px 11px;
+    white-space: nowrap;
+    flex-shrink: 0;
+    transition: background .15s ease-out, color .15s ease-out, border-color .15s ease-out, opacity .15s ease-out;
+    outline: 3px solid transparent;
+    outline-offset: 2px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .demo-badge:focus-visible {
+    outline: 3px solid #b8540c;
+    outline-offset: 2px;
+  }
+  .demo-badge .demo-icon {
+    font-size: .8rem;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .demo-badge.active {
+    background: var(--orange);
+    color: #fff;
+    border-color: var(--orange-dark);
+  }
+  .demo-badge.active .demo-icon { color: #fff; }
+  .add-to-bag {
+    width: 100%;
+    padding: 14px 18px;
+    font-size: 1.05rem;
+    font-weight: 700;
+    color: #fff;
+    background: var(--btn-bg);
+    border: 2px solid var(--btn-border);
+    border-radius: 8px;
+    cursor: pointer;
+    letter-spacing: .4px;
+    box-shadow: 0 4px 12px rgba(60,40,10,.18);
+    outline: 3px solid transparent;
+    outline-offset: 2px;
+    transition: background .18s ease-out, border-color .18s ease-out, box-shadow .18s ease-out, transform .12s ease-out;
+  }
+  .add-to-bag:focus-visible {
+    outline: 3px solid #b8540c;
+    outline-offset: 2px;
+  }
+  .add-to-bag:hover { background: var(--btn-border); }
+  .add-to-bag:active { transform: scale(.98); }
+  .bag-confirm {
+    margin: 0;
+    padding: 12px 16px;
+    font-size: .92rem;
+    font-weight: 800;
+    color: var(--ok-text);
+    background: var(--ok-bg);
+    border: 1px solid var(--ok-border);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    box-shadow: 0 3px 8px rgba(47,77,42,.14);
+    animation: fadeIn .18s ease-out, slideDown .22s ease-out;
+    word-break: break-word;
+  }
+  .bag-confirm .bag-confirm-icon {
+    flex-shrink: 0;
+    font-size: 1.15rem;
+    line-height: 1;
+  }
+  .bag-confirm .bag-confirm-text {
+    font-weight: 800;
+  }
+  .bag-confirm .bag-confirm-detail {
+    font-weight: 600;
+    color: var(--muted);
+    font-size: .82rem;
+  }
+  .bag-confirm.empty {
+    color: var(--ok-text);
+    font-weight: 800;
+    background: var(--ok-bg);
+    border-color: var(--ok-border);
+  }
+  .bag-confirm.added {
+    color: #ffffff;
+    background: var(--success-bg);
+    border-color: var(--success-border);
+    box-shadow: 0 3px 8px rgba(47,77,42,.18);
+  }
+  .bag-confirm.added .bag-confirm-icon {
+    color: #ffffff;
+  }
+  .buy-row {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    flex-wrap: wrap;
+    margin-top: 4px;
+  }
+  .buy-row .add-to-bag {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .demo-disclosure {
+    font-size: .78rem;
+    font-weight: 600;
+    color: var(--muted);
+    margin: 0;
+    padding: 8px 0 0;
+    letter-spacing: .2px;
+    border-top: 1px dashed var(--line);
+    margin-top: 6px;
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+  .demo-disclosure .demo-only {
+    font-weight: 700;
+    color: var(--orange-dark);
+  }
+  .demo-disclosure .demo-icon {
+    font-size: .82rem;
+    line-height: 1;
+    flex-shrink: 0;
+  }
+  .profits {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 14px;
+    font-size: .9rem;
+    margin: 0;
+  }
+  .profits strong { color: var(--orange-dark); }
+  .desc {
+    font-size: .95rem;
+    color: #333;
+    margin: 0;
+  }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+  .btn-small {
+    padding: 10px 14px;
+    border-radius: 7px;
+    border: 1px solid var(--line);
+    background: #fff;
+    color: var(--ink);
+    font-weight: 600;
+    cursor: pointer;
+    font-size: .9rem;
+    transition: background .15s ease-out, color .15s ease-out, border-color .15s ease-out, opacity .15s ease-out;
+    outline: 3px solid transparent;
+    outline-offset: 2px;
+  }
+  .btn-small:hover:not(:disabled) { background: var(--card); }
+  .btn-small:active:not(:disabled) { transform: scale(.98); }
+  .btn-small:focus-visible {
+    outline: 3px solid #b8540c;
+    outline-offset: 2px;
+  }
+  .btn-small:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+    background: #f0f0f0;
+    color: var(--muted);
+    border-color: var(--line);
+  }
+  footer {
+    margin-top: 40px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    font-size: .8rem;
+    color: var(--muted);
+  }
+  .note { font-size: .8rem; color: var(--muted); }
+  .toast-icon {
+    display: inline-block;
+    width: 18px;
+    height: 18px;
+    background: var(--ok-text);
+    color: #fff;
+    border-radius: 50%;
+    text-align: center;
+    line-height: 18px;
+    font-size: .75rem;
+    margin-right: 8px;
+    vertical-align: middle;
+  }
+  .how-it-works {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin: 0 0 8px;
+  }
+  .step {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px;
+    box-shadow: 0 4px 10px rgba(60,40,10,.06);
+  }
+  .step .step-num {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: 50%;
+    background: var(--orange);
+    color: #fff;
+    font-weight: 800;
+    font-size: .8rem;
+    margin-bottom: 8px;
+  }
+  .step h3 {
+    margin: 0 0 6px;
+    font-size: .95rem;
+    color: var(--ink);
+  }
+  .step p {
+    margin: 0;
+    font-size: .85rem;
+    color: #444;
+  }
+  .faq {
+    background: #fff;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 14px 16px;
+    box-shadow: 0 4px 10px rgba(60,40,10,.06);
+  }
+  .faq h2 {
+    font-size: 1.05rem;
+    margin: 0 0 10px;
+    color: var(--orange-dark);
+    font-weight: 700;
+  }
+  .faq-item {
+    margin-bottom: 8px;
+    font-size: .88rem;
+    color: #444;
+  }
+  .faq-item:last-child { margin-bottom: 0; }
+  .faq-item .q {
+    font-weight: 600;
+    color: var(--ink);
+    margin-bottom: 2px;
+  }
+  .faq-item .a { margin: 0; }
+  .bag-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+    margin-bottom: 4px;
+  }
+  .bag-row .btn-small {
+    flex: 0 0 auto;
+  }
+  .bag-row.hidden {
+    display: none;
+  }
+  .bag-preview {
+    display: none;
+    margin-top: 4px;
+  }
+  .bag-preview.visible {
+    display: block;
+  }
+  .bag-preview-title {
+    padding: 9px 14px 3px;
+    font-size: .8rem;
+  }
+  .bag-item {
+    padding: 8px 12px;
+    font-size: .8rem;
+  }
+  .item-remove {
+    padding: 5px 8px;
+    font-size: .72rem;
+  }
+  .feedback {
+    margin: 0;
+    min-height: 0;
+    padding: 0;
+  }
+  .feedback.show {
+    min-height: 36px;
+    margin-top: 10px;
+  }
+  @keyframes fadeIn {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes slideDown {
+    from { transform: translateY(-6px); }
+    to { transform: translateY(0); }
+  }
+  @media (max-width: 720px) {
+    main {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .product-info {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .keep-callout.mobile-remain {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: var(--orange);
+      color: #fff;
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin: 0 0 6px;
+      font-weight: 600;
+      font-size: .95rem;
+      box-shadow: 0 4px 12px rgba(60,40,10,.12);
+    }
+    .keep-callout.mobile-remain .keep-icon {
+      font-size: 1.3rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .product-row {
+      display: flex;
+      column-gap: 18px;
+      row-gap: 4px;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 4px;
+    }
+    .product-photo {
+      flex: 0 0 auto;
+      width: 200px;
+      height: 190px;
+      align-self: center;
+      padding: 0;
+      margin: 0 auto 0;
+      border-radius: 10px;
+      box-shadow: none;
+      border: 1px solid var(--line);
+      cursor: pointer;
+      touch-action: manipulation;
+      transition: box-shadow .18s ease-out;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+    .product-photo img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      border-radius: 6px;
+      object-fit: cover;
+      object-position: 50% 42%;
+      background: #fff;
+      transition: transform .2s ease-out, box-shadow .18s ease-out;
+      flex: none;
+      transform: scale(1.14);
+      transform-origin: center;
+    }
+    .product-photo.zooming img {
+      transform: scale(1.45);
+    }
+    .zoom-strip {
+      position: absolute;
+      bottom: 6px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(60,40,10,.82);
+      color: #fff;
+      font-size: .6rem;
+      font-weight: 700;
+      letter-spacing: .4px;
+      text-align: center;
+      padding: 3px 7px;
+      border-radius: 0 0 9px 9px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .product-photo.zooming .zoom-strip {
+      background: rgba(184,84,12,.92);
+      color: #fff;
+    }
+    .purchase-column {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+    .price-row {
+      flex-wrap: wrap;
+      min-width: 0;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .price {
+      font-size: 1.5rem;
+    }
+    .price-note {
+      font-size: .72rem;
+      flex-shrink: 0;
+      white-space: nowrap;
+      color: var(--muted);
+    }
+    .compat-badge {
+      font-size: .66rem;
+      padding: 4px 8px;
+    }
+    .demo-disclosure {
+      font-size: .74rem;
+      padding-top: 6px;
+      margin-top: 4px;
+      border-top: 1px dashed var(--line);
+    }
+    .demo-disclosure .demo-only {
+      font-size: .74rem;
+    }
+    .buy-row {
+      gap: 10px;
+    }
+    .btn-small {
+      padding: 9px 12px;
+      font-size: .82rem;
+    }
+    .desc { margin-bottom: 6px; }
+    .profits { margin: 0 0 6px; padding: 10px 12px; }
+    .add-to-bag { padding: 12px 18px; font-size: .95rem; }
+    .feedback { margin: 0; min-height: 0; padding: 0; }
+    .feedback.show { min-height: 36px; margin-top: 10px; }
+    .actions { margin-top: 2px; }
+    .bag-preview { margin-top: 4px; }
+    .bag-preview-title {
+      padding: 9px 14px 3px;
+      font-size: .8rem;
+    }
+    .bag-item {
+      padding: 8px 12px;
+      font-size: .8rem;
+    }
+    .item-remove {
+      padding: 5px 8px;
+      font-size: .72rem;
+    }
+    .add-to-bag::before {
+      content: "Add to demo bag";
+      font-weight: 700;
+      letter-spacing: .4px;
+    }
+    .add-to-bag > span:first-child {
+      display: none;
+    }
+    .demo-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .demo-badge .demo-icon {
+      font-size: .8rem;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .purchase-column .price-row { order: 0; }
+    .purchase-column .profits { order: 1; }
+    .purchase-column .buy-row { order: 2; }
+    .purchase-column .demo-disclosure { order: 3; }
+    .purchase-column .bag-confirm { order: 4; }
+    .purchase-column .bag-row { order: 5; }
+    .purchase-column .feedback { order: 6; }
+    .purchase-column .bag-preview { order: 7; }
+
+    /* VERSION 97: Stack how-to cards in a single column on mobile */
+    .how-it-works {
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+    .step {
+      padding: 12px 14px;
+    }
+    .step h3 {
+      font-size: 1rem;
+    }
+    .step p {
+      font-size: .86rem;
+    }
+  }
+  @media (max-width: 720px) {
+    .add-to-bag.added::before {
+      content: "✓ Added";
+      font-weight: 800;
+    }
+    .add-to-bag.added > span:first-child {
+      display: none;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="site-header">
+    <div class="brand"><span class="mark">S</span>SCOUT</div>
+    <div class="eyebrow">Aldi's CartKey</div>
+  </header>
+
+  <main>
+    <section class="product-info">
+      <h1>Aldi's CartKey</h1>
+      <p class="subtitle">A small 3D-printed keyring tool for compatible Aldi shopping carts.</p>
+    </section>
+
+    <div class="product-row">
+      <section class="product-photo" id="productPhoto">
+        <img src="../../assets/aldis-cart-key.webp" alt="Scout Aldi's CartKey: an orange 3D-printed keyring tool." width="640" height="640">
+        <div class="zoom-strip" id="zoomStrip" aria-hidden="true">TAP TO ZOOM</div>
+      </section>
+
+      <section class="purchase-column">
+        <div class="price-row">
+          <span class="price">$4.99</span>
+          <span class="price-note">Illustrative preview price</span>
+          <span class="compat-badge">Compatibility not guaranteed</span>
+        </div>
+
+        <div class="profits">
+          <strong>All profits support Scout Troop 660.</strong>
+        </div>
+
+        <div class="buy-row">
+          <button class="add-to-bag" id="addToBag" type="button"><span id="bagLabel">Add to demo bag</span></button>
+        </div>
+
+        <div class="demo-disclosure" id="demoDisclosure" role="note">
+          <span class="demo-icon" aria-hidden="true">🔒</span>
+          <span class="demo-only">Demo only — no charge, no order.</span>
+        </div>
+
+        <div class="bag-confirm" id="bagConfirm" role="status" aria-live="polite">
+          <span class="bag-confirm-icon" id="bagConfirmIcon" aria-hidden="true">👜</span>
+          <span class="bag-confirm-text" id="bagConfirmText">Bag empty — click Add to demo bag.</span>
+        </div>
+
+        <div class="bag-row" id="bagRow">
+          <button class="btn-small" id="clearBag" type="button">Clear demo bag</button>
+        </div>
+
+        <div class="bag-preview" id="bagPreview" aria-label="Demo bag contents">
+          <div class="bag-preview-title">Your demo bag <span class="demo-only">(demo only — no charge, no order)</span></div>
+          <ul class="bag-items" id="bagItems"></ul>
+        </div>
+
+        <div class="feedback" id="feedback" role="status" aria-live="polite"></div>
+      </section>
+    </div>
+
+    <div class="keep-callout mobile-remain">
+      <span class="keep-icon" aria-hidden="true">🔑</span>
+      <span>Keep the key with you — ready whenever you reach for a cart.</span>
+    </div>
+
+    <div class="how-it-works">
+      <div class="step">
+        <span class="step-num" aria-hidden="true">1</span>
+        <h3>Find a compatible cart</h3>
+        <p>Use the keyring tool on compatible Aldi shopping carts. Compatibility is not guaranteed.</p>
+      </div>
+      <div class="step">
+        <span class="step-num" aria-hidden="true">2</span>
+        <h3>Release the coin lock</h3>
+        <p>Apply the keyring tool to the cart's coin lock to help you proceed. This is a design preview; performance is not guaranteed.</p>
+      </div>
+      <div class="step">
+        <span class="step-num" aria-hidden="true">3</span>
+        <h3>Keep the key with you</h3>
+        <p>Store the CartKey in your pocket or bag so it is ready when you reach for a cart.</p>
+      </div>
+    </div>
+
+    <div class="faq">
+      <h2>Frequently asked questions</h2>
+      <div class="faq-item">
+        <p class="q">Is this compatible with all Aldi shopping carts?</p>
+        <p class="a">No. Compatibility is not guaranteed. This is a design preview; test the CartKey on your cart before relying on it.</p>
+      </div>
+      <div class="faq-item">
+        <p class="q">What is the CartKey made of?</p>
+        <p class="a">It is described as a 3D-printed keyring tool. This is a design preview; precise materials are not specified.</p>
+      </div>
+      <div class="faq-item">
+        <p class="q">Does buying this support Scout Troop 660?</p>
+        <p class="a">Yes — all profits support Scout Troop 660. This site is a design preview and does not represent Aldi or any affiliated organization.</p>
+      </div>
+    </div>
+
+    <p class="desc">
+      A compact, 3D-printed keyring tool made to release the coin lock on compatible Aldi shopping carts. Keep the key with you so you're ready when you reach for a cart. This is a design preview; compatibility and performance are not guaranteed.
+    </p>
+  </main>
+
+  <footer>
+    <p>Scout is an independent brand. This site is a design preview and does not represent Aldi or any affiliated organization.</p>
+    <p class="note">No payment, order submission, analytics, inventory mutation, or data collection occurs here.</p>
+  </footer>
+</div>
+
+<script>
+  (function () {
+    const btn = document.getElementById('addToBag');
+    const feedback = document.getElementById('feedback');
+    const clearBtn = document.getElementById('clearBag');
+    const bagPreview = document.getElementById('bagPreview');
+    const bagItems = document.getElementById('bagItems');
+    const bagConfirm = document.getElementById('bagConfirm');
+    const bagConfirmIcon = document.getElementById('bagConfirmIcon');
+    const bagConfirmText = document.getElementById('bagConfirmText');
+    const bagLabel = document.getElementById('bagLabel');
+    const photo = document.getElementById('productPhoto');
+    const bagRow = document.getElementById('bagRow');
+    let addedTimer = null;
+    let bag = [];
+    let zoomTimer = null;
+
+    function setFeedback(msg, ok) {
+      if (!feedback) return;
+      feedback.classList.remove('show');
+      const icon = ok ? '✓' : '!';
+      feedback.innerHTML = '<span class="toast-icon" aria-hidden="true">' + icon + '</span> ' + msg;
+      if (msg) {
+        feedback.classList.add('show');
+      }
+      feedback.classList.toggle('ok', ok);
+    }
+
+    function updateBagConfirm() {
+      if (!bagConfirm || !bagConfirmIcon || !bagConfirmText) return;
+      const n = bag.length;
+      bagConfirmIcon.textContent = n === 0 ? '👜' : '✓';
+      if (n === 0) {
+        bagConfirm.classList.remove('added');
+        bagConfirm.classList.add('empty');
+        bagConfirmText.textContent = 'Bag empty — click Add to demo bag.';
+      } else {
+        bagConfirm.classList.remove('empty');
+        bagConfirm.classList.add('added');
+        bagConfirmText.textContent = n === 1
+          ? '1× CartKey in demo bag — ready to use.'
+          : n + '× CartKey in demo bag.';
+      }
+    }
+
+    function updateBagContents() {
+      if (!bagPreview || !bagItems) return;
+      if (!bag.length) {
+        bagPreview.classList.remove('visible');
+        bagItems.innerHTML = '';
+      } else {
+        bagItems.innerHTML = bag.map(function (item, i) {
+          return '<li class="bag-item" data-index="' + i + '">' +
+            '<span class="item-name">' + item + '</span>' +
+            '<button class="item-remove" type="button" data-remove="' + i + '">Remove</button>' +
+            '</li>';
+        }).join('');
+        bagPreview.classList.add('visible');
+      }
+    }
+
+    function setButtonLabel() {
+      const label = document.getElementById('bagLabel');
+      if (label) {
+        label.textContent = bag.length > 0 ? 'Add to demo bag · ' + bag.length : 'Add to demo bag';
+      }
+    }
+
+    function updateClearVisibility() {
+      if (!bagRow) return;
+      bagRow.classList.toggle('hidden', bag.length === 0);
+    }
+
+    function confirmAdd() {
+      btn.classList.add('added');
+      if (addedTimer) clearTimeout(addedTimer);
+      addedTimer = setTimeout(function () {
+        btn.classList.remove('added');
+      }, 2500);
+    }
+
+    btn.addEventListener('click', function () {
+      if (bag.length === 0) {
+        bag.push("Aldi's CartKey");
+        setFeedback("Added Aldi's CartKey to your demo bag. Demo bag now has 1 item.", true);
+      } else {
+        setFeedback("Already in bag — demo only. Demo bag has " + bag.length + " item" + (bag.length === 1 ? '' : 's') + '.', false);
+      }
+      updateBagConfirm();
+      setButtonLabel();
+      updateBagContents();
+      updateClearVisibility();
+      confirmAdd();
+    });
+
+    clearBtn.addEventListener('click', function () {
+      if (bag.length === 0) {
+        setFeedback('Demo bag is already empty.', true);
+        updateBagConfirm();
+        setButtonLabel();
+        updateBagContents();
+        updateClearVisibility();
+        return;
+      }
+      bag = [];
+      setFeedback('Demo bag cleared. Demo bag is now empty.', true);
+      if (addedTimer) { clearTimeout(addedTimer); addedTimer = null; }
+      btn.classList.remove('added');
+      updateBagConfirm();
+      setButtonLabel();
+      updateBagContents();
+      updateClearVisibility();
+    });
+
+    bagItems.addEventListener('click', function (e) {
+      const btn = e.target.closest('.item-remove');
+      if (!btn) return;
+      const idx = parseInt(btn.dataset.remove, 10);
+      if (!Number.isInteger(idx) || idx < 0 || idx >= bag.length) return;
+      const removed = bag[idx];
+      bag.splice(idx, 1);
+      setFeedback('Removed ' + removed + ' from demo bag. Demo bag now has ' + bag.length + ' item' + (bag.length === 1 ? '' : 's') + '.', true);
+      updateBagConfirm();
+      setButtonLabel();
+      updateBagContents();
+      updateClearVisibility();
+    });
+
+    photo.addEventListener('click', function () {
+      const isZooming = photo.classList.toggle('zooming');
+      if (isZooming) {
+        zoomStrip.textContent = 'Zoomed';
+        zoomTimer = setTimeout(function () {
+          photo.classList.remove('zooming');
+          zoomStrip.textContent = 'TAP TO ZOOM';
+          zoomTimer = null;
+        }, 900);
+      } else {
+        clearTimeout(zoomTimer);
+        zoomTimer = null;
+        zoomStrip.textContent = 'TAP TO ZOOM';
+      }
+    });
+
+    setButtonLabel();
+    updateBagConfirm();
+    updateBagContents();
+    updateClearVisibility();
+  })();
+</script>
+</body>
+</html>

@@ -25,3 +25,7 @@ A stricter browser preflight exposed existing SVG markup console errors on both 
 - The independent reviewer was Qwen3-VL-4B-Instruct (Q4_K_M), served locally on LawLab. Frames and screenshots went to the local reviewer. MiniCPM received structured text.
 - The archived [tool trace](evidence/gate/trace.json), [scored outcome](evidence/gate/result.json), [original frames](evidence/gate/vision/candidate_a-clip-1-frames.jpg), [repaired HTML](evidence/site/designs/029/repaired.html), and Playwright screenshots record the full focused replay.
 - The 100-revision run started separately with a new baseline. Its runner reuses the previous accepted visual review, asks MiniCPM to request a fresh visual review for each draft, and requires browser checks and vision-based approval before saving. The model builds the final dashboard after 100 saves. The historical private preview is at [LawLab](http://100.119.108.73:8792/).
+
+## Later GPT-6.2 Sol run
+
+MiniCPM later completed 100 revision rounds from a fresh baseline and saved 99 storefront revisions plus baseline 0. GPT-6.2 Sol and Playwright provided feedback, and MiniCPM chose when to move on. The [follow-up report and runnable archive](../cartkey-model-directed-20261201/REPORT.md) include the dashboard and saved versions.

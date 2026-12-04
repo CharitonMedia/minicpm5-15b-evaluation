@@ -1,0 +1,22 @@
+# Local MiniCPM5-15B-A2.5B evaluation
+
+**December 3, 2026 | Hardware baseline**
+
+The official `Q4_K_M` checkpoint generated correct answers on a single Intel Arc Pro B70 and on an 8 GiB RTX 2080 Super with CPU/RAM offload. The repeated 2080 runs generated 128 tokens each at **30.42–34.34 tokens/s**, with a median of **32.54 tokens/s**.
+
+| Hardware | Placement | Configured context | Verified result |
+| --- | --- | ---: | --- |
+| Intel Arc Pro B70, 32 GB class | All model layers on the B70, Vulkan | 286,720 tokens, one slot | Correct arithmetic smoke answer and correct typed tool arguments with thinking off and on. The two short tool requests decoded at 70.47 and 72.29 tokens/s. |
+| NVIDIA GeForce RTX 2080 Super, 8 GiB | Eight GPU layers, remaining weights backed by system RAM, KV cache on host, Vulkan | 8,192 tokens, one slot | Correct arithmetic smoke answer. Three fixed-length runs decoded 128 tokens each with zero context truncation. |
+
+Q4_K_M weighs 9,115,883,936 bytes, about 8.49 GiB. A full-GPU load exceeds the RTX 2080 Super’s 8 GiB before runtime overhead. The offload test ran alongside the card’s existing workloads and ended after measurement. The host process showed about 7.07 GiB resident memory at the final sample. The card reported 6,454 MiB used in total, including its other workloads.
+
+The B70 tool calls checked protocol and arguments. Their short decode spans are smoke figures. The 286,720-token setting is server capacity. Effective recall is being measured in the evaluation replay.
+
+The replay uses the archived context fixtures, office and supervision cases, and CartKey tasks. Completed local scores will be added as each suite is verified. The [hosted results](../../docs/EVALUATION-PAPER.md) give the comparison conditions. [Local recipe plan](../../docs/LOCAL-RECIPE-PLAN.md)
+
+## Reproduce the hardware check
+
+- Checkpoint `openbmb/MiniCPM5-15B-A2.5B-GGUF`, revision `9f0e57b2c67d789c4d746ea10090653fa37886c9`, file `MiniCPM5-15B-A2.5B-Q4_K_M.gguf`. The [metrics file](hardware-baseline.json) has the verified SHA-256.
+- Engine llama.cpp `b12847` at `e18d1b21505423004e48b85403e3c699407e97c1`, with Vulkan on both cards. The 2080 used `-c 8192 -ngl 8 --no-kv-offload`, 8 CPU threads, batch size 384, and microbatch 192.
+- The 2080 sampled the native completions endpoint with a 23-token prompt, greedy decoding, 128 forced output tokens, and prompt caching disabled. The full timings are in the [metrics file](hardware-baseline.json).

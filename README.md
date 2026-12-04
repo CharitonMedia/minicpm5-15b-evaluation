@@ -1,5 +1,7 @@
 # MiniCPM5-15B-A2.5B evaluation
 
+[Local B70 and RTX 2080 Super results](runs/local-b70-20261203/REPORT.md) · Q4 hardware baseline and local replay progress.
+
 [Hosted evaluation paper](docs/EVALUATION-PAPER.md) · Methods, scored results, the CartKey archives, and the 64K–256K context study.
 
 [Local recipe test plan](docs/LOCAL-RECIPE-PLAN.md) · Release verification and the LawLab comparison for llama.cpp and vLLM.

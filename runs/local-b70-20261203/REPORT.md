@@ -43,3 +43,7 @@ The two filing-stamp requests returned in **200.4 s** and **181.5 s** with the r
 | Synthetic PDF text extraction | 11/11 |
 
 The two zero scores exhausted their generation budgets without final answers. The PDF case matched 11/11 fields at both output budgets. Its 8K archive band corresponds to 10,411 input tokens at the local tokenizer. The model received extracted text with page markers. This section covers six fixtures. [Per-request scores, token counts, and finish reasons](context-8k.json)
+
+## First 64K MRCR result
+
+The first 64K two-needle MRCR v2 case returned an answer with **0.047 similarity**. The engine processed all 62,056 prompt tokens in 241.9 seconds, generated 1,405 tokens, and ended with its normal stop reason. Total request time was 339.2 seconds. The case therefore completed within the client deadline and its low score is an answer-quality result. The B70 was shared with the replay harness during this request. [First 64K result and timing](context-64k-first.json)

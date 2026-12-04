@@ -79,7 +79,7 @@ The linked calendar and Kanban replay passed **1/7** checks with the original in
 
 Both 64K MRCR v2 cases returned final answers. Similarity was **0.047** and **0.079** at 62,056 and 62,227 input tokens. In the 64K RULER sample, both exact-key retrieval requests passed. Both common-word extraction requests exhausted 8,192 generation tokens without a final answer and scored 0/10 each. At this checkpoint, four of the six planned primary RULER requests in this band had scores.
 
-The first three full-text LongDocURL requests returned answers at 24,693 to 48,647 input tokens. All three failed normalized exact match. Three more full-text requests are pending.
+The first three full-text LongDocURL requests returned answers at 24,693 to 48,647 input tokens. All three failed normalized exact match. Three more full-text requests were pending at that checkpoint.
 
 | Archived case | Earlier generation budget and result | Result at a 65,536-token budget |
 | --- | --- | --- |
@@ -155,4 +155,12 @@ The RULER grader counts case-insensitive expected-string matches. The two common
 
 ### 64K synthetic text and PDF checkpoint
 
-Both plain-text cases matched 9/10 expected fields. The first PDF text case matched 11/11 at 68,068 local input tokens. These three requests returned final answers under the 65,536-token generation budget using the archived answer-field checker. The PDF request supplied extracted text with page markers. The second PDF case remains pending. [Per-request grades and token counts](hermes-and-context-checkpoint.json)
+Both plain-text cases matched 9/10 expected fields. The first PDF text case matched 11/11 at 68,068 local input tokens. These three requests returned final answers under the 65,536-token generation budget using the archived answer-field checker. The PDF request supplied extracted text with page markers. The second PDF case was pending at that checkpoint. [Per-request grades and token counts](hermes-and-context-checkpoint.json)
+
+## Completed full-text LongDocURL and 64K synthetic replay
+
+The local B70 returned final answers to all six full-text LongDocURL requests and scored **0/6 by normalized whole-answer exact match**. Inputs ranged from 24,693 to 106,917 tokens. The scorer normalizes Unicode, letter case, punctuation, and whitespace. The hosted run also scored 0/6 on this metric. A separate manual review found four substantively correct hosted answers. The local answers still need that review. [Hosted evaluation](../../docs/EVALUATION-PAPER.md)
+
+The 64K synthetic replay is complete. Both PDF-derived packets matched all 11 expected fields, for **22/22** overall. The second took 2,161.5 seconds and generated 24,405 tokens from 68,082 input tokens. Both plain-text fixtures matched 9/10 expected fields. The archived grader scores extracted fields, and the PDF inputs use page-marked text.
+
+The six LongDocURL and four synthetic requests returned within the resumed runner's 10,800-second HTTP read deadline. The LongDocURL generation limits were 8,192 or 65,536 tokens, and the four synthetic requests used 65,536. [Per-request scores and transport evidence](hermes-and-context-checkpoint.json)

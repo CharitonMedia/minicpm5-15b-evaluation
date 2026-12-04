@@ -1,6 +1,6 @@
 # MiniCPM5-15B-A2.5B in controlled workflows and long-context tests
 
-**Private early-access research | December 2, 2026 | Chariton Media**
+**Early-access research | December 2, 2026 | Chariton Media**
 
 ## Abstract
 
@@ -107,4 +107,4 @@ The most consequential errors showed up at different points in the workflow. Ope
 
 An independent OpenCode review reported stream tool-call parse errors in 32/1,203 HTTP 200 requests. Its later synthetic capture found 0/284 malformed streams under a different workload. A separate independent review reported 88/131 LiveCodeBench solves overall and 9/11 recall probes around 132K. These are reviewer-reported observations, with workloads and denominators separate from our campaign. In our direct API checks, the endpoint reported the requested model, returned next-token alternatives, and gave no substantiated training-lineage attribution.
 
-The repo archives fixture definitions, source prompts, checker results, runner traces, and saved storefronts for the earlier studies. For the December context study, the private LawLab directories `minicpm-context-final.iEi3tT` and `minicpm-context-standard.jrrPS7` under the benchmark workspace retain request hashes, case IDs, token counts, raw answers and retry records. In the standardized run, `results.json` is the original 32-case record and `stream-retries/` contains the completed retry records. The [local recipe plan](LOCAL-RECIPE-PLAN.md) defines the repeatable comparison when the publisher's final checkpoint is available.
+The repo archives fixture definitions, source prompts, checker results, runner traces, and saved storefronts for the earlier studies. The December context study’s local evidence retains request hashes, case IDs, token counts, raw answers, and retry records. In the standardized run, `results.json` is the original 32-case record and `stream-retries/` contains the completed retry records. The [local recipe plan](LOCAL-RECIPE-PLAN.md) defines the repeatable comparison when the publisher's final checkpoint is available.

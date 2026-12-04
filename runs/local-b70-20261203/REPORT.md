@@ -103,3 +103,20 @@ The direct requests used local non-streaming chat completions at temperature 0 a
 Chromium independently graded the Odyssey artifacts. The one-shot transport completed, and both Odyssey runners reached terminal records. An HTTP response or successful runner exit does not establish browser functionality. The repair replay made zero subscription-assistance calls. The supervision worker used subscription authentication with API-key fallback disabled.
 
 [Odyssey and companion check evidence](odyssey-and-companion-checkpoint.json)
+
+## Hermes supervision replay
+
+The rules checker passed **8 of 14 trials** across the three early cases and eleven adaptive supervision cases. All 14 matched the expected terminal status and repair count, and all workers finished. The rules checker also graded the steps leading to each receipt. Persistent defects accounted for five of the six rule failures. The most common violation was repair feedback that omitted or invented verifier failures, recorded three times.
+
+| Cohort | Rules checks passed |
+| --- | ---: |
+| Early supervision | 2/3 |
+| Adaptive supervision | 6/11 |
+| Persistent defects across both cohorts | 2/7 |
+| Other scenarios across both cohorts | 6/7 |
+
+Hermes ran the local MiniCPM supervisor with one hidden worker scenario per trial. A deterministic Python checker verified the builds. The worker used ChatGPT subscription authentication with API-key fallback disabled. The first early trial is the recoverable-defect case reported above. The rules grades cover observable behavior and terminal receipts. The harness calls for separate narrative review. [Per-trial grades and violation counts](odyssey-and-companion-checkpoint.json)
+
+## 64K RULER common-word extraction retry
+
+One 64K common-word extraction case still scored **0/10** after its generation budget increased from 8,192 to 65,536 tokens. The replay processed 65,296 input tokens and exhausted the full output budget without a final answer. It returned a length-limited response after **5,926.1 seconds**, within the resumed runner's **10,800-second HTTP read deadline**. This result records generation exhaustion. [Original and retry scores and timing](hermes-and-context-checkpoint.json)

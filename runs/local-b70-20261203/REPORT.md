@@ -120,3 +120,23 @@ Hermes ran the local MiniCPM supervisor with one hidden worker scenario per tria
 ## 64K RULER common-word extraction retry
 
 One 64K common-word extraction case still scored **0/10** after its generation budget increased from 8,192 to 65,536 tokens. The replay processed 65,296 input tokens and exhausted the full output budget without a final answer. It returned a length-limited response after **5,926.1 seconds**, within the resumed runner's **10,800-second HTTP read deadline**. This result records generation exhaustion. [Original and retry scores and timing](hermes-and-context-checkpoint.json)
+
+## Hermes adaptive office replay
+
+Seven of eight cases passed the automated artifact checks. All eight finished with exit code 0 and preserved their input files. One original invoice run failed the check for identifying missing fields. The other original invoice runs and both held-out invoice runs passed.
+
+| Task | Cases passed |
+| --- | ---: |
+| Original invoice reconciliation | 2/3 |
+| Held-out invoice reconciliation | 2/2 |
+| Held-out calendar scheduling | 1/1 |
+| Held-out meeting minutes | 1/1 |
+| Document organization | 1/1 |
+
+Hermes ran each archived office task in a fresh workspace against the B70 MiniCPM Q4 endpoint. The archived Python grader compared saved artifacts with expected values. It passed 45 of 46 objective checks. All eight runs also supplied the evidence file required by the screening rubric, bringing the screening total to 53 of 54. Skill use, execution of the agent's own verification steps, and the final narrative require separate review. [Per-case grades and methodology](odyssey-and-companion-checkpoint.json)
+
+The recorder counted 88 chat calls and 86 provider capability probes. It recorded zero chat transport errors. Runner wall times ranged from 344.1 to 802.1 seconds, within the case driver's 900-second worker limit.
+
+### Legacy replay checkpoint
+
+The separate 11-case legacy replay exited during fixture preflight before scoring any cases. The preflight resolved the wrong archive directory. The archive path has been corrected and all 11 fixture entries were verified present. The retry is queued behind the existing workloads with its original 4,200-second campaign limit and the per-case checkpoint checks enabled.

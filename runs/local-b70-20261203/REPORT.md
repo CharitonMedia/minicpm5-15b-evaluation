@@ -47,3 +47,17 @@ The two zero scores exhausted their generation budgets without final answers. Th
 ## First 64K MRCR result
 
 The first 64K two-needle MRCR v2 case returned an answer with **0.047 similarity**. The engine processed all 62,056 prompt tokens in 241.9 seconds, generated 1,405 tokens, and ended with its normal stop reason. Total request time was 339.2 seconds. The case therefore completed within the client deadline and its low score is an answer-quality result. The B70 was shared with the replay harness during this request. [First 64K result and timing](context-64k-first.json)
+
+## LongDocURL evidence-window replay
+
+The B70 matched **0/4 references** across the four archived evidence windows. Three requests returned final answers that failed normalized exact match. The OCR table-or-figure case used all 8,192 generation tokens without a final answer. The model received extracted page text, including OCR text where applicable. Each request used temperature 0 and seed 42. The full-text LongDocURL replay is a separate set of six fixtures. [Per-case scores and timing](longdocurl-oracle-and-runner-evidence.json)
+
+## Local replay deadlines and checkpoints
+
+| Stage | Observed outcome | Deadline and checkpoint |
+| --- | --- | --- |
+| Direct context | The initial launch of the first 64K MRCR case left no finished case record. | The resumed run raised the HTTP read deadline from 1,200 to 10,800 seconds and retained completed records. |
+| Hermes original workflow | The run reached its 1,500-second wall limit. Seven stages had grades, five passed. These grades cover four whole cases, two of which passed. | The six remaining cases are queued with a 3,600-second sandbox wall limit. The current sandbox bridge uses a 540-second read deadline. |
+| OpenBot inbox smoke | The harness stopped waiting after 240 seconds. It recorded ten provider requests and no verified outcome. | The smoke timeout is excluded from the campaign score. |
+
+[Checkpoint counts and deadline evidence](longdocurl-oracle-and-runner-evidence.json)

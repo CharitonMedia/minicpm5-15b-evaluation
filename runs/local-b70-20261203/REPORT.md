@@ -26,3 +26,20 @@ The replay uses the archived context fixtures, office and supervision cases, and
 The local model produced schema-valid labels for **8/8 short documents**, matched **40/40** core field checks, and included the expected parties in all eight cases. The replay reused the archived labeler projection and extracted synthetic inputs.
 
 Both longer filing-stamp requests hit the original 120-second HTTP read timeout during the shared B70 replay. These runs have no returned label to score. The longer-timeout retry is a separate transport comparison. [First-pass field results](doc-tender-first-pass.json)
+
+## Doc Tender extended deadline
+
+The two filing-stamp requests returned in **200.4 s** and **181.5 s** with the read deadline extended to 900 seconds. Both labels passed schema validation and included their expected parties. The in-window case matched all five fields. The past-cap case matched four of five fields and selected the wrong document date. These retries ran on the shared B70 with warm prompt caches. [Retry field results](doc-tender-retry.json)
+
+## 8K context replay
+
+| Task | Local score |
+| --- | ---: |
+| RULER key retrieval | 1/1 |
+| RULER variable tracking | 5/5 |
+| RULER common-word extraction | 0/10 |
+| MRCR v2 two-needle passage recall | 1.0 similarity |
+| Synthetic plain-text extraction | 0/10 |
+| Synthetic PDF text extraction | 11/11 |
+
+The two zero scores exhausted their generation budgets without final answers. The PDF case matched 11/11 fields at both output budgets. Its 8K archive band corresponds to 10,411 input tokens at the local tokenizer. The model received extracted text with page markers. This section covers six fixtures. [Per-request scores, token counts, and finish reasons](context-8k.json)

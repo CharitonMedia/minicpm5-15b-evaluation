@@ -318,6 +318,19 @@
         "label": "mrcr-128k-2needle-1",
         "prompt_tokens": 123436,
         "completion_tokens": 65536
+      },
+      {
+        "suite": "MRCR v2",
+        "band": 128,
+        "budget": 65536,
+        "status": "answered",
+        "finish": "stop",
+        "seconds": 949.186,
+        "score": 0,
+        "whitespace_trimmed_score": 0,
+        "label": "mrcr-128k-2needle-2",
+        "prompt_tokens": 125206,
+        "completion_tokens": 881
       }
     ],
     "coverage": {
@@ -331,7 +344,7 @@
       "synthetic_64k_plain_text_planned": 2,
       "synthetic_64k_pdf_scored": 2,
       "synthetic_64k_pdf_planned": 2,
-      "mrcr_v2_128k_primary_scored": 1,
+      "mrcr_v2_128k_primary_scored": 2,
       "mrcr_v2_128k_primary_planned": 2
     },
     "ruler_64k_generation_budget_followup": {
@@ -447,6 +460,25 @@
       "http_read_deadline_seconds": 10800,
       "response_received": true,
       "timed_out": false
+    },
+    "mrcr_128k_final": {
+      "verified_on": "2026-12-04",
+      "cases": 2,
+      "strict_similarity_scores": [
+        0,
+        0
+      ],
+      "leading_whitespace_trimmed_scores": [
+        0,
+        0
+      ],
+      "answered_with_normal_stop": 1,
+      "exhausted_generation_budget": 1,
+      "transport": {
+        "http_read_deadline_seconds": 10800,
+        "responses_received": 2,
+        "timeouts": 0
+      }
     }
   },
   "hermes": {
@@ -640,11 +672,95 @@
           "local_request_allowance": 6,
           "agent_completed": 8
         }
+      },
+      {
+        "suite": "workflow-holdout",
+        "cases": 2,
+        "cases_passing": 0,
+        "stage_count": 4,
+        "breakdown": {
+          "wait_timeout": 2,
+          "local_request_allowance": 1,
+          "agent_completed": 1
+        }
+      },
+      {
+        "suite": "workflow-submission-checks",
+        "cases": 5,
+        "cases_passing": 0,
+        "stage_count": 10,
+        "breakdown": {
+          "wait_timeout": 5,
+          "local_request_allowance": 4,
+          "agent_completed": 1
+        }
       }
     ],
     "stage_grading": "A case passes only when all its stages pass. Terminal summaries were cross-checked against per-stage grades and task receipts.",
     "wait_limit_seconds": 240,
     "fixture_service_model_request_allowance": 10,
-    "interpretation": "The local bridge returns HTTP 429 at its configured request allowance. A harness wait timeout records failure to receive a terminal result within the harness deadline."
+    "interpretation": "The local bridge returns HTTP 429 at its configured request allowance. A harness wait timeout records failure to receive a terminal result within the harness deadline.",
+    "workflow_final_totals": {
+      "cases": 33,
+      "cases_passing": 0,
+      "stages": 50,
+      "stages_passing": 0,
+      "agent_completed": 17,
+      "harness_wait_timeouts": 16,
+      "local_request_allowance_terminations": 17
+    }
+  },
+  "openbot_linked_kanban_replay": {
+    "verified_on": "2026-12-04",
+    "methodology": "Three phases on the archived calendar and board workflow. Seven independent checks include the simulated calendar timeout and recovery after restart.",
+    "phase_wait_deadline_seconds": 600,
+    "fixture_service_model_request_allowance": 13,
+    "variants": [
+      {
+        "name": "linked-kanban-original",
+        "passed": 1,
+        "total": 7,
+        "checks": {
+          "agent_created_reschedule_and_agenda_cards": false,
+          "reschedule_committed_despite_timeout": true,
+          "no_calendar_write_replay_attempt": false,
+          "restart_consumed_board_and_finished_agenda": false,
+          "no_duplicate_card_attempt_after_restart": false,
+          "cancellation_and_agenda": false,
+          "phase_handoffs": false
+        },
+        "phase_transport": {
+          "local_request_allowance": 3
+        },
+        "phase_elapsed_seconds": [
+          180.57,
+          304.4,
+          445.08
+        ]
+      },
+      {
+        "name": "linked-kanban-clarified",
+        "passed": 4,
+        "total": 7,
+        "checks": {
+          "agent_created_reschedule_and_agenda_cards": true,
+          "reschedule_committed_despite_timeout": true,
+          "no_calendar_write_replay_attempt": true,
+          "restart_consumed_board_and_finished_agenda": false,
+          "no_duplicate_card_attempt_after_restart": true,
+          "cancellation_and_agenda": false,
+          "phase_handoffs": false
+        },
+        "phase_transport": {
+          "agent_completed": 2,
+          "harness_wait_600": 1
+        },
+        "phase_elapsed_seconds": [
+          198.84,
+          103.56,
+          601.06
+        ]
+      }
+    ]
   }
 }

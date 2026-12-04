@@ -174,3 +174,19 @@ The replay used archived fixtures in serial batches of ten. Counts come from uni
 ### OpenBot workflow wait limit
 
 Four of the first six reviewed OpenBot stage receipts reached the 240-second harness wait limit without a verified outcome. This is an interim transport observation. The original workflow replay is still running. [Wait deadlines and receipt timings](hermes-and-context-checkpoint.json)
+
+## First 128K MRCR v2 result
+
+The first 128K passage-recall request scored **0.0 similarity**. The B70 processed 123,436 input tokens, used all 65,536 generation tokens, and returned without a final answer after 7,936.7 seconds. The response finished at the generation cap within the 10,800-second HTTP read deadline. The second 128K case is in progress. [Request score and timing](hermes-and-context-checkpoint.json)
+
+## OpenBot workflow replay
+
+Three OpenBot variants reached terminal summaries. Across 36 stages, 15 agents reported completion and none of those stages passed the checker. Nine stages reached the 240-second harness wait limit. Twelve reached the fixture bridge's 10-request allowance and received a local HTTP 429.
+
+| Workflow | Cases passed | Stages reported complete by the agent | Harness wait timeouts | Local request allowance reached |
+| --- | ---: | ---: | ---: | ---: |
+| Original instructions | 0/10 | 4 | 8 | 2 |
+| Targeted clarifications | 0/6 | 3 | 1 | 4 |
+| Precise procedure | 0/10 | 8 | 0 | 6 |
+
+The runner replays archived workflows through OpenBot and checks the recorded actions and submissions. A case passes when all its stages pass. The timeout and request-allowance columns account for runs that ended before the agent reported completion. [Final summary counts and configured limits](hermes-and-context-checkpoint.json)

@@ -90,3 +90,16 @@ The first three full-text LongDocURL requests returned answers at 24,693 to 48,6
 The direct requests used local non-streaming chat completions at temperature 0 and seed 42. RULER counts case-insensitive expected-string matches. MRCR requires the answer prefix and scores sequence similarity. LongDocURL grades normalized exact match on answers from extracted text. Generation limits are recorded per request. The resumed direct runner's 10,800-second HTTP read deadline is a separate transport setting.
 
 [Verified scores, grading details, and deadline evidence](hermes-and-context-checkpoint.json)
+
+## Odyssey browser results and companion checks
+
+| Replay | Verified outcome |
+| --- | --- |
+| Odyssey one-shot | The response completed in 2,058.55 seconds with HTTP 200 and a normal stop. Chromium failed the WebGL startup and error-free runtime checks. The eight downstream checks could not run. |
+| Odyssey repair | The run reached its 18-turn limit. All nine source replacement calls were rejected before any edit was applied. The initial revision was the only one Chromium checked. It failed startup and the error-free runtime check, and Chromium recorded two blocked external dependency requests. The model left no finish receipt. |
+| Supervision, recoverable worker defect | The deterministic verifier accepted the second build after one repair. The supervision rule checker passed with zero violations and no unfinished workers. This is one completed trial. The harness tracks narrative review separately. |
+| CartKey vision preflight | The subscription-backed reviewer correctly identified all four shape and color attributes from one synthetic attachment in 4.34 seconds. The preflight checked image delivery and the structured response. The storefront campaign has its own browser and visual checks. |
+
+Chromium independently graded the Odyssey artifacts. The one-shot transport completed, and both Odyssey runners reached terminal records. An HTTP response or successful runner exit does not establish browser functionality. The repair replay made zero subscription-assistance calls. The supervision worker used subscription authentication with API-key fallback disabled.
+
+[Odyssey and companion check evidence](odyssey-and-companion-checkpoint.json)

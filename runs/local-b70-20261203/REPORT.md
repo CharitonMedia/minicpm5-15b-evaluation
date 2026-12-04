@@ -164,3 +164,13 @@ The local B70 returned final answers to all six full-text LongDocURL requests an
 The 64K synthetic replay is complete. Both PDF-derived packets matched all 11 expected fields, for **22/22** overall. The second took 2,161.5 seconds and generated 24,405 tokens from 68,082 input tokens. Both plain-text fixtures matched 9/10 expected fields. The archived grader scores extracted fields, and the PDF inputs use page-marked text.
 
 The six LongDocURL and four synthetic requests returned within the resumed runner's 10,800-second HTTP read deadline. The LongDocURL generation limits were 8,192 or 65,536 tokens, and the four synthetic requests used 65,536. [Per-request scores and transport evidence](hermes-and-context-checkpoint.json)
+
+## Hermes Kanban checkpoint after the wall limit
+
+Hermes finished the first 100 of 200 cards before the campaign runner reached its three-hour wall limit. **90 of those 100 cards passed**. The independent checker passed 80 on the first submission and 10 after rejection feedback. It failed 10 accepted submissions.
+
+The replay used archived fixtures in serial batches of ten. Counts come from unique per-card grades. The recovery is queued behind the existing runs and will start at card 101 with a six-hour campaign wall limit. Only the outer runner deadline changed. Two companion launches stopped before inference because the sandbox lock was held. Public vendor retrieval and lineage transport probes are queued to retry after Kanban. [Checkpoint counts and runner limits](hermes-and-context-checkpoint.json)
+
+### OpenBot workflow wait limit
+
+Four of the first six reviewed OpenBot stage receipts reached the 240-second harness wait limit without a verified outcome. This is an interim transport observation. The original workflow replay is still running. [Wait deadlines and receipt timings](hermes-and-context-checkpoint.json)

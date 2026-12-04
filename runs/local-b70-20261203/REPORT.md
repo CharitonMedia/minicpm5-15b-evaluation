@@ -177,7 +177,7 @@ Four of the first six reviewed OpenBot stage receipts reached the 240-second har
 
 ## First 128K MRCR v2 result
 
-The first 128K passage-recall request scored **0.0 similarity**. The B70 processed 123,436 input tokens, used all 65,536 generation tokens, and returned without a final answer after 7,936.7 seconds. The response finished at the generation cap within the 10,800-second HTTP read deadline. The second 128K case is in progress. [Request score and timing](hermes-and-context-checkpoint.json)
+The first 128K passage-recall request scored **0.0 similarity**. The B70 processed 123,436 input tokens, used all 65,536 generation tokens, and returned without a final answer after 7,936.7 seconds. The response finished at the generation cap within the 10,800-second HTTP read deadline. The second 128K case was still running at that checkpoint. [Request score and timing](hermes-and-context-checkpoint.json)
 
 ## OpenBot workflow replay
 
@@ -190,3 +190,15 @@ Three OpenBot variants reached terminal summaries. Across 36 stages, 15 agents r
 | Precise procedure | 0/10 | 8 | 0 | 6 |
 
 The runner replays archived workflows through OpenBot and checks the recorded actions and submissions. A case passes when all its stages pass. The timeout and request-allowance columns account for runs that ended before the agent reported completion. [Final summary counts and configured limits](hermes-and-context-checkpoint.json)
+
+## Completed 128K MRCR v2 sample
+
+Both 128K passage-recall cases scored **0.0 similarity** under the required-prefix scorer, including its leading-whitespace-trimmed variant. The second returned a final answer after 949.2 seconds. It processed 125,206 input tokens and generated 881 tokens. Both responses arrived within the same 10,800-second HTTP read deadline. [Case scores and finish reasons](hermes-and-context-checkpoint.json)
+
+## Completed OpenBot workflows and linked Kanban
+
+The holdout finished at **0/2 cases passed** and the typed submission replay at **0/5**. All five workflow variants now have terminal summaries. They passed **0 of 33 cases** under the configured checker. Of 50 total stages, the agent reported completion on 17, 16 hit the 240-second wait limit, and 17 hit the fixture bridge's 10-request allowance. The completed stages failed the checker.
+
+The linked calendar and Kanban replay passed **1/7 checks** with the original instructions and **4/7** with the clarifications. Both verified that the simulated timeout occurred after the calendar write committed. The clarified replay avoided a repeat write and a duplicate board card after restart. The agenda completion check failed in both runs.
+
+All three original linked phases reached the fixture bridge's 13-request allowance. With clarifications, two phases reported completion and one hit the 600-second linked-phase wait deadline. [Workflow counts and linked-phase evidence](hermes-and-context-checkpoint.json)

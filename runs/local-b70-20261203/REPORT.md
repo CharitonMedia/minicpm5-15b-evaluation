@@ -20,3 +20,9 @@ The replay uses the archived context fixtures, office and supervision cases, and
 - Checkpoint `openbmb/MiniCPM5-15B-A2.5B-GGUF`, revision `9f0e57b2c67d789c4d746ea10090653fa37886c9`, file `MiniCPM5-15B-A2.5B-Q4_K_M.gguf`. The [metrics file](hardware-baseline.json) has the verified SHA-256.
 - Engine llama.cpp `b12847` at `e18d1b21505423004e48b85403e3c699407e97c1`, with Vulkan on both cards. The 2080 used `-c 8192 -ngl 8 --no-kv-offload`, 8 CPU threads, batch size 384, and microbatch 192.
 - The 2080 sampled the native completions endpoint with a 23-token prompt, greedy decoding, 128 forced output tokens, and prompt caching disabled. The full timings are in the [metrics file](hardware-baseline.json).
+
+## Doc Tender first pass
+
+The local model produced schema-valid labels for **8/8 short documents**, matched **40/40** core field checks, and included the expected parties in all eight cases. The replay reused the archived labeler projection and extracted synthetic inputs.
+
+Both longer filing-stamp requests hit the original 120-second HTTP read timeout during the shared B70 replay. These runs have no returned label to score. The longer-timeout retry is a separate transport comparison. [First-pass field results](doc-tender-first-pass.json)

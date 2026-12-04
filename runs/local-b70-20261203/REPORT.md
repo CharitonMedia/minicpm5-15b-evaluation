@@ -61,3 +61,32 @@ The B70 matched **0/4 references** across the four archived evidence windows. Th
 | OpenBot inbox smoke | The harness stopped waiting after 240 seconds. It recorded ten provider requests and no verified outcome. | The smoke timeout is excluded from the campaign score. |
 
 [Checkpoint counts and deadline evidence](longdocurl-oracle-and-runner-evidence.json)
+
+## Hermes workflow and linked Kanban results
+
+Four Hermes workflow variants finished on the B70. The sandbox exposed synthetic tools through an isolated runner. A case passed only when every stage passed its checker. The final summaries agree with the individual stage grades and account for every planned case in these four variants.
+
+| Workflow | Cases passed | Stages passed |
+| --- | ---: | ---: |
+| Targeted clarifications | 4/6 | 6/8 |
+| Precise procedure | 5/10 | 9/14 |
+| Fresh-record holdout | 1/2 | 3/4 |
+| Typed submission and receipts | 4/5 | 8/10 |
+
+The linked calendar and Kanban replay passed **1/7** checks with the original instructions and **6/7** with the clarified instructions. Both runs saved all three phase checkpoints. The clarified run verified that the reschedule committed despite the simulated timeout and that the restarted agent finished the agenda without replaying the calendar write. The cancellation-and-agenda check failed in both runs. The original workflow's separate six-case remainder is still queued.
+
+## Context checkpoint and generation-budget retries
+
+Both 64K MRCR v2 cases returned final answers. Similarity was **0.047** and **0.079** at 62,056 and 62,227 input tokens. In the 64K RULER sample, both exact-key retrieval requests passed. Both common-word extraction requests exhausted 8,192 generation tokens without a final answer and scored 0/10 each. Four of the six planned primary RULER requests in this band have scores.
+
+The first three full-text LongDocURL requests returned answers at 24,693 to 48,647 input tokens. All three failed normalized exact match. Three more full-text requests are pending.
+
+| Archived case | Earlier generation budget and result | Result at a 65,536-token budget |
+| --- | --- | --- |
+| 8K RULER common-word extraction | 8,192 and 16,384 tokens. Both ended without a final answer and scored 0/10. | 10/10. The request used 26,976 generation tokens. |
+| 8K synthetic plain-text extraction | 4,096 tokens. No final answer, 0/10. | 9/10, using 2,668 generation tokens. |
+| LongDocURL OCR evidence window, table or figure | 8,192 tokens. No final answer, 0 exact match. | Returned an answer that scored 0 exact match, using 384 generation tokens. |
+
+The direct requests used local non-streaming chat completions at temperature 0 and seed 42. RULER counts case-insensitive expected-string matches. MRCR requires the answer prefix and scores sequence similarity. LongDocURL grades normalized exact match on answers from extracted text. Generation limits are recorded per request. The resumed direct runner's 10,800-second HTTP read deadline is a separate transport setting.
+
+[Verified scores, grading details, and deadline evidence](hermes-and-context-checkpoint.json)

@@ -77,7 +77,7 @@ The linked calendar and Kanban replay passed **1/7** checks with the original in
 
 ## Context checkpoint and generation-budget retries
 
-Both 64K MRCR v2 cases returned final answers. Similarity was **0.047** and **0.079** at 62,056 and 62,227 input tokens. In the 64K RULER sample, both exact-key retrieval requests passed. Both common-word extraction requests exhausted 8,192 generation tokens without a final answer and scored 0/10 each. Four of the six planned primary RULER requests in this band have scores.
+Both 64K MRCR v2 cases returned final answers. Similarity was **0.047** and **0.079** at 62,056 and 62,227 input tokens. In the 64K RULER sample, both exact-key retrieval requests passed. Both common-word extraction requests exhausted 8,192 generation tokens without a final answer and scored 0/10 each. At this checkpoint, four of the six planned primary RULER requests in this band had scores.
 
 The first three full-text LongDocURL requests returned answers at 24,693 to 48,647 input tokens. All three failed normalized exact match. Three more full-text requests are pending.
 
@@ -140,3 +140,19 @@ The recorder counted 88 chat calls and 86 provider capability probes. It recorde
 ### Legacy replay checkpoint
 
 The separate 11-case legacy replay exited during fixture preflight before scoring any cases. The preflight resolved the wrong archive directory. The archive path has been corrected and all 11 fixture entries were verified present. The retry is queued behind the existing workloads with its original 4,200-second campaign limit and the per-case checkpoint checks enabled.
+
+## Completed 64K RULER sample
+
+The local B70 passed both exact-key retrieval cases and both four-hop variable-tracking cases. Each tracking answer included all five expected labels. Both common-word extraction cases scored 0/10 at their original 8,192-token budget and again at 65,536 tokens. All six primary requests now have terminal scores.
+
+| 64K task | Cases | Score | Generation budget |
+| --- | ---: | ---: | ---: |
+| Exact-key retrieval | 2 | 2/2 expected keys | 8,192 tokens |
+| Four-hop variable tracking | 2 | 10/10 expected labels | 65,536 tokens |
+| Common-word extraction | 2 | 0/20 expected words at each budget | 8,192 and 65,536 tokens |
+
+The RULER grader counts case-insensitive expected-string matches. The two common-word retries each used all 65,536 output tokens without a final answer. Both returned a length-limited response in about 5,926 seconds, within the existing 10,800-second HTTP read deadline. [Per-request grades and transport evidence](hermes-and-context-checkpoint.json)
+
+### 64K synthetic text and PDF checkpoint
+
+Both plain-text cases matched 9/10 expected fields. The first PDF text case matched 11/11 at 68,068 local input tokens. These three requests returned final answers under the 65,536-token generation budget using the archived answer-field checker. The PDF request supplied extracted text with page markers. The second PDF case remains pending. [Per-request grades and token counts](hermes-and-context-checkpoint.json)
